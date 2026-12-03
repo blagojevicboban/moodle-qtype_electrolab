@@ -137,7 +137,8 @@ function acExpectations(circuit, point, specs, pct) {
     const out = [];
     specs.forEach((spec) => {
         const [kind, id, pin] = spec.split(':');
-        const ph = (kind === 'v' ? point.voltages : point.currents)[pin === 's' ? id + ':s' : id];
+        // A transformer secondary is id:s, a three-phase line or phase is id:a, id:ab and so on.
+        const ph = (kind === 'v' ? point.voltages : point.currents)[pin ? id + ':' + pin : id];
         if (ph && ph.mag > 1e-9) {
             out.push({signal: spec, measure: 'mag', expected: sig6(ph.mag), tolerancePct: pct});
             out.push({signal: spec, measure: 'deg', expected: sig6(ph.deg), tolerance: 2});
@@ -146,6 +147,11 @@ function acExpectations(circuit, point, specs, pct) {
     const source = circuit.nodes.find((n) => n.type === 'WAVE_SOURCE');
     if (source && point.powers[source.id] && point.powers[source.id].s > 1e-12) {
         out.push({signal: 'p:' + source.id, measure: 'pf', expected: sig6(point.powers[source.id].pf), tolerance: 0.02});
+    }
+    const three = circuit.nodes.find((n) => n.type === 'THREE_PHASE_SOURCE');
+    if (three && point.powers[three.id + ':total'] && point.powers[three.id + ':total'].s > 1e-12) {
+        out.push({signal: 'p:' + three.id + ':total', measure: 'pf', expected: sig6(point.powers[three.id + ':total'].pf),
+            tolerance: 0.02});
     }
     return out;
 }

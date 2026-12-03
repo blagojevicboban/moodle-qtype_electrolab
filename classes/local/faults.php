@@ -43,10 +43,12 @@ class faults {
         'DIODE' => ['a', 'k'], 'SCHOTTKY' => ['a', 'k'], 'ZENER' => ['a', 'k'], 'NPN' => ['b', 'c', 'e'],
         'PNP' => ['b', 'c', 'e'], 'NMOS' => ['g', 'd', 's'], 'PMOS' => ['g', 'd', 's'],
         'VOLTAGE_SOURCE' => ['p', 'n'], 'WAVE_SOURCE' => ['p', 'n'],
+        'OPAMP' => ['inp', 'inn', 'out'], 'THREE_PHASE_SOURCE' => ['a', 'b', 'c', 'n'],
+        'THREE_PHASE_LOAD' => ['a', 'b', 'c', 'n'],
     ];
 
     /** @var string[] Parts that cannot be shorted. */
-    public const NO_SHORT = ['VOLTAGE_SOURCE', 'WAVE_SOURCE'];
+    public const NO_SHORT = ['VOLTAGE_SOURCE', 'WAVE_SOURCE', 'THREE_PHASE_SOURCE'];
 
     /** @var array<string, array> The value a drift multiplies: property key, minimum and maximum of the result. */
     public const DRIFT = [
@@ -54,6 +56,7 @@ class faults {
         'LAMP' => ['resistance', 0.1, 100000.0], 'CAPACITOR' => ['capacitance', 1e-12, 1.0],
         'INDUCTOR' => ['inductance', 1e-9, 100.0], 'VOLTAGE_SOURCE' => ['voltage', 0.0, 100.0],
         'WAVE_SOURCE' => ['amplitude', 0.0, 1000.0], 'ZENER' => ['vz', 0.5, 200.0], 'LED' => ['vf', 0.1, 10.0],
+        'THREE_PHASE_LOAD' => ['resistance', 0.1, 10000000.0], 'THREE_PHASE_SOURCE' => ['vline', 1.0, 1000.0],
     ];
 
     /** @var string[] Two-terminal parts: an open fault turns them into an open switch. */
@@ -63,6 +66,9 @@ class faults {
 
     /** @var float[] Allowed range of a drift factor. */
     public const FACTOR = [0.01, 100.0];
+
+    /** @var float Resistance by which a floating op-amp input leaks to ground. */
+    public const LEAK = 1e9;
 
     /**
      * Is the fault of a node absent or valid?
@@ -118,7 +124,13 @@ class faults {
         $moved = [];
         $extra = [];
         $added = [];
-        foreach ($circuit['nodes'] as $i => $node) {
+        $ground = null;
+        foreach ($circuit['nodes'] as $node) {
+            if (($node['type'] ?? '') === 'GROUND') {
+                $ground = $node['id'];
+                break;
+            }
+        }        foreach ($circuit['nodes'] as $i => $node) {
             $f = $node['fault'] ?? null;
             if (!$f) {
                 continue;
@@ -145,6 +157,12 @@ class faults {
                 $moved[$pin] = $id . '_open:a';
                 $added[] = ['id' => $id . '_open', 'type' => 'SWITCH', 'props' => ['closed' => 0]];
                 $extra[] = ['id' => $id . '_fault', 'from' => $id . '_open:b', 'to' => $pin];
+                if ($node['type'] === 'OPAMP' && ($f['pin'] ?? $pins[1]) !== 'out' && $ground !== null) {
+                    // A floating input would leave the matrix without a DC path: it leaks to ground through 1 GOhm.
+                    $added[] = ['id' => $id . '_leak', 'type' => 'RESISTOR', 'props' => ['resistance' => self::LEAK]];
+                    $extra[] = ['id' => $id . '_leakw', 'from' => $id . '_leak:a', 'to' => $pin];
+                    $extra[] = ['id' => $id . '_leakg', 'from' => $id . '_leak:b', 'to' => $ground . ':gnd'];
+                }
             }
         }
         foreach ($circuit['wires'] as $i => $wire) {

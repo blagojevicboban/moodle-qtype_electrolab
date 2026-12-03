@@ -1,0 +1,34 @@
+{
+  "name": "invalid-fault-opamp-pin",
+  "description": "An op-amp has no pin a",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Bad"
+    },
+    "nodes": [
+      {
+        "id": "u1",
+        "type": "OPAMP",
+        "label": "U1",
+        "props": {},
+        "fault": {
+          "kind": "open",
+          "pin": "a"
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": []
+  },
+  "run": {
+    "type": "validate"
+  },
+  "expected": {
+    "valid": false,
+    "error": "bad_fault"
+  }
+}

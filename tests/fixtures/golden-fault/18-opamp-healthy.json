@@ -1,0 +1,129 @@
+{
+  "name": "opamp-healthy",
+  "description": "Inverting amplifier with gain -10: 1 V in, -10 V out",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Inv"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 1
+        }
+      },
+      {
+        "id": "rin",
+        "type": "RESISTOR",
+        "label": "RIN",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "rf",
+        "type": "RESISTOR",
+        "label": "RF",
+        "props": {
+          "resistance": 10000
+        }
+      },
+      {
+        "id": "u1",
+        "type": "OPAMP",
+        "label": "U1",
+        "props": {}
+      },
+      {
+        "id": "vm1",
+        "type": "VOLTMETER",
+        "label": "VM1"
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "rin:a"
+      },
+      {
+        "id": "w2",
+        "from": "rin:b",
+        "to": "u1:inn"
+      },
+      {
+        "id": "w3",
+        "from": "rf:a",
+        "to": "u1:inn"
+      },
+      {
+        "id": "w4",
+        "from": "rf:b",
+        "to": "u1:out"
+      },
+      {
+        "id": "w5",
+        "from": "u1:inp",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w6",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w7",
+        "from": "vm1:p",
+        "to": "u1:out"
+      },
+      {
+        "id": "w8",
+        "from": "vm1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 1,
+      "rin": 0.9999,
+      "rf": 9.999,
+      "u1": -9.9989,
+      "vm1": -9.9989
+    },
+    "currents": {
+      "v1": 0.001,
+      "rin": 0.001,
+      "rf": 0.001,
+      "u1": -0.001,
+      "vm1": 0
+    },
+    "powers": {
+      "v1": 0.001,
+      "rin": 0.001,
+      "rf": 0.009999,
+      "u1": 0.009999
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "opamps": {
+      "u1": {
+        "state": "linear",
+        "vd": -0.000099989,
+        "vout": -9.9989
+      }
+    }
+  }
+}

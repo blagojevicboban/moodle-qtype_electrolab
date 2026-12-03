@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.0 (2026-12-03)
+
+- First stable release (`MATURITY_STABLE`), requiring `filter_electrolab` 1.0.0 (`2026120310`).
+- PHP mirror `faults.php` supports faults on three-phase parts and operational amplifiers (30 golden-fault cases in sync with
+  `filter_electrolab`).
+- Question builder `add-ac` now records three-phase phasor signals (`v:id:a`, `i:id:a`, etc.) and three-phase total power factor
+  (`p:id:total`), verified in browser tests.
+- Added Moodle Plugins Marketplace `description.html` and updated documentation.
+
 ## 0.8.0 (2026-12-03)
 
 - Phase E, fault finding (see filter_electrolab). The solver of every check applies the hidden fault of a part (PHP mirror
