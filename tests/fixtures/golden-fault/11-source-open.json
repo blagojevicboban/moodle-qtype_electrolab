@@ -1,0 +1,76 @@
+{
+  "name": "source-open",
+  "description": "An open source leaves the circuit without a driver",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "SrcOpen"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 10
+        },
+        "fault": {
+          "kind": "open"
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w3",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 10,
+      "r1": 0,
+      "v1_open": 10
+    },
+    "currents": {
+      "v1": 0,
+      "r1": 0,
+      "v1_open": 0
+    },
+    "powers": {
+      "v1": 0,
+      "r1": 0,
+      "v1_open": 0
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {}
+  }
+}

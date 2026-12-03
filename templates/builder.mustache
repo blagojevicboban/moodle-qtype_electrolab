@@ -56,6 +56,13 @@
         <button type="button" class="btn btn-secondary btn-sm" data-action="add-tran">{{#str}} builder_add_tran, qtype_electrolab {{/str}}</button>
         <button type="button" class="btn btn-secondary btn-sm" data-action="add-ac">{{#str}} builder_add_ac, qtype_electrolab {{/str}}</button>
         <hr>
+        <div class="form-inline mb-2">
+            <label class="mr-2" for="qll-predict-{{uniq}}">{{#str}} builder_predict_meter, qtype_electrolab {{/str}}</label>
+            <select class="custom-select custom-select-sm mr-2" id="qll-predict-{{uniq}}" data-field="predictmeter"></select>
+            <button type="button" class="btn btn-secondary btn-sm mr-3" data-action="add-predict">{{#str}} builder_add_predict, qtype_electrolab {{/str}}</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-action="add-diagnose">{{#str}} builder_add_diagnose, qtype_electrolab {{/str}}</button>
+        </div>
+        <hr>
         <div class="form-inline">
             <label class="mr-2" for="qll-struct-{{uniq}}">{{#str}} builder_structural, qtype_electrolab {{/str}}</label>
             <select class="custom-select custom-select-sm mr-2" id="qll-struct-{{uniq}}" data-field="structural">

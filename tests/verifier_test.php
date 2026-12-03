@@ -553,4 +553,132 @@ final class verifier_test extends \basic_testcase {
         unset($bad[1]['expectations'][1]['at']);
         $this->assertSame('error_check_params', verifier::validate_checks($bad, $template)['key']);
     }
+
+    /**
+     * A divider of two 1 kOhm resistors on 10 V with a voltmeter across the second one. R1 carries the fault.
+     *
+     * @param array|null $fault fault of R1
+     * @param array $meta meta of the circuit
+     * @return array circuit
+     */
+    private function divider(?array $fault, array $meta = []): array {
+        $r1 = ['id' => 'r1', 'type' => 'RESISTOR', 'props' => ['resistance' => 1000]];
+        if ($fault !== null) {
+            $r1['fault'] = $fault;
+            $r1['hidden'] = true;
+        }
+        return [
+            'schema' => 'electrolab-v1',
+            'meta' => $meta,
+            'nodes' => [
+                ['id' => 'v1', 'type' => 'VOLTAGE_SOURCE', 'locked' => true, 'props' => ['voltage' => 10]],
+                $r1,
+                ['id' => 'r2', 'type' => 'RESISTOR', 'props' => ['resistance' => 1000]],
+                ['id' => 'vm1', 'type' => 'VOLTMETER'],
+                ['id' => 'gnd', 'type' => 'GROUND', 'locked' => true],
+            ],
+            'wires' => [
+                ['id' => 'w1', 'from' => 'v1:p', 'to' => 'r1:a'], ['id' => 'w2', 'from' => 'r1:b', 'to' => 'r2:a'],
+                ['id' => 'w3', 'from' => 'r2:b', 'to' => 'gnd:gnd'], ['id' => 'w4', 'from' => 'v1:n', 'to' => 'gnd:gnd'],
+                ['id' => 'w5', 'from' => 'vm1:p', 'to' => 'r2:a'], ['id' => 'w6', 'from' => 'vm1:n', 'to' => 'r2:b'],
+            ],
+        ];
+    }
+
+    /**
+     * Fault diagnosis: the part and the kind of fault, partial credit, and a student cannot change the fault.
+     */
+    public function test_fault_diagnosis(): void {
+        $template = $this->divider(['kind' => 'drift', 'factor' => 3], ['diagnose' => []]);
+        $checks = [['type' => 'diagnose', 'partial' => true]];
+        $this->assertNull(verifier::validate_checks($checks, $template));
+        $this->assertSame('error_check_diagnose', verifier::validate_checks($checks, $this->divider(null))['key']);
+
+        $answer = $template;
+        $answer['meta']['diagnosis'] = ['part' => 'r1', 'kind' => 'high'];
+        $this->assertEquals(1.0, verifier::grade($template, $checks, json_encode($answer))['fraction']);
+        $answer['meta']['diagnosis'] = ['part' => 'r1', 'kind' => 'open'];
+        $this->assertEquals(0.5, verifier::grade($template, $checks, json_encode($answer))['fraction']);
+        $answer['meta']['diagnosis'] = ['part' => 'r2', 'kind' => 'high'];
+        $this->assertEquals(0.0, verifier::grade($template, $checks, json_encode($answer))['fraction']);
+        $answer['meta']['diagnosis'] = ['part' => 'r1'];
+        $this->assertEquals(0.0, verifier::grade($template, $checks, json_encode($answer))['fraction']);
+
+        // The kind of a drift below 1 is low, an open part is open.
+        $low = $this->divider(['kind' => 'drift', 'factor' => 0.5]);
+        $low['meta']['diagnosis'] = ['part' => 'r1', 'kind' => 'low'];
+        $this->assertEquals(1.0, verifier::grade($low, $checks, json_encode($low))['fraction']);
+
+        // The student removes the fault, changes the hidden value or puts a fault on another part.
+        $cheat = $template;
+        unset($cheat['nodes'][1]['fault']);
+        $this->assertSame('error_locked_node', verifier::grade($template, $checks, json_encode($cheat))['error']['key']);
+        $cheat = $template;
+        $cheat['nodes'][1]['props']['resistance'] = 3000;
+        $this->assertSame('error_locked_node', verifier::grade($template, $checks, json_encode($cheat))['error']['key']);
+        $cheat = $template;
+        $cheat['nodes'][2]['fault'] = ['kind' => 'open'];
+        $this->assertSame('error_fault_forged', verifier::grade($template, $checks, json_encode($cheat))['error']['key']);
+        $cheat = $this->divider(null);
+        $cheat['nodes'][2]['fault'] = ['kind' => 'open'];
+        $report = verifier::grade($this->divider(null), $checks, json_encode($cheat));
+        $this->assertSame('error_fault_forged', $report['error']['key']);
+    }
+
+    /**
+     * Predict then measure: the estimate is compared with the simulation of the circuit.
+     */
+    public function test_prediction_grading(): void {
+        $meta = ['predict' => [
+            ['id' => 'p1', 'label' => 'VM1', 'node' => 'vm1', 'metric' => 'voltage', 'unit' => 'V'],
+            ['id' => 'p2', 'label' => 'V1', 'node' => 'v1', 'metric' => 'current', 'unit' => 'A'],
+        ]];
+        $template = $this->divider(null, $meta);
+        $checks = [['type' => 'predict', 'partial' => true, 'items' => [['id' => 'p1'], ['id' => 'p2', 'tolerancePct' => 10]]]];
+        $this->assertNull(verifier::validate_meta($template));
+        $this->assertNull(verifier::validate_checks($checks, $template));
+
+        $answer = $template;
+        $answer['meta']['predictions'] = ['p1' => 5.1, 'p2' => 0.0052];
+        $this->assertEquals(1.0, verifier::grade($template, $checks, json_encode($answer))['fraction']);
+        $answer['meta']['predictions'] = ['p1' => 5.1, 'p2' => 0.01];
+        $this->assertEquals(0.5, verifier::grade($template, $checks, json_encode($answer))['fraction']);
+        $answer['meta']['predictions'] = ['p1' => 'x'];
+        $this->assertEquals(0.0, verifier::grade($template, $checks, json_encode($answer))['fraction']);
+        $answer['meta']['predictions'] = ['p1' => 6.0, 'p2' => 0.005];
+        $loose = [['type' => 'predict', 'items' => [['id' => 'p1', 'tolerance' => 1.5]]]];
+        $rep = verifier::grade($template, $loose, json_encode($answer));
+        $this->assertEquals(1.0, $rep['fraction']);
+
+        // The estimate is compared with the circuit of the student: with R1 at 1 MOhm the voltage is 10 mV and the current 10 uA.
+        $broken = $template;
+        $broken['nodes'][1]['props']['resistance'] = 1000000;
+        $broken['meta']['predictions'] = ['p1' => 0.01, 'p2' => 0.0];
+        $this->assertEquals(0.5, verifier::grade($template, $checks, json_encode($broken))['fraction']);
+
+        $unknown = [['type' => 'predict', 'items' => [['id' => 'p9']]]];
+        $this->assertSame('error_check_predict_item', verifier::validate_checks($unknown, $template)['key']);
+        $empty = [['type' => 'predict', 'items' => []]];
+        $this->assertSame('error_check_params', verifier::validate_checks($empty, $template)['key']);
+        $bad = $template;
+        $bad['meta']['predict'][0]['metric'] = 'luminosity';
+        $this->assertSame('error_predict_meta', verifier::validate_meta($bad)['key']);
+        $bad = $template;
+        $bad['meta']['predict'][1]['node'] = 'zz';
+        $this->assertSame('error_predict_meta', verifier::validate_meta($bad)['key']);
+        $bad = $template;
+        $bad['meta']['predict'][1]['id'] = 'p1';
+        $this->assertSame('error_predict_meta', verifier::validate_meta($bad)['key']);
+    }
+
+    /**
+     * The fault of the template acts on the solver used by the checks of a measurement question.
+     */
+    public function test_measurement_with_fault(): void {
+        $template = $this->divider(['kind' => 'open']);
+        $checks = [['type' => 'dc_measure', 'expectations' => [['node' => 'vm1', 'metric' => 'voltage', 'expected' => 0]]]];
+        $this->assertEquals(1.0, verifier::grade($template, $checks, json_encode($template))['fraction']);
+        $healthy = $this->divider(null);
+        $this->assertEquals(0.0, verifier::grade($healthy, $checks, json_encode($healthy))['fraction']);
+    }
 }

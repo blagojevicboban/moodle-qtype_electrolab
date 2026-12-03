@@ -28,6 +28,7 @@
 require_once(__DIR__ . '/../classes/local/semi_models.php');
 require_once(__DIR__ . '/../classes/local/opamp_model.php');
 require_once(__DIR__ . '/../classes/local/three_phase.php');
+require_once(__DIR__ . '/../classes/local/faults.php');
 require_once(__DIR__ . '/../classes/local/dc_simulator.php');
 require_once(__DIR__ . '/../classes/local/tran_simulator.php');
 require_once(__DIR__ . '/../classes/local/ac_simulator.php');
@@ -139,5 +140,20 @@ foreach ($acfiles as $file) {
     }
 }
 $files = array_merge($files, $acfiles);
+$faultfiles = glob(dirname($dir) . '/golden-fault/*.json');
+sort($faultfiles);
+foreach ($faultfiles as $file) {
+    $case = json_decode(file_get_contents($file), true);
+    $actual = \qtype_electrolab\local\dc_simulator::run_case($case);
+    if (!electrolab_dc_near($actual, $case['expected'])) {
+        $failed++;
+        echo 'FAIL ' . basename($file) . "
+  expected " . electrolab_dc_canon($case['expected']) .
+            "
+  actual   " . electrolab_dc_canon($actual) . "
+";
+    }
+}
+$files = array_merge($files, $faultfiles);
 echo (count($files) - $failed) . '/' . count($files) . " DC cases passed\n";
 exit($failed ? 1 : 0);

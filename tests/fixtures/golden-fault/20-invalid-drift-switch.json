@@ -1,0 +1,34 @@
+{
+  "name": "invalid-drift-switch",
+  "description": "A switch has no value to drift",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Bad"
+    },
+    "nodes": [
+      {
+        "id": "s1",
+        "type": "SWITCH",
+        "label": "S1",
+        "props": {},
+        "fault": {
+          "kind": "drift",
+          "factor": 2
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": []
+  },
+  "run": {
+    "type": "validate"
+  },
+  "expected": {
+    "valid": false,
+    "error": "bad_fault"
+  }
+}

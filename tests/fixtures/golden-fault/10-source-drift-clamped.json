@@ -1,0 +1,74 @@
+{
+  "name": "source-drift-clamped",
+  "description": "A drift is kept inside the range of the property: 100 V is the maximum of a source",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Src"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 90
+        },
+        "fault": {
+          "kind": "drift",
+          "factor": 2
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w3",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 100,
+      "r1": 100
+    },
+    "currents": {
+      "v1": 0.1,
+      "r1": 0.1
+    },
+    "powers": {
+      "v1": 10,
+      "r1": 10
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {}
+  }
+}

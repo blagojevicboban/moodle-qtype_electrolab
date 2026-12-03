@@ -1,0 +1,35 @@
+{
+  "name": "invalid-fault-kind",
+  "description": "Unknown kind of fault",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Bad"
+    },
+    "nodes": [
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 1000
+        },
+        "fault": {
+          "kind": "melt"
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": []
+  },
+  "run": {
+    "type": "validate"
+  },
+  "expected": {
+    "valid": false,
+    "error": "bad_fault"
+  }
+}

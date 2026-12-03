@@ -1,0 +1,37 @@
+{
+  "name": "invalid-short-same-pin",
+  "description": "A short needs two different pins",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Bad"
+    },
+    "nodes": [
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 1000
+        },
+        "fault": {
+          "kind": "short",
+          "pin": "a",
+          "pin2": "a"
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": []
+  },
+  "run": {
+    "type": "validate"
+  },
+  "expected": {
+    "valid": false,
+    "error": "bad_fault"
+  }
+}

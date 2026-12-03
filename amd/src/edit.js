@@ -41,8 +41,15 @@ const STRUCTURAL = [
     {value: 'allowed_parts', number: false},
     {value: 'forbidden_parts', number: false},
 ];
-const KEYS = ['check_dc_measure', 'check_tran_measure', 'check_ac_measure', 'check_max_parts', 'check_allowed_parts',
-    'check_forbidden_parts', 'builder_error_ac', 'builder_error_measure', 'builder_error_number', 'builder_error_tran'];
+const KEYS = ['check_dc_measure', 'check_tran_measure', 'check_ac_measure', 'check_predict', 'check_diagnose', 'check_max_parts',
+    'check_allowed_parts', 'check_forbidden_parts', 'builder_error_ac', 'builder_error_measure', 'builder_error_number',
+    'builder_error_tran', 'builder_error_predict', 'builder_error_fault', 'builder_no_meter'];
+
+// Meters a prediction can be based on: the metric of the check, the unit shown to the student.
+const PREDICT_METERS = {
+    VOLTMETER: {metric: 'voltage', unit: 'V'}, AMMETER: {metric: 'current', unit: 'A'},
+    WATTMETER: {metric: 'power', unit: 'W'}, OHMMETER: {metric: 'resistance', unit: 'Ω'},
+};
 
 /**
  * Place the components that have no position yet on a grid.
@@ -214,9 +221,26 @@ export async function init() {
         showPresets: true,
         onChange: (circuit) => {
             startEl.value = JSON.stringify(circuit, null, 1);
+            fillMeters(circuit);
         },
     });
+    const fillMeters = (circuit) => {
+        const select = q('[data-field="predictmeter"]');
+        if (!select) {
+            return;
+        }
+        const chosen = select.value;
+        select.textContent = '';
+        circuit.nodes.filter((n) => PREDICT_METERS[n.type]).forEach((n) => {
+            const option = document.createElement('option');
+            option.value = n.id;
+            option.textContent = n.label || n.id;
+            option.selected = n.id === chosen;
+            select.appendChild(option);
+        });
+    };
     await workspace.ready;
+    fillMeters(workspace.getCircuit());
     const allowed = start.constraints && start.constraints.allowedTypes;
     q('[data-field="allowed"]').value = Array.isArray(allowed) ? allowed.join(', ') : '';
 
@@ -245,6 +269,48 @@ export async function init() {
         weight: Math.max(1, Number(q('[data-field="weight"]').value) || 1),
         ...(q('[data-field="partial"]').checked ? {partial: true} : {}),
     });
+    // Actions that change the checks together with the meta data of the starting circuit; each returns false after an error.
+    const own = {
+        'remove-check': (circuit, button) => {
+            const [removed] = checks.splice(Number(button.dataset.index), 1);
+            if (removed && removed.type === 'predict') {
+                workspace.setMeta('predict', undefined);
+            } else if (removed && removed.type === 'diagnose') {
+                workspace.setMeta('diagnose', undefined);
+            }
+            return true;
+        },
+        'add-predict': (circuit) => {
+            const meter = circuit.nodes.find((n) => n.id === q('[data-field="predictmeter"]').value);
+            if (!meter || !PREDICT_METERS[meter.type]) {
+                showError(texts.builder_no_meter);
+                return false;
+            }
+            const pct = Number(q('[data-field="tolerancepct"]').value);
+            const list = Array.isArray(circuit.meta && circuit.meta.predict) ? circuit.meta.predict.slice() : [];
+            const id = 'p' + (list.reduce((max, x) => Math.max(max, Number(String(x.id).slice(1)) || 0), 0) + 1);
+            list.push({id, label: meter.label || meter.id, node: meter.id, ...PREDICT_METERS[meter.type]});
+            const item = {id, ...(pct > 0 ? {tolerancePct: pct} : {})};
+            const existing = checks.find((c) => c.type === 'predict');
+            if (existing) {
+                existing.items.push(item);
+                existing.label = existing.items.map((x) => x.id).join(', ');
+            } else {
+                checks.push({...common(), type: 'predict', label: id, items: [item]});
+            }
+            workspace.setMeta('predict', list);
+            return true;
+        },
+        'add-diagnose': (circuit) => {
+            if (circuit.nodes.filter((n) => n.fault).length !== 1 || checks.some((c) => c.type === 'diagnose')) {
+                showError(texts.builder_error_fault);
+                return false;
+            }
+            checks.push({...common(), type: 'diagnose', label: circuit.nodes.find((n) => n.fault).label || ''});
+            workspace.setMeta('diagnose', {});
+            return true;
+        },
+    };
     host.addEventListener('click', (e) => {
         const button = e.target.closest('[data-action]');
         if (!button) {
@@ -252,8 +318,10 @@ export async function init() {
         }
         showError('');
         const circuit = workspace.getCircuit();
-        if (button.dataset.action === 'remove-check') {
-            checks.splice(Number(button.dataset.index), 1);
+        if (own[button.dataset.action]) {
+            if (!own[button.dataset.action](circuit, button)) {
+                return;
+            }
         } else if (button.dataset.action === 'add-measure') {
             const solved = solveCircuit(circuit);
             const tolerance = Number(q('[data-field="tolerance"]').value);

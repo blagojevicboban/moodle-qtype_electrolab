@@ -1,0 +1,107 @@
+{
+  "name": "divider-r1-drift-high",
+  "description": "R1 doubled: 3.33 V across R2",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Div"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 10
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 1000
+        },
+        "fault": {
+          "kind": "drift",
+          "factor": 2
+        }
+      },
+      {
+        "id": "r2",
+        "type": "RESISTOR",
+        "label": "R2",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "vm1",
+        "type": "VOLTMETER",
+        "label": "VM1"
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "r2:a"
+      },
+      {
+        "id": "w3",
+        "from": "r2:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "vm1:p",
+        "to": "r2:a"
+      },
+      {
+        "id": "w6",
+        "from": "vm1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 10,
+      "r1": 6.666667,
+      "r2": 3.333333,
+      "vm1": 3.333333
+    },
+    "currents": {
+      "v1": 0.003333,
+      "r1": 0.003333,
+      "r2": 0.003333,
+      "vm1": 0
+    },
+    "powers": {
+      "v1": 0.03333,
+      "r1": 0.02222,
+      "r2": 0.01111
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {}
+  }
+}

@@ -56,6 +56,18 @@ final class golden_test extends \basic_testcase {
     }
 
     /**
+     * Every fault injection case gives the expected result within 1e-9 absolute plus 1e-5 relative.
+     */
+    public function test_golden_faults(): void {
+        $files = glob(__DIR__ . '/fixtures/golden-fault/*.json');
+        $this->assertGreaterThan(20, count($files));
+        foreach ($files as $file) {
+            $case = json_decode(file_get_contents($file), true);
+            $this->assert_near($case['expected'], dc_simulator::run_case($case), basename($file));
+        }
+    }
+
+    /**
      * Every transient case gives the expected samples within 1e-9 absolute plus 1e-5 relative.
      */
     public function test_golden_transients(): void {

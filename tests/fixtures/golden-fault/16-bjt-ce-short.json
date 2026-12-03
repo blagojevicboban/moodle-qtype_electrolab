@@ -1,0 +1,121 @@
+{
+  "name": "bjt-ce-short",
+  "description": "Collector and emitter shorted: the collector voltage is zero",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Q"
+    },
+    "nodes": [
+      {
+        "id": "vcc",
+        "type": "VOLTAGE_SOURCE",
+        "label": "VCC",
+        "props": {
+          "voltage": 12
+        }
+      },
+      {
+        "id": "rb",
+        "type": "RESISTOR",
+        "label": "RB",
+        "props": {
+          "resistance": 100000
+        }
+      },
+      {
+        "id": "rc",
+        "type": "RESISTOR",
+        "label": "RC",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "q1",
+        "type": "NPN",
+        "label": "Q1",
+        "props": {},
+        "fault": {
+          "kind": "short",
+          "pin": "c",
+          "pin2": "e"
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "vcc:p",
+        "to": "rb:a"
+      },
+      {
+        "id": "w2",
+        "from": "rb:b",
+        "to": "q1:b"
+      },
+      {
+        "id": "w3",
+        "from": "vcc:p",
+        "to": "rc:a"
+      },
+      {
+        "id": "w4",
+        "from": "rc:b",
+        "to": "q1:c"
+      },
+      {
+        "id": "w5",
+        "from": "q1:e",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w6",
+        "from": "vcc:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "vcc": 12,
+      "rb": 11.401303,
+      "rc": 12,
+      "q1": 0
+    },
+    "currents": {
+      "vcc": 0.012114,
+      "rb": 0.000114,
+      "rc": 0.012,
+      "q1": -0.000112884
+    },
+    "powers": {
+      "vcc": 0.145368,
+      "rb": 0.0013,
+      "rc": 0.144,
+      "q1": 0.000068259
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "semis": {
+      "q1": {
+        "ib": 0.000114013,
+        "ic": -0.000112884,
+        "ie": 0.000001129,
+        "vbe": 0.598697,
+        "vce": 0,
+        "beta": -0.99,
+        "region": "saturation"
+      }
+    }
+  }
+}

@@ -85,6 +85,10 @@ class qtype_electrolab_edit_form extends question_edit_form {
             $errors['startcircuit'] = get_string('error_circuit', 'qtype_electrolab', $code);
         }
         $checks = json_decode($fromform['checks'] ?? '', true);
+        $metaerror = $code === null ? verifier::validate_meta($start) : null;
+        if ($metaerror !== null) {
+            $errors['startcircuit'] = get_string($metaerror['key'], 'qtype_electrolab', $metaerror['a']);
+        }
         $error = verifier::validate_checks($checks, is_array($start) ? $start : null);
         if ($error !== null) {
             $errors['checks'] = get_string($error['key'], 'qtype_electrolab', $error['a']);

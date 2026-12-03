@@ -1,0 +1,116 @@
+{
+  "name": "bjt-healthy",
+  "description": "BC547 with a 100 k base resistor is in the active region",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Q"
+    },
+    "nodes": [
+      {
+        "id": "vcc",
+        "type": "VOLTAGE_SOURCE",
+        "label": "VCC",
+        "props": {
+          "voltage": 12
+        }
+      },
+      {
+        "id": "rb",
+        "type": "RESISTOR",
+        "label": "RB",
+        "props": {
+          "resistance": 100000
+        }
+      },
+      {
+        "id": "rc",
+        "type": "RESISTOR",
+        "label": "RC",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "q1",
+        "type": "NPN",
+        "label": "Q1",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "vcc:p",
+        "to": "rb:a"
+      },
+      {
+        "id": "w2",
+        "from": "rb:b",
+        "to": "q1:b"
+      },
+      {
+        "id": "w3",
+        "from": "vcc:p",
+        "to": "rc:a"
+      },
+      {
+        "id": "w4",
+        "from": "rc:b",
+        "to": "q1:c"
+      },
+      {
+        "id": "w5",
+        "from": "q1:e",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w6",
+        "from": "vcc:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "vcc": 12,
+      "rb": 11.282205,
+      "rc": 11.282205,
+      "q1": 0.717795
+    },
+    "currents": {
+      "vcc": 0.011395,
+      "rb": 0.000113,
+      "rc": 0.011282,
+      "q1": 0.011282205
+    },
+    "powers": {
+      "vcc": 0.13674,
+      "rb": 0.001275,
+      "rc": 0.127286,
+      "q1": 0.008179291
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "semis": {
+      "q1": {
+        "ib": 0.000112822,
+        "ic": 0.011282205,
+        "ie": 0.011395027,
+        "vbe": 0.717795,
+        "vce": 0.717795,
+        "beta": 100,
+        "region": "active"
+      }
+    }
+  }
+}

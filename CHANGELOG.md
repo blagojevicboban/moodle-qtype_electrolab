@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.8.0 (2026-12-03)
+
+- Phase E, fault finding (see filter_electrolab). The solver of every check applies the hidden fault of a part (PHP mirror
+  faults.php).
+- New check `predict`: the student enters an estimate for each quantity of meta.predict of the starting circuit and the server
+  compares it with its own simulation (default tolerance 5 percent, per item tolerance and tolerancePct, partial credit).
+- New check `diagnose`: the student names the faulty part and the kind of fault (open, short, value too high, value too low); the right
+  part with a wrong kind gives half the score when the check allows partial credit.
+- A part with a fault or hidden values is fixed like a locked part, and a student cannot add or change a fault in the answer.
+- Builder: a fault and hidden values in the inspector, buttons to add a prediction from a meter on the board and a diagnosis check.
+- Tests: fault golden corpus, verifier tests of both checks and of attempts to forge a fault.
+
 ## 0.7.0 (2026-12-03)
 
 - Phase D, op-amps and amplifiers (see filter_electrolab). New metric opamp_state (linear, sat_high, sat_low) for an op-amp and a builder button for it; PHP mirror opamp_model.php with the op-amp in the DC, transient and AC simulators, small-signal AC for diodes and transistors; golden corpora extended and checked for JS and PHP agreement.

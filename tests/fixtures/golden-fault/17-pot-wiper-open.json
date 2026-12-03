@@ -1,0 +1,99 @@
+{
+  "name": "pot-wiper-open",
+  "description": "The wiper of a potentiometer divider is open: the divider output is undefined and the load sees nothing",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Pot"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 10
+        }
+      },
+      {
+        "id": "rv1",
+        "type": "POTENTIOMETER",
+        "label": "RV1",
+        "props": {
+          "resistance": 10000,
+          "position": 0.5
+        },
+        "fault": {
+          "kind": "open",
+          "pin": "w"
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "rv1:a"
+      },
+      {
+        "id": "w2",
+        "from": "rv1:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w3",
+        "from": "rv1:w",
+        "to": "r1:a"
+      },
+      {
+        "id": "w4",
+        "from": "r1:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 10,
+      "rv1": 10,
+      "r1": 0,
+      "rv1_open": -5
+    },
+    "currents": {
+      "v1": 0.001,
+      "rv1": 0.001,
+      "r1": 0,
+      "rv1_open": 0
+    },
+    "powers": {
+      "v1": 0.01,
+      "rv1": 0.01,
+      "r1": 0,
+      "rv1_open": 0
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {}
+  }
+}

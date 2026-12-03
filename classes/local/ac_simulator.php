@@ -540,7 +540,7 @@ class ac_simulator {
         if ($error !== null) {
             return ['error' => $error] + $empty('invalid');
         }
-        $circuit = three_phase::expand($circuit);
+        $circuit = dc_simulator::expand_circuit($circuit);
         $setup = dc_simulator::prepare($circuit, false);
         if ($setup === null) {
             return $empty('no_ground');
@@ -722,7 +722,7 @@ class ac_simulator {
         if ($error !== null) {
             return ['error' => $error] + $base;
         }
-        $circuit = three_phase::expand($circuit);
+        $circuit = dc_simulator::expand_circuit($circuit);
         $setup = dc_simulator::prepare($circuit, false);
         if ($setup === null) {
             return ['status' => 'no_ground'] + $base;

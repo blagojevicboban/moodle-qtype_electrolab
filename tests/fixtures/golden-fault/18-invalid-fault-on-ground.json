@@ -1,0 +1,35 @@
+{
+  "name": "invalid-fault-on-ground",
+  "description": "A ground cannot have a fault",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Bad"
+    },
+    "nodes": [
+      {
+        "id": "gnd",
+        "type": "GROUND",
+        "fault": {
+          "kind": "open"
+        }
+      },
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 10
+        }
+      }
+    ],
+    "wires": []
+  },
+  "run": {
+    "type": "validate"
+  },
+  "expected": {
+    "valid": false,
+    "error": "bad_fault"
+  }
+}

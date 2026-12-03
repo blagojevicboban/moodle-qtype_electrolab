@@ -338,6 +338,9 @@ class dc_simulator {
             if ($properr !== null) {
                 return $properr;
             }
+            if (!faults::valid($node)) {
+                return 'bad_fault';
+            }
         }
         $wireids = [];
         foreach ($circuit['wires'] as $wire) {
@@ -1595,13 +1598,23 @@ class dc_simulator {
     }
 
     /**
+     * Prepare a validated circuit for an analysis: apply the faults of its parts, then expand the three-phase parts.
+     *
+     * @param array $input validated circuit
+     * @return array circuit the analyses run on
+     */
+    public static function expand_circuit(array $input): array {
+        return three_phase::expand(faults::apply($input));
+    }
+
+    /**
      * Solve a validated DC circuit.
      *
      * @param array $input validated DC circuit
      * @return array status, voltages, currents, powers, pinVoltages, leds, lamps, fuses, resistances, semis and problem
      */
     public static function solve(array $input): array {
-        $circuit = three_phase::expand($input);
+        $circuit = self::expand_circuit($input);
         $empty = static fn(string $status): array => [
             'status' => $status, 'voltages' => [], 'currents' => [], 'powers' => [], 'pinVoltages' => [],
             'leds' => [], 'lamps' => [], 'fuses' => [], 'resistances' => [], 'semis' => [], 'opamps' => [],

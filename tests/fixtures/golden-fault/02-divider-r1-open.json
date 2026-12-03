@@ -1,0 +1,106 @@
+{
+  "name": "divider-r1-open",
+  "description": "R1 open: no current and 0 V across R2",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Div"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 10
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 1000
+        },
+        "fault": {
+          "kind": "open"
+        }
+      },
+      {
+        "id": "r2",
+        "type": "RESISTOR",
+        "label": "R2",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "vm1",
+        "type": "VOLTMETER",
+        "label": "VM1"
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "r2:a"
+      },
+      {
+        "id": "w3",
+        "from": "r2:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "vm1:p",
+        "to": "r2:a"
+      },
+      {
+        "id": "w6",
+        "from": "vm1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 10,
+      "r1": 10,
+      "r2": 0,
+      "vm1": 0
+    },
+    "currents": {
+      "v1": 0,
+      "r1": 0,
+      "r2": 0,
+      "vm1": 0
+    },
+    "powers": {
+      "v1": 0,
+      "r1": 0,
+      "r2": 0
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {}
+  }
+}

@@ -37,7 +37,18 @@ namespace qtype_electrolab\local;
  */
 class verifier {
     /** @var string[] Known check types. */
-    public const CHECK_TYPES = ['dc_measure', 'max_parts', 'allowed_parts', 'forbidden_parts', 'tran_measure', 'ac_measure'];
+    public const CHECK_TYPES = [
+        'dc_measure', 'max_parts', 'allowed_parts', 'forbidden_parts', 'tran_measure', 'ac_measure', 'predict', 'diagnose',
+    ];
+
+    /** @var array<string, string> Metrics of a prediction and the table of the solver result that holds them. */
+    public const PREDICT_METRICS = [
+        'voltage' => 'voltages', 'current' => 'currents', 'power' => 'powers', 'resistance' => 'resistances',
+        'pin_voltage' => 'pinVoltages',
+    ];
+
+    /** @var string[] Kinds of fault a student can name in a diagnosis. */
+    public const DIAGNOSE_KINDS = ['open', 'short', 'high', 'low'];
 
     /** @var array<string, string[]> Measurements of an ac_measure expectation at one frequency, by kind of signal. */
     public const AC_MEASURES = [
@@ -82,7 +93,7 @@ class verifier {
             if (!is_numeric($weight) || $weight <= 0 || $weight > 1000) {
                 return ['key' => 'error_check_weight', 'a' => $label];
             }
-            $error = self::validate_check_params($check, $ids, $label);
+            $error = self::validate_check_params($check, $ids, $label, $template);
             if ($error !== null) {
                 return $error;
             }
@@ -96,11 +107,17 @@ class verifier {
      * @param array $check the check
      * @param array $ids node types by id of the template (empty when unknown)
      * @param string $label name of the check in messages
+     * @param array|null $template the starting circuit of the question (null when unknown)
      * @return array|null error or null
      */
-    private static function validate_check_params(array $check, array $ids, string $label): ?array {
+    private static function validate_check_params(array $check, array $ids, string $label, ?array $template = null): ?array {
         $bad = ['key' => 'error_check_params', 'a' => $label];
         switch ($check['type']) {
+            case 'predict':
+                return self::validate_predict_check($check, $template, $label);
+            case 'diagnose':
+                $faulty = array_filter($template['nodes'] ?? [], static fn($n) => !empty($n['fault']));
+                return $template === null || count($faulty) === 1 ? null : ['key' => 'error_check_diagnose', 'a' => $label];
             case 'max_parts':
                 return is_int($check['max'] ?? null) && $check['max'] >= 0 && $check['max'] <= 10000 ? null : $bad;
             case 'allowed_parts':
@@ -130,6 +147,70 @@ class verifier {
                 }
                 return self::unknown_node($nodes, $ids, $label);
         }
+    }
+
+    /**
+     * Validate the prediction items of the starting circuit (meta.predict) and the diagnosis settings (meta.diagnose).
+     *
+     * @param array|null $template the starting circuit of the question
+     * @return array|null error ['key' => language string key, 'a' => placeholder] or null
+     */
+    public static function validate_meta(?array $template): ?array {
+        $meta = $template['meta'] ?? [];
+        $ids = [];
+        foreach ($template['nodes'] ?? [] as $node) {
+            $ids[$node['id']] = true;
+        }
+        $seen = [];
+        $items = $meta['predict'] ?? [];
+        if (!is_array($items) || !array_is_list($items) || count($items) > 20) {
+            return ['key' => 'error_predict_meta', 'a' => ''];
+        }
+        foreach ($items as $item) {
+            if (
+                !is_array($item) || !is_string($item['id'] ?? null) || $item['id'] === '' || isset($seen[$item['id']])
+                    || !is_string($item['label'] ?? null) || !isset(self::PREDICT_METRICS[$item['metric'] ?? ''])
+                    || !is_string($item['node'] ?? null) || !isset($ids[$item['node']])
+                    || (isset($item['unit']) && !is_string($item['unit']))
+            ) {
+                return ['key' => 'error_predict_meta', 'a' => is_array($item) ? (string) ($item['id'] ?? '') : ''];
+            }
+            $seen[$item['id']] = true;
+        }
+        $diagnose = $meta['diagnose'] ?? null;
+        if ($diagnose !== null && (!is_array($diagnose) || isset($diagnose['parts']) && !self::is_id_list($diagnose['parts']))) {
+            return ['key' => 'error_predict_meta', 'a' => 'diagnose'];
+        }
+        return null;
+    }
+
+    /**
+     * Validate a predict check: the items must name quantities of meta.predict of the starting circuit.
+     *
+     * @param array $check the check
+     * @param array|null $template the starting circuit of the question
+     * @param string $label name of the check in messages
+     * @return array|null error or null
+     */
+    private static function validate_predict_check(array $check, ?array $template, string $label): ?array {
+        $bad = ['key' => 'error_check_params', 'a' => $label];
+        $items = $check['items'] ?? null;
+        if (!is_array($items) || !array_is_list($items) || !$items || count($items) > 20) {
+            return $bad;
+        }
+        $known = [];
+        foreach ($template['meta']['predict'] ?? [] as $item) {
+            $known[$item['id'] ?? ''] = true;
+        }
+        foreach ($items as $item) {
+            if (!is_array($item) || !is_string($item['id'] ?? null) || !self::valid_tolerances($item)) {
+                return $bad;
+            }
+            if ($template !== null && !isset($known[$item['id']])) {
+                return ['key' => 'error_check_predict_item', 'a' => $label . ' ' . $item['id']];
+            }
+        }
+        return null;
     }
 
     /**
@@ -313,7 +394,7 @@ class verifier {
         $total = 0.0;
         foreach ($checks as $i => $check) {
             $weight = (float) ($check['weight'] ?? 1);
-            $result = self::run_check($check, $circuit, $solved, $count);
+            $result = self::run_check($check, $circuit, $solved, $count, $template);
             $result += [
                 'id' => $check['id'] ?? 'C' . ($i + 1),
                 'type' => $check['type'],
@@ -343,18 +424,30 @@ class verifier {
     private static function check_template(array $template, array $circuit): ?array {
         $allowed = $template['constraints']['allowedTypes'] ?? null;
         $byid = [];
+        $theirs = [];
+        foreach ($template['nodes'] ?? [] as $node) {
+            $theirs[$node['id']] = $node;
+        }
         foreach ($circuit['nodes'] as $node) {
             $byid[$node['id']] = $node;
             if (is_array($allowed) && !in_array($node['type'], $allowed, true)) {
                 return ['key' => 'error_forbidden_type', 'a' => $node['type']];
             }
+            // A fault is set by the teacher only: the student cannot add one or change the one in the template.
+            if (!empty($node['fault']) && ($theirs[$node['id']]['fault'] ?? null) != $node['fault']) {
+                return ['key' => 'error_fault_forged', 'a' => $node['id']];
+            }
         }
         foreach ($template['nodes'] ?? [] as $node) {
-            if (empty($node['locked'])) {
+            // Parts with a hidden fault or hidden values are fixed as if they were locked.
+            if (empty($node['locked']) && empty($node['fault']) && empty($node['hidden'])) {
                 continue;
             }
             $mine = $byid[$node['id']] ?? null;
-            if ($mine === null || $mine['type'] !== $node['type'] || self::stable_props($mine) !== self::stable_props($node)) {
+            if (
+                $mine === null || $mine['type'] !== $node['type'] || self::stable_props($mine) !== self::stable_props($node)
+                    || ($mine['fault'] ?? null) != ($node['fault'] ?? null)
+            ) {
                 return ['key' => 'error_locked_node', 'a' => $node['id']];
             }
         }
@@ -414,6 +507,88 @@ class verifier {
         $total = count($check['expectations']);
         $score = $passed === $total ? 1.0 : (!empty($check['partial']) ? $passed / $total : 0.0);
         return ['score' => $score, 'detail' => ['key' => 'detail_measures', 'a' => $passed . '/' . $total]];
+    }
+
+    /**
+     * Run a predict check: the estimate of the student must be within the tolerance of the value the solver gives for the
+     * quantity of the starting circuit (meta.predict). Without a tolerance an estimate may be off by 5 percent.
+     *
+     * @param array $check check definition
+     * @param array $circuit validated circuit of the student
+     * @param array $solved result of dc_simulator::solve() on that circuit
+     * @param array $template starting circuit of the question
+     * @return array ['score' => float, 'detail' => array]
+     */
+    private static function run_predict_check(array $check, array $circuit, array $solved, array $template): array {
+        if ($solved['status'] !== 'ok') {
+            return ['score' => 0.0, 'detail' => ['key' => 'detail_' . $solved['status'], 'a' => '']];
+        }
+        $quantities = [];
+        foreach ($template['meta']['predict'] ?? [] as $item) {
+            $quantities[$item['id']] = $item;
+        }
+        $estimates = is_array($circuit['meta']['predictions'] ?? null) ? $circuit['meta']['predictions'] : [];
+        $passed = 0;
+        foreach ($check['items'] as $item) {
+            $quantity = $quantities[$item['id']] ?? null;
+            $estimate = $estimates[$item['id']] ?? null;
+            $actual = $quantity === null ? null : ($solved[self::PREDICT_METRICS[$quantity['metric']]][$quantity['node']] ?? null);
+            $hastol = isset($item['tolerance']) || isset($item['tolerancePct']);
+            $allowed = $hastol ? $item : ['tolerancePct' => 5];
+            $passed += $actual !== null && (is_int($estimate) || is_float($estimate))
+                && self::within((float) $estimate, (float) $actual, $allowed, 0.0) ? 1 : 0;
+        }
+        $total = count($check['items']);
+        $score = $passed === $total ? 1.0 : (!empty($check['partial']) ? $passed / $total : 0.0);
+        return ['score' => $score, 'detail' => ['key' => 'detail_predictions', 'a' => $passed . '/' . $total]];
+    }
+
+    /**
+     * The kind of a fault as a student names it in a diagnosis.
+     *
+     * @param array $fault fault of a node
+     * @return string open, short, high or low
+     */
+    private static function diagnosis_kind(array $fault): string {
+        if ($fault['kind'] === 'drift') {
+            return (float) $fault['factor'] > 1.0 ? 'high' : 'low';
+        }
+        return $fault['kind'];
+    }
+
+    /**
+     * Run a diagnose check: the student names the faulty part and the kind of fault (meta.diagnosis of the answer). Naming the
+     * right part with a wrong kind gives half the score when the check allows partial credit.
+     *
+     * @param array $check check definition
+     * @param array $circuit validated circuit of the student
+     * @param array $template starting circuit of the question
+     * @return array ['score' => float, 'detail' => array]
+     */
+    private static function run_diagnose_check(array $check, array $circuit, array $template): array {
+        $faulty = null;
+        foreach ($template['nodes'] ?? [] as $node) {
+            if (!empty($node['fault'])) {
+                $faulty = $node;
+                break;
+            }
+        }
+        $given = is_array($circuit['meta']['diagnosis'] ?? null) ? $circuit['meta']['diagnosis'] : [];
+        $part = is_string($given['part'] ?? null) ? $given['part'] : '';
+        $kind = is_string($given['kind'] ?? null) ? $given['kind'] : '';
+        if ($faulty === null || $part === '' || $kind === '') {
+            return ['score' => 0.0, 'detail' => ['key' => 'detail_diagnose_none', 'a' => '']];
+        }
+        if ($part !== $faulty['id']) {
+            return ['score' => 0.0, 'detail' => ['key' => 'detail_diagnose_wrong', 'a' => '']];
+        }
+        if ($kind === self::diagnosis_kind($faulty['fault'])) {
+            return ['score' => 1.0, 'detail' => ['key' => 'detail_diagnose_ok', 'a' => '']];
+        }
+        return [
+            'score' => !empty($check['partial']) ? 0.5 : 0.0,
+            'detail' => ['key' => 'detail_diagnose_part', 'a' => ''],
+        ];
     }
 
     /**
@@ -477,9 +652,16 @@ class verifier {
      * @param array $circuit validated circuit
      * @param array $solved result of dc_simulator::solve()
      * @param int $count component count
+     * @param array $template starting circuit of the question
      * @return array ['score' => float, 'detail' => array]
      */
-    private static function run_check(array $check, array $circuit, array $solved, int $count): array {
+    private static function run_check(array $check, array $circuit, array $solved, int $count, array $template = []): array {
+        if ($check['type'] === 'predict') {
+            return self::run_predict_check($check, $circuit, $solved, $template);
+        }
+        if ($check['type'] === 'diagnose') {
+            return self::run_diagnose_check($check, $circuit, $template);
+        }
         if ($check['type'] === 'max_parts') {
             $ok = $count <= $check['max'];
             return ['score' => $ok ? 1.0 : 0.0, 'detail' => ['key' => 'detail_parts', 'a' => $count . '/' . $check['max']]];

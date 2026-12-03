@@ -1,8 +1,8 @@
 # moodle-qtype_electrolab
 
 qtype_electrolab: question type where students build a DC circuit and it is graded by measurements. ElectroLab is the analog electronics and electrical engineering family (`filter_electrolab`, `tiny_electrolab`,
-`qtype_electrolab`). Version 0.7.0 is an alpha: DC networks with voltage and current sources, resistors, potentiometers, switches, lamps, fuses, LEDs
-and voltmeters, ammeters, wattmeters and ohmmeters, plus diodes, Zener diodes, bipolar and MOS transistors, and transients with capacitors, inductors, wave generators an oscilloscope, and AC analysis with phasors, impedance, power, Bode plots and transformers, and three-phase systems with star and delta connections, neutral current and power measurement. Operational amplifiers and small-signal AC analysis of transistor stages (amplifiers) are included.
+`qtype_electrolab`). Version 0.8.0 is an alpha: DC networks with voltage and current sources, resistors, potentiometers, switches, lamps, fuses, LEDs
+and voltmeters, ammeters, wattmeters and ohmmeters, plus diodes, Zener diodes, bipolar and MOS transistors, and transients with capacitors, inductors, wave generators an oscilloscope, and AC analysis with phasors, impedance, power, Bode plots and transformers, and three-phase systems with star and delta connections, neutral current and power measurement. Operational amplifiers and small-signal AC analysis of transistor stages (amplifiers) are included. Fault finding exercises have hidden faults (open, short, value drift), hidden values, predict-then-measure and diagnosis questions.
 
 Embed a circuit in any text that the filter processes:
 

@@ -1,0 +1,93 @@
+{
+  "name": "diode-short",
+  "description": "A shorted diode passes the current in both directions: the series resistor carries it all",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Ds"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 5
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 330
+        }
+      },
+      {
+        "id": "d1",
+        "type": "DIODE",
+        "label": "D1",
+        "props": {},
+        "fault": {
+          "kind": "short"
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "d1:a"
+      },
+      {
+        "id": "w3",
+        "from": "d1:k",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 5,
+      "r1": 5,
+      "d1": 0
+    },
+    "currents": {
+      "v1": 0.015152,
+      "r1": 0.015152,
+      "d1": 0
+    },
+    "powers": {
+      "v1": 0.07576,
+      "r1": 0.07576,
+      "d1": 0
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "semis": {
+      "d1": {
+        "region": "reverse",
+        "overload": false
+      }
+    }
+  }
+}
