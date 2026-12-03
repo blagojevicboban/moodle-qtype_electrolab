@@ -1,0 +1,90 @@
+{
+  "name": "fuse-intact",
+  "description": "Fuse carrying 5 mA with a 0.5 A rating stays intact",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "FuseOk"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 5
+        }
+      },
+      {
+        "id": "f1",
+        "type": "FUSE",
+        "label": "F1",
+        "props": {
+          "ratedCurrent": 0.5
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "f1:a"
+      },
+      {
+        "id": "w2",
+        "from": "f1:b",
+        "to": "r1:a"
+      },
+      {
+        "id": "w3",
+        "from": "r1:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "lamps": {},
+    "fuses": {
+      "f1": {
+        "blown": false
+      }
+    },
+    "status": "ok",
+    "voltages": {
+      "v1": 5,
+      "f1": 0.000005,
+      "r1": 4.999995
+    },
+    "currents": {
+      "v1": 0.005,
+      "f1": 0.005,
+      "r1": 0.005
+    },
+    "leds": {},
+    "powers": {
+      "v1": 0.025,
+      "f1": 0,
+      "r1": 0.025
+    }
+  }
+}

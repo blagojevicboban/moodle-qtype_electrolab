@@ -1,0 +1,73 @@
+{
+  "name": "lamp-overload",
+  "description": "Lamp at twice the rated voltage is overloaded and at full brightness",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "LampOver"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 24
+        }
+      },
+      {
+        "id": "l1",
+        "type": "LAMP",
+        "label": "L1",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "l1:a"
+      },
+      {
+        "id": "w2",
+        "from": "l1:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w3",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "lamps": {
+      "l1": {
+        "brightness": 1,
+        "overload": true
+      }
+    },
+    "fuses": {},
+    "status": "ok",
+    "voltages": {
+      "v1": 24,
+      "l1": 24
+    },
+    "currents": {
+      "v1": 0.4,
+      "l1": 0.4
+    },
+    "leds": {},
+    "powers": {
+      "v1": 9.6,
+      "l1": 9.6
+    }
+  }
+}

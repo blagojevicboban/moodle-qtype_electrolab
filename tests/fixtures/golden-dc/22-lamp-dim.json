@@ -1,0 +1,73 @@
+{
+  "name": "lamp-dim",
+  "description": "Lamp at half the rated voltage shines at a quarter of its brightness",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "LampDim"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 6
+        }
+      },
+      {
+        "id": "l1",
+        "type": "LAMP",
+        "label": "L1",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "l1:a"
+      },
+      {
+        "id": "w2",
+        "from": "l1:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w3",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "lamps": {
+      "l1": {
+        "brightness": 0.25,
+        "overload": false
+      }
+    },
+    "fuses": {},
+    "status": "ok",
+    "voltages": {
+      "v1": 6,
+      "l1": 6
+    },
+    "currents": {
+      "v1": 0.1,
+      "l1": 0.1
+    },
+    "leds": {},
+    "powers": {
+      "v1": 0.6,
+      "l1": 0.6
+    }
+  }
+}

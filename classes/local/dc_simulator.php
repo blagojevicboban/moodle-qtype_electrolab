@@ -48,16 +48,40 @@ class dc_simulator {
     private const PIVOT_EPS = 1e-12;
     /** @var float Hysteresis threshold for LED state updates. */
     private const LED_EPS = 1e-9;
+    /** @var float Relative margin above the rated current before a fuse blows. */
+    private const FUSE_EPS = 1e-9;
+    /** @var float A lamp is overloaded above this multiple of its rated power. */
+    private const LAMP_OVERLOAD = 1.2;
+    /** @var float A net above this voltage means a current source without a return path. */
+    private const OPEN_VOLTAGE = 1e6;
 
     /** @var array<string, string[]> Pins of every DC component type. */
     public const DC_PINS = [
         'VOLTAGE_SOURCE' => ['p', 'n'],
+        'CURRENT_SOURCE' => ['p', 'n'],
         'GROUND' => ['gnd'],
         'RESISTOR' => ['a', 'b'],
+        'POTENTIOMETER' => ['a', 'w', 'b'],
         'SWITCH' => ['a', 'b'],
+        'SWITCH_SPDT' => ['c', 'a', 'b'],
+        'LAMP' => ['a', 'b'],
+        'FUSE' => ['a', 'b'],
         'LED' => ['a', 'k'],
         'VOLTMETER' => ['p', 'n'],
         'AMMETER' => ['p', 'n'],
+        'WATTMETER' => ['vp', 'vn', 'ip', 'in'],
+    ];
+
+    /** @var array<string, string[]> Parts that need a branch current row in the MNA matrix. */
+    private const BRANCH_PINS = [
+        'VOLTAGE_SOURCE' => ['p', 'n'],
+        'AMMETER' => ['p', 'n'],
+        'WATTMETER' => ['ip', 'in'],
+    ];
+
+    /** @var string[] Parts whose power is the product of their voltage and current readings. */
+    private const POWER_TYPES = [
+        'VOLTAGE_SOURCE', 'CURRENT_SOURCE', 'RESISTOR', 'SWITCH', 'SWITCH_SPDT', 'LAMP', 'FUSE', 'LED', 'WATTMETER',
     ];
 
     /**
@@ -72,11 +96,32 @@ class dc_simulator {
         if ($type === 'VOLTAGE_SOURCE') {
             return ['voltage' => array_key_exists('voltage', $p) ? $p['voltage'] : 5];
         }
+        if ($type === 'CURRENT_SOURCE') {
+            return ['current' => array_key_exists('current', $p) ? $p['current'] : 0.01];
+        }
         if ($type === 'RESISTOR') {
             return ['resistance' => array_key_exists('resistance', $p) ? $p['resistance'] : 1000];
         }
+        if ($type === 'POTENTIOMETER') {
+            return [
+                'resistance' => array_key_exists('resistance', $p) ? $p['resistance'] : 10000,
+                'position' => array_key_exists('position', $p) ? $p['position'] : 0.5,
+            ];
+        }
         if ($type === 'SWITCH') {
             return ['closed' => array_key_exists('closed', $p) ? $p['closed'] : 1];
+        }
+        if ($type === 'SWITCH_SPDT') {
+            return ['pos' => array_key_exists('pos', $p) ? $p['pos'] : 0];
+        }
+        if ($type === 'LAMP') {
+            return [
+                'resistance' => array_key_exists('resistance', $p) ? $p['resistance'] : 60,
+                'ratedPower' => array_key_exists('ratedPower', $p) ? $p['ratedPower'] : 2.4,
+            ];
+        }
+        if ($type === 'FUSE') {
+            return ['ratedCurrent' => array_key_exists('ratedCurrent', $p) ? $p['ratedCurrent'] : 0.5];
         }
         if ($type === 'LED') {
             return [
@@ -116,11 +161,28 @@ class dc_simulator {
         if ($type === 'VOLTAGE_SOURCE') {
             return self::in_range($p['voltage'], 0.0, 100.0) ? null : 'bad_prop';
         }
+        if ($type === 'CURRENT_SOURCE') {
+            return self::in_range($p['current'], 0.0, 10.0) ? null : 'bad_prop';
+        }
         if ($type === 'RESISTOR') {
             return self::in_range($p['resistance'], 0.1, 10000000.0) ? null : 'bad_prop';
         }
+        if ($type === 'POTENTIOMETER') {
+            $ok = self::in_range($p['resistance'], 1.0, 10000000.0) && self::in_range($p['position'], 0.0, 1.0);
+            return $ok ? null : 'bad_prop';
+        }
         if ($type === 'SWITCH') {
             return ($p['closed'] === 0 || $p['closed'] === 1) ? null : 'bad_prop';
+        }
+        if ($type === 'SWITCH_SPDT') {
+            return ($p['pos'] === 0 || $p['pos'] === 1) ? null : 'bad_prop';
+        }
+        if ($type === 'LAMP') {
+            $ok = self::in_range($p['resistance'], 0.1, 100000.0) && self::in_range($p['ratedPower'], 0.001, 10000.0);
+            return $ok ? null : 'bad_prop';
+        }
+        if ($type === 'FUSE') {
+            return self::in_range($p['ratedCurrent'], 0.001, 100.0) ? null : 'bad_prop';
         }
         if ($type === 'LED') {
             $ok = self::in_range($p['vf'], 0.1, 10.0)
@@ -343,16 +405,94 @@ class dc_simulator {
     }
 
     /**
-     * Assemble and solve one linear MNA system for a given LED state map.
+     * Stamp a current leaving net na into the circuit and returning through net nb.
+     *
+     * @param array $b right-hand side (by reference)
+     * @param int $na net the current leaves
+     * @param int $nb net the current returns to
+     * @param float $i current in amperes
+     */
+    private static function stamp_current(array &$b, int $na, int $nb, float $i): void {
+        if ($na > 0) {
+            $b[$na - 1] += $i;
+        }
+        if ($nb > 0) {
+            $b[$nb - 1] -= $i;
+        }
+    }
+
+    /**
+     * Stamp the conductances and sources of one non-branch part.
+     *
+     * @param array $a MNA matrix (by reference)
+     * @param array $b right-hand side (by reference)
+     * @param array $node circuit node
+     * @param array $pinnet net index by pin key
+     * @param array $leds LED conducting state by id
+     * @param array $fuses blown fuse state by id
+     */
+    private static function stamp_node(array &$a, array &$b, array $node, array $pinnet, array $leds, array $fuses): void {
+        $id = $node['id'];
+        $net = static fn(string $pin): int => $pinnet[$id . ':' . $pin];
+        $p = self::props($node);
+        $gclosed = 1.0 / self::R_SWITCH_CLOSED;
+        switch ($node['type']) {
+            case 'RESISTOR':
+            case 'LAMP':
+                self::stamp_conductance($a, $net('a'), $net('b'), 1.0 / $p['resistance']);
+                break;
+            case 'POTENTIOMETER':
+                $raw = max($p['resistance'] * $p['position'], self::R_SWITCH_CLOSED);
+                $rwb = max($p['resistance'] * (1 - $p['position']), self::R_SWITCH_CLOSED);
+                self::stamp_conductance($a, $net('a'), $net('w'), 1.0 / $raw);
+                self::stamp_conductance($a, $net('w'), $net('b'), 1.0 / $rwb);
+                break;
+            case 'SWITCH':
+                if ($p['closed'] === 1) {
+                    self::stamp_conductance($a, $net('a'), $net('b'), $gclosed);
+                }
+                break;
+            case 'SWITCH_SPDT':
+                self::stamp_conductance($a, $net('c'), $net($p['pos'] === 0 ? 'a' : 'b'), $gclosed);
+                break;
+            case 'FUSE':
+                if (empty($fuses[$id])) {
+                    self::stamp_conductance($a, $net('a'), $net('b'), $gclosed);
+                }
+                break;
+            case 'CURRENT_SOURCE':
+                self::stamp_current($b, $net('p'), $net('n'), (float) $p['current']);
+                break;
+            case 'LED':
+                if (!empty($leds[$id])) {
+                    self::stamp_conductance($a, $net('a'), $net('k'), 1.0 / $p['rOn']);
+                    self::stamp_current($b, $net('a'), $net('k'), $p['vf'] / $p['rOn']);
+                }
+                break;
+            default:
+                break;
+        }
+    }
+
+    /**
+     * Assemble and solve one linear MNA system for given LED states and blown fuses.
      *
      * @param array $circuit validated DC circuit
      * @param array $pinnet net index by pin key
      * @param int $netcount non-ground net count
-     * @param array $branches VOLTAGE_SOURCE and AMMETER nodes
-     * @param array $ledstate LED conducting state by id
+     * @param array $branches nodes that need a branch current row
+     * @param array $leds LED conducting state by id
+     * @param array $fuses blown fuse state by id
      * @return array|null solution vector or null
      */
-    private static function solve_step(array $circuit, array $pinnet, int $netcount, array $branches, array $ledstate): ?array {
+    private static function solve_step(
+        array $circuit,
+        array $pinnet,
+        int $netcount,
+        array $branches,
+        array $leds,
+        array $fuses
+    ): ?array {
         $size = $netcount + count($branches);
         $a = array_fill(0, $size, array_fill(0, $size, 0.0));
         $b = array_fill(0, $size, 0.0);
@@ -360,39 +500,13 @@ class dc_simulator {
             $a[$i][$i] += self::GMIN;
         }
         foreach ($circuit['nodes'] as $node) {
-            $type = $node['type'];
-            if ($type === 'RESISTOR') {
-                $p = self::props($node);
-                self::stamp_conductance($a, $pinnet[$node['id'] . ':a'], $pinnet[$node['id'] . ':b'], 1.0 / $p['resistance']);
-            } else if ($type === 'SWITCH') {
-                $p = self::props($node);
-                if ($p['closed'] === 1) {
-                    self::stamp_conductance(
-                        $a,
-                        $pinnet[$node['id'] . ':a'],
-                        $pinnet[$node['id'] . ':b'],
-                        1.0 / self::R_SWITCH_CLOSED
-                    );
-                }
-            } else if ($type === 'LED' && !empty($ledstate[$node['id']])) {
-                $p = self::props($node);
-                $na = $pinnet[$node['id'] . ':a'];
-                $nk = $pinnet[$node['id'] . ':k'];
-                $g = 1.0 / $p['rOn'];
-                $ieq = $p['vf'] / $p['rOn'];
-                self::stamp_conductance($a, $na, $nk, $g);
-                if ($na > 0) {
-                    $b[$na - 1] += $ieq;
-                }
-                if ($nk > 0) {
-                    $b[$nk - 1] -= $ieq;
-                }
-            }
+            self::stamp_node($a, $b, $node, $pinnet, $leds, $fuses);
         }
         foreach ($branches as $idx => $node) {
             $row = $netcount + $idx;
-            $np = $pinnet[$node['id'] . ':p'];
-            $nn = $pinnet[$node['id'] . ':n'];
+            [$pinp, $pinn] = self::BRANCH_PINS[$node['type']];
+            $np = $pinnet[$node['id'] . ':' . $pinp];
+            $nn = $pinnet[$node['id'] . ':' . $pinn];
             if ($np > 0) {
                 $a[$np - 1][$row] += 1.0;
                 $a[$row][$np - 1] += 1.0;
@@ -407,14 +521,115 @@ class dc_simulator {
     }
 
     /**
+     * Voltage, current and special readings of one part from a converged solution.
+     *
+     * @param array $node circuit node
+     * @param array $pinnet net index by pin key
+     * @param array $sol solution vector
+     * @param array $branchidx branch row by node id
+     * @param array $leds LED conducting state by id
+     * @param array $fuses blown fuse state by id
+     * @return array|null ['v' => , 'i' => , optional 'power' => ] or null for parts without readings
+     */
+    private static function read_part(array $node, array $pinnet, array $sol, array $branchidx, array $leds, array $fuses): ?array {
+        $id = $node['id'];
+        $netv = static fn(int $net): float => $net === 0 ? 0.0 : $sol[$net - 1];
+        $vof = static fn(string $pa, string $pb): float => $netv($pinnet[$id . ':' . $pa]) - $netv($pinnet[$id . ':' . $pb]);
+        $p = self::props($node);
+        $r6 = static fn(float $x) => self::round6($x);
+        switch ($node['type']) {
+            case 'VOLTAGE_SOURCE':
+                return ['v' => $r6($vof('p', 'n')), 'i' => $r6(-$sol[$branchidx[$id]])];
+            case 'AMMETER':
+                return ['v' => $r6($vof('p', 'n')), 'i' => $r6($sol[$branchidx[$id]])];
+            case 'VOLTMETER':
+                return ['v' => $r6($vof('p', 'n')), 'i' => 0];
+            case 'WATTMETER':
+                return ['v' => $r6($vof('vp', 'vn')), 'i' => $r6($sol[$branchidx[$id]])];
+            case 'CURRENT_SOURCE':
+                return ['v' => $r6($vof('p', 'n')), 'i' => $r6((float) $p['current'])];
+            case 'RESISTOR':
+            case 'LAMP':
+                return ['v' => $r6($vof('a', 'b')), 'i' => $r6($vof('a', 'b') / $p['resistance'])];
+            case 'POTENTIOMETER':
+                $vaw = $r6($vof('a', 'w'));
+                $vwb = $r6($vof('w', 'b'));
+                $iaw = $r6($vof('a', 'w') / max($p['resistance'] * $p['position'], self::R_SWITCH_CLOSED));
+                $iwb = $r6($vof('w', 'b') / max($p['resistance'] * (1 - $p['position']), self::R_SWITCH_CLOSED));
+                return [
+                    'v' => $r6($vof('a', 'b')),
+                    'i' => $iaw,
+                    'power' => $r6($r6($vaw * $iaw) + $r6($vwb * $iwb)),
+                ];
+            case 'SWITCH':
+                return [
+                    'v' => $r6($vof('a', 'b')),
+                    'i' => $p['closed'] === 1 ? $r6($vof('a', 'b') / self::R_SWITCH_CLOSED) : 0,
+                ];
+            case 'SWITCH_SPDT':
+                $to = $p['pos'] === 0 ? 'a' : 'b';
+                return ['v' => $r6($vof('c', $to)), 'i' => $r6($vof('c', $to) / self::R_SWITCH_CLOSED)];
+            case 'FUSE':
+                return [
+                    'v' => $r6($vof('a', 'b')),
+                    'i' => !empty($fuses[$id]) ? 0 : $r6($vof('a', 'b') / self::R_SWITCH_CLOSED),
+                ];
+            case 'LED':
+                $v = $vof('a', 'k');
+                $cur = !empty($leds[$id]) ? max(0.0, ($v - $p['vf']) / $p['rOn']) : 0.0;
+                return ['v' => $r6($v), 'i' => $r6($cur)];
+            default:
+                return null;
+        }
+    }
+
+    /**
+     * Update LED and fuse states from a solution.
+     *
+     * @param array $circuit validated DC circuit
+     * @param array $pinnet net index by pin key
+     * @param array $sol solution vector
+     * @param array $leds LED conducting state by id (by reference)
+     * @param array $fuses blown fuse state by id (by reference)
+     * @return bool whether any state changed
+     */
+    private static function update_states(array $circuit, array $pinnet, array $sol, array &$leds, array &$fuses): bool {
+        $changed = false;
+        $netv = static fn(int $net): float => $net === 0 ? 0.0 : $sol[$net - 1];
+        foreach ($circuit['nodes'] as $node) {
+            $id = $node['id'];
+            if ($node['type'] === 'LED') {
+                $p = self::props($node);
+                $vd = $netv($pinnet[$id . ':a']) - $netv($pinnet[$id . ':k']);
+                if (!$leds[$id] && $vd > $p['vf'] + self::LED_EPS) {
+                    $leds[$id] = true;
+                    $changed = true;
+                } else if ($leds[$id] && ($vd - $p['vf']) / $p['rOn'] < -self::LED_EPS) {
+                    $leds[$id] = false;
+                    $changed = true;
+                }
+            } else if ($node['type'] === 'FUSE' && !$fuses[$id]) {
+                $p = self::props($node);
+                $vd = $netv($pinnet[$id . ':a']) - $netv($pinnet[$id . ':b']);
+                if (abs($vd / self::R_SWITCH_CLOSED) > $p['ratedCurrent'] * (1 + self::FUSE_EPS)) {
+                    $fuses[$id] = true;
+                    $changed = true;
+                }
+            }
+        }
+        return $changed;
+    }
+
+    /**
      * Solve a validated DC circuit.
      *
      * @param array $circuit validated DC circuit
-     * @return array ['status' => string, 'voltages' => array, 'currents' => array, 'pinVoltages' => array, 'leds' => array]
+     * @return array status, voltages, currents, powers, pinVoltages, leds, lamps and fuses
      */
     public static function solve(array $circuit): array {
         $empty = static fn(string $status): array => [
-            'status' => $status, 'voltages' => [], 'currents' => [], 'pinVoltages' => [], 'leds' => [],
+            'status' => $status, 'voltages' => [], 'currents' => [], 'powers' => [], 'pinVoltages' => [],
+            'leds' => [], 'lamps' => [], 'fuses' => [],
         ];
         $nets = self::build_nets($circuit);
         if (!$nets['hasGround']) {
@@ -424,98 +639,68 @@ class dc_simulator {
         $netcount = $nets['netCount'];
         $branches = [];
         $leds = [];
-        $ledstate = [];
+        $fuses = [];
         foreach ($circuit['nodes'] as $node) {
-            if ($node['type'] === 'VOLTAGE_SOURCE' || $node['type'] === 'AMMETER') {
+            if (isset(self::BRANCH_PINS[$node['type']])) {
                 $branches[] = $node;
             } else if ($node['type'] === 'LED') {
-                $leds[] = $node;
-                $ledstate[$node['id']] = false;
+                $leds[$node['id']] = false;
+            } else if ($node['type'] === 'FUSE') {
+                $fuses[$node['id']] = false;
             }
         }
-        $maxiter = max(20, 2 * count($leds) + 4);
+        $maxiter = max(20, 2 * (count($leds) + count($fuses)) + 4);
         $sol = null;
         for ($iter = 0; $iter < $maxiter; $iter++) {
-            $sol = self::solve_step($circuit, $pinnet, $netcount, $branches, $ledstate);
+            $sol = self::solve_step($circuit, $pinnet, $netcount, $branches, $leds, $fuses);
             if ($sol === null) {
                 return $empty('short_circuit');
             }
-            $changed = false;
-            foreach ($leds as $led) {
-                $p = self::props($led);
-                $va = $pinnet[$led['id'] . ':a'] === 0 ? 0.0 : $sol[$pinnet[$led['id'] . ':a'] - 1];
-                $vk = $pinnet[$led['id'] . ':k'] === 0 ? 0.0 : $sol[$pinnet[$led['id'] . ':k'] - 1];
-                $vd = $va - $vk;
-                $ison = $ledstate[$led['id']];
-                if (!$ison && $vd > $p['vf'] + self::LED_EPS) {
-                    $ledstate[$led['id']] = true;
-                    $changed = true;
-                } else if ($ison && ($vd - $p['vf']) / $p['rOn'] < -self::LED_EPS) {
-                    $ledstate[$led['id']] = false;
-                    $changed = true;
-                }
-            }
-            if (!$changed) {
+            if (!self::update_states($circuit, $pinnet, $sol, $leds, $fuses)) {
                 break;
             }
         }
-        $netv = static fn(int $net): float => $net === 0 ? 0.0 : $sol[$net - 1];
-        $pinvoltages = [];
-        foreach ($pinnet as $key => $net) {
-            $pinvoltages[$key] = self::round6($netv($net));
+        for ($i = 0; $i < $netcount; $i++) {
+            if (abs($sol[$i]) > self::OPEN_VOLTAGE) {
+                return $empty('open_circuit');
+            }
         }
         $branchidx = [];
         foreach ($branches as $i => $node) {
             $branchidx[$node['id']] = $netcount + $i;
         }
-        $voltages = [];
-        $currents = [];
-        $ledresults = [];
+        $pinvoltages = [];
+        foreach ($pinnet as $key => $net) {
+            $pinvoltages[$key] = self::round6($net === 0 ? 0.0 : $sol[$net - 1]);
+        }
+        $out = $empty('ok');
+        $out['pinVoltages'] = $pinvoltages;
         foreach ($circuit['nodes'] as $node) {
-            $t = $node['type'];
+            $r = self::read_part($node, $pinnet, $sol, $branchidx, $leds, $fuses);
+            if ($r === null) {
+                continue;
+            }
             $id = $node['id'];
-            if ($t === 'VOLTAGE_SOURCE' || $t === 'AMMETER' || $t === 'VOLTMETER') {
-                $vp = $netv($pinnet[$id . ':p']);
-                $vn = $netv($pinnet[$id . ':n']);
-                $voltages[$id] = self::round6($vp - $vn);
-                if ($t === 'VOLTAGE_SOURCE') {
-                    $currents[$id] = self::round6(-$sol[$branchidx[$id]]);
-                } else if ($t === 'AMMETER') {
-                    $currents[$id] = self::round6($sol[$branchidx[$id]]);
-                } else {
-                    $currents[$id] = 0;
-                }
-            } else if ($t === 'RESISTOR') {
-                $p = self::props($node);
-                $v = $netv($pinnet[$id . ':a']) - $netv($pinnet[$id . ':b']);
-                $voltages[$id] = self::round6($v);
-                $currents[$id] = self::round6($v / $p['resistance']);
-            } else if ($t === 'SWITCH') {
-                $p = self::props($node);
-                $v = $netv($pinnet[$id . ':a']) - $netv($pinnet[$id . ':b']);
-                $voltages[$id] = self::round6($v);
-                $currents[$id] = $p['closed'] === 1 ? self::round6($v / self::R_SWITCH_CLOSED) : 0;
-            } else if ($t === 'LED') {
-                $p = self::props($node);
-                $v = $netv($pinnet[$id . ':a']) - $netv($pinnet[$id . ':k']);
-                $on = $ledstate[$id];
-                $cur = $on ? max(0.0, ($v - $p['vf']) / $p['rOn']) : 0.0;
-                $voltages[$id] = self::round6($v);
-                $currents[$id] = self::round6($cur);
-                $ledresults[$id] = [
-                    'on' => $on,
-                    'lit' => $cur >= 0.001,
-                    'overcurrent' => $cur > $p['maxCurrent'],
+            $p = self::props($node);
+            $out['voltages'][$id] = $r['v'];
+            $out['currents'][$id] = $r['i'];
+            if (isset($r['power'])) {
+                $out['powers'][$id] = $r['power'];
+            } else if (in_array($node['type'], self::POWER_TYPES, true)) {
+                $out['powers'][$id] = self::round6($r['v'] * $r['i']);
+            }
+            if ($node['type'] === 'LED') {
+                $out['leds'][$id] = ['on' => $leds[$id], 'lit' => $r['i'] >= 0.001, 'overcurrent' => $r['i'] > $p['maxCurrent']];
+            } else if ($node['type'] === 'LAMP') {
+                $out['lamps'][$id] = [
+                    'brightness' => self::round6(min(1.0, $out['powers'][$id] / $p['ratedPower'])),
+                    'overload' => $out['powers'][$id] > self::LAMP_OVERLOAD * $p['ratedPower'],
                 ];
+            } else if ($node['type'] === 'FUSE') {
+                $out['fuses'][$id] = ['blown' => $fuses[$id]];
             }
         }
-        return [
-            'status' => 'ok',
-            'voltages' => $voltages,
-            'currents' => $currents,
-            'pinVoltages' => $pinvoltages,
-            'leds' => $ledresults,
-        ];
+        return $out;
     }
 
     /**
@@ -537,7 +722,10 @@ class dc_simulator {
             'status' => $res['status'],
             'voltages' => $res['voltages'],
             'currents' => $res['currents'],
+            'powers' => $res['powers'],
             'leds' => $res['leds'],
+            'lamps' => $res['lamps'],
+            'fuses' => $res['fuses'],
         ];
     }
 }

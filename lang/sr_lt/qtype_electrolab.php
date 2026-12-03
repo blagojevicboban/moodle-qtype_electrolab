@@ -24,7 +24,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$string['builder_add_measure'] = 'Dodaj proveru merenja iz kola koje je sada na tabli (voltmetri, ampermetri, LED diode)';
+$string['builder_add_measure'] = 'Dodaj proveru merenja iz kola koje je sada na tabli (voltmetri, ampermetri, vatmetri, LED diode, sijalice, osigurači)';
 $string['builder_add_structural'] = 'Dodaj strukturnu proveru';
 $string['builder_allowed'] = 'Dozvoljeni tipovi komponenti za studente (odvojeni zarezom, prazno za sve)';
 $string['builder_error_measure'] = 'Kolo na tabli ne može da se reši ili nema voltmetar, ampermetar ni LED diodu. Prvo dodajte masu i bar jedan merni instrument.';
@@ -37,6 +37,7 @@ $string['builder_partial'] = 'Delimični bodovi prema udelu tačnih merenja';
 $string['builder_remove'] = 'Ukloni';
 $string['builder_structural'] = 'Strukturna provera';
 $string['builder_tolerance'] = 'Tolerancija (V ili A)';
+$string['builder_tolerance_pct'] = 'Tolerancija (procenat očekivane vrednosti, opciono)';
 $string['builder_types'] = 'Tipovi komponenti, odvojeni zarezom';
 $string['builder_weight'] = 'Težina';
 $string['check_allowed_parts'] = 'Samo dozvoljene komponente';
@@ -47,6 +48,7 @@ $string['checks'] = 'Provere (JSON)';
 $string['checks_help'] = 'JSON lista provera sa težinama koje server izvršava nad predatim kolom: dc_measure, max_parts, allowed_parts i forbidden_parts. Ocena je ponderisani udeo uspešnih provera. Obično provere dodajete u alatu iznad, a ovo polje ih prati.';
 $string['detail_measures'] = 'Tačnih merenja: {$a}';
 $string['detail_no_ground'] = 'Kolo nema referentnu masu (0 V)';
+$string['detail_open_circuit'] = 'Strujni izvor nema povratni put';
 $string['detail_parts'] = 'Korišćeno komponenti: {$a} (korišćeno/dozvoljeno)';
 $string['detail_short_circuit'] = 'U kolu postoji kratak spoj';
 $string['detail_types_bad'] = 'Komponente koje nisu dozvoljene: {$a}';

@@ -72,6 +72,8 @@
     "type": "solve"
   },
   "expected": {
+    "lamps": {},
+    "fuses": {},
     "status": "ok",
     "voltages": {
       "v1": 5,
@@ -96,6 +98,12 @@
         "lit": true,
         "overcurrent": false
       }
+    },
+    "powers": {
+      "v1": 0.035715,
+      "r1": 0.005102,
+      "d1": 0.015306,
+      "d2": 0.015306
     }
   }
 }

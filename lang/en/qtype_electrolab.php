@@ -24,7 +24,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$string['builder_add_measure'] = 'Add measurement check from the circuit now on the board (voltmeters, ammeters, LEDs)';
+$string['builder_add_measure'] = 'Add measurement check from the circuit now on the board (voltmeters, ammeters, wattmeters, LEDs, lamps, fuses)';
 $string['builder_add_structural'] = 'Add structural check';
 $string['builder_allowed'] = 'Allowed component types for students (comma separated, empty for all)';
 $string['builder_error_measure'] = 'The circuit on the board cannot be solved or has no voltmeter, ammeter or LED. Add a ground and at least one meter first.';
@@ -37,6 +37,7 @@ $string['builder_partial'] = 'Partial credit by the share of correct measurement
 $string['builder_remove'] = 'Remove';
 $string['builder_structural'] = 'Structural check';
 $string['builder_tolerance'] = 'Tolerance (V or A)';
+$string['builder_tolerance_pct'] = 'Tolerance (percent of the expected value, optional)';
 $string['builder_types'] = 'Component types, comma separated';
 $string['builder_weight'] = 'Weight';
 $string['check_allowed_parts'] = 'Only allowed components';
@@ -47,6 +48,7 @@ $string['checks'] = 'Checks (JSON)';
 $string['checks_help'] = 'A JSON list of weighted checks that the server runs on the submitted circuit: dc_measure, max_parts, allowed_parts and forbidden_parts. The grade is the weighted share of passed checks. Normally you add checks with the builder above and this field follows.';
 $string['detail_measures'] = '{$a} measurements matched';
 $string['detail_no_ground'] = 'The circuit has no ground (0 V) reference node';
+$string['detail_open_circuit'] = 'A current source has no return path';
 $string['detail_parts'] = 'Used {$a} components (used/allowed)';
 $string['detail_short_circuit'] = 'The circuit has a short circuit';
 $string['detail_types_bad'] = 'Components that are not allowed: {$a}';

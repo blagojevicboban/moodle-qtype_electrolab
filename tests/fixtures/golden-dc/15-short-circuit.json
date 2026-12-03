@@ -47,9 +47,12 @@
     "type": "solve"
   },
   "expected": {
+    "lamps": {},
+    "fuses": {},
     "status": "short_circuit",
     "voltages": {},
     "currents": {},
-    "leds": {}
+    "leds": {},
+    "powers": {}
   }
 }

@@ -45,6 +45,8 @@
             <input type="number" min="1" max="1000" value="1" class="form-control form-control-sm mr-3" id="qll-weight-{{uniq}}" data-field="weight">
             <label class="mr-2" for="qll-tol-{{uniq}}">{{#str}} builder_tolerance, qtype_electrolab {{/str}}</label>
             <input type="number" min="0" step="any" value="0.01" class="form-control form-control-sm mr-3" id="qll-tol-{{uniq}}" data-field="tolerance">
+            <label class="mr-2" for="qll-tolpct-{{uniq}}">{{#str}} builder_tolerance_pct, qtype_electrolab {{/str}}</label>
+            <input type="number" min="0" step="any" value="0" class="form-control form-control-sm mr-3" id="qll-tolpct-{{uniq}}" data-field="tolerancepct">
             <div class="form-check mr-3">
                 <input type="checkbox" class="form-check-input" id="qll-partial-{{uniq}}" data-field="partial">
                 <label class="form-check-label" for="qll-partial-{{uniq}}">{{#str}} builder_partial, qtype_electrolab {{/str}}</label>

@@ -63,6 +63,8 @@
     "type": "solve"
   },
   "expected": {
+    "lamps": {},
+    "fuses": {},
     "status": "ok",
     "voltages": {
       "v1": 5,
@@ -74,6 +76,11 @@
       "s1": 0.005,
       "r1": 0.005
     },
-    "leds": {}
+    "leds": {},
+    "powers": {
+      "v1": 0.025,
+      "s1": 0,
+      "r1": 0.025
+    }
   }
 }

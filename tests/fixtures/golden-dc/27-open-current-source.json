@@ -1,0 +1,43 @@
+{
+  "name": "open-current-source",
+  "description": "A current source without a return path is reported as open_circuit",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "OpenCs"
+    },
+    "nodes": [
+      {
+        "id": "i1",
+        "type": "CURRENT_SOURCE",
+        "label": "I1",
+        "props": {
+          "current": 0.01
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "i1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "lamps": {},
+    "fuses": {},
+    "status": "open_circuit",
+    "voltages": {},
+    "currents": {},
+    "leds": {},
+    "powers": {}
+  }
+}

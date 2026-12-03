@@ -39,6 +39,11 @@ class verifier {
     /** @var string[] Known check types. */
     public const CHECK_TYPES = ['dc_measure', 'max_parts', 'allowed_parts', 'forbidden_parts'];
 
+    /** @var string[] Metrics of a dc_measure expectation. */
+    public const METRICS = [
+        'voltage', 'current', 'power', 'pin_voltage', 'led_lit', 'led_safe', 'fuse_blown', 'lamp_lit', 'lamp_safe',
+    ];
+
     /**
      * Validate the checks of a question when the teacher saves it.
      *
@@ -98,15 +103,50 @@ class verifier {
                     $metric = is_array($exp) ? ($exp['metric'] ?? '') : '';
                     if (
                         !is_string($exp['node'] ?? null)
-                            || !in_array($metric, ['voltage', 'current', 'led_lit', 'led_safe'], true)
+                            || !in_array($metric, self::METRICS, true)
                             || !array_key_exists('expected', $exp)
+                            || !self::valid_tolerances($exp)
                     ) {
                         return $bad;
                     }
-                    $nodes[] = $exp['node'];
+                    $nodes[] = explode(':', $exp['node'], 2)[0];
                 }
                 return self::unknown_node($nodes, $ids, $label);
         }
+    }
+
+    /**
+     * Are the optional tolerance and tolerancePct of an expectation non-negative numbers?
+     *
+     * @param array $exp expectation
+     * @return bool
+     */
+    private static function valid_tolerances(array $exp): bool {
+        foreach (['tolerance', 'tolerancePct'] as $key) {
+            if (isset($exp[$key]) && (!is_numeric($exp[$key]) || $exp[$key] < 0)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Does a measured value match the expected one within the absolute or the relative tolerance?
+     *
+     * @param float $measured value from the solver
+     * @param float $expected value of the teacher
+     * @param array $exp expectation, may carry tolerance (absolute) and tolerancePct (percent of expected)
+     * @param float $default absolute tolerance of the check
+     * @return bool
+     */
+    private static function within(float $measured, float $expected, array $exp, float $default): bool {
+        $absolute = isset($exp['tolerance']) && is_numeric($exp['tolerance']) ? (float) $exp['tolerance'] : null;
+        $percent = isset($exp['tolerancePct']) && is_numeric($exp['tolerancePct']) ? (float) $exp['tolerancePct'] : null;
+        $allowed = $absolute ?? ($percent === null ? $default : 0.0);
+        if ($percent !== null) {
+            $allowed = max($allowed, abs($expected) * $percent / 100.0);
+        }
+        return abs($measured - $expected) <= $allowed + 1e-12;
     }
 
     /**
@@ -234,7 +274,7 @@ class verifier {
      */
     private static function stable_props(array $node): string {
         $props = $node['props'] ?? [];
-        unset($props['closed']);
+        unset($props['closed'], $props['pos'], $props['position']);
         ksort($props);
         return json_encode($props);
     }
@@ -279,16 +319,21 @@ class verifier {
         foreach ($exps as $exp) {
             $id = $exp['node'];
             $metric = $exp['metric'];
-            $tol = isset($exp['tolerance']) && is_numeric($exp['tolerance']) ? (float) $exp['tolerance'] : $defaulttol;
             $ok = false;
-            if ($metric === 'voltage' && array_key_exists($id, $solved['voltages'])) {
-                $ok = abs($solved['voltages'][$id] - (float) $exp['expected']) <= $tol;
-            } else if ($metric === 'current' && array_key_exists($id, $solved['currents'])) {
-                $ok = abs($solved['currents'][$id] - (float) $exp['expected']) <= $tol;
+            $numeric = ['voltage' => 'voltages', 'current' => 'currents', 'power' => 'powers', 'pin_voltage' => 'pinVoltages'];
+            if (isset($numeric[$metric])) {
+                $table = $solved[$numeric[$metric]];
+                $ok = array_key_exists($id, $table) && self::within($table[$id], (float) $exp['expected'], $exp, $defaulttol);
             } else if ($metric === 'led_lit' && isset($solved['leds'][$id])) {
                 $ok = $solved['leds'][$id]['lit'] === (bool) $exp['expected'];
             } else if ($metric === 'led_safe' && isset($solved['leds'][$id])) {
                 $ok = (!$solved['leds'][$id]['overcurrent']) === (bool) $exp['expected'];
+            } else if ($metric === 'fuse_blown' && isset($solved['fuses'][$id])) {
+                $ok = $solved['fuses'][$id]['blown'] === (bool) $exp['expected'];
+            } else if ($metric === 'lamp_lit' && isset($solved['lamps'][$id])) {
+                $ok = ($solved['lamps'][$id]['brightness'] > 0.01) === (bool) $exp['expected'];
+            } else if ($metric === 'lamp_safe' && isset($solved['lamps'][$id])) {
+                $ok = (!$solved['lamps'][$id]['overload']) === (bool) $exp['expected'];
             }
             $passed += $ok ? 1 : 0;
         }

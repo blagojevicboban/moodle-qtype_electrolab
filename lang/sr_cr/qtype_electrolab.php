@@ -24,7 +24,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$string['builder_add_measure'] = 'Додај проверу мерења из кола које је сада на табли (волтметри, амперметри, LED диоде)';
+$string['builder_add_measure'] = 'Додај проверу мерења из кола које је сада на табли (волтметри, амперметри, ватметри, LED диоде, сијалице, осигурачи)';
 $string['builder_add_structural'] = 'Додај структурну проверу';
 $string['builder_allowed'] = 'Дозвољени типови компоненти за студенте (одвојени зарезом, празно за све)';
 $string['builder_error_measure'] = 'Коло на табли не може да се реши или нема волтметар, амперметар ни LED диоду. Прво додајте масу и бар један мерни инструмент.';
@@ -37,6 +37,7 @@ $string['builder_partial'] = 'Делимични бодови према уде�
 $string['builder_remove'] = 'Уклони';
 $string['builder_structural'] = 'Структурна провера';
 $string['builder_tolerance'] = 'Толеранција (V или A)';
+$string['builder_tolerance_pct'] = 'Толеранција (проценат очекиване вредности, опционо)';
 $string['builder_types'] = 'Типови компоненти, одвојени зарезом';
 $string['builder_weight'] = 'Тежина';
 $string['check_allowed_parts'] = 'Само дозвољене компоненте';
@@ -47,8 +48,9 @@ $string['checks'] = 'Провере (JSON)';
 $string['checks_help'] = 'JSON листа провера са тежинама које сервер извршава над предатим колом: dc_measure, max_parts, allowed_parts и forbidden_parts. Оцена је пондерисани удео успешних провера. Обично провере додајете у алату изнад, а ово поље их прати.';
 $string['detail_measures'] = 'Тачних мерења: {$a}';
 $string['detail_no_ground'] = 'Коло нема референтну масу (0 V)';
+$string['detail_open_circuit'] = 'Струјни извор нема повратни пут';
 $string['detail_parts'] = 'Коришћено компоненти: {$a} (коришћено/дозвољено)';
-$string['detail_short_circuit'] = 'У колу постоји кратак спој';
+$string['detail_short_circuit'] = 'U колу постоји кратак спој';
 $string['detail_types_bad'] = 'Компоненте које нису дозвољене: {$a}';
 $string['detail_types_ok'] = 'Коришћене су само дозвољене компоненте';
 $string['electrolabheader'] = 'ElectroLab коло';

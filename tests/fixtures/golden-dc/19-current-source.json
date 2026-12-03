@@ -1,0 +1,70 @@
+{
+  "name": "current-source",
+  "description": "10 mA source drives 1 kOhm: 10 V across it",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Cs"
+    },
+    "nodes": [
+      {
+        "id": "i1",
+        "type": "CURRENT_SOURCE",
+        "label": "I1",
+        "props": {
+          "current": 0.01
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "i1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w3",
+        "from": "i1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "lamps": {},
+    "fuses": {},
+    "status": "ok",
+    "voltages": {
+      "i1": 10,
+      "r1": 10
+    },
+    "currents": {
+      "i1": 0.01,
+      "r1": 0.01
+    },
+    "leds": {},
+    "powers": {
+      "i1": 0.1,
+      "r1": 0.1
+    }
+  }
+}

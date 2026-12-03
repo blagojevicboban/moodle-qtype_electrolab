@@ -41,9 +41,12 @@
     "type": "solve"
   },
   "expected": {
+    "lamps": {},
+    "fuses": {},
     "status": "no_ground",
     "voltages": {},
     "currents": {},
-    "leds": {}
+    "leds": {},
+    "powers": {}
   }
 }

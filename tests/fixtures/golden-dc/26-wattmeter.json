@@ -1,0 +1,93 @@
+{
+  "name": "wattmeter",
+  "description": "Wattmeter reads 10 V, 0.1 A and 1 W on a 100 Ohm load",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Wm"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 10
+        }
+      },
+      {
+        "id": "w1",
+        "type": "WATTMETER",
+        "label": "W1"
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 100
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "w1:vp"
+      },
+      {
+        "id": "w2",
+        "from": "v1:p",
+        "to": "w1:ip"
+      },
+      {
+        "id": "w3",
+        "from": "w1:vn",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "w1:in",
+        "to": "r1:a"
+      },
+      {
+        "id": "w5",
+        "from": "r1:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w6",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "lamps": {},
+    "fuses": {},
+    "status": "ok",
+    "voltages": {
+      "v1": 10,
+      "w1": 10,
+      "r1": 10
+    },
+    "currents": {
+      "v1": 0.1,
+      "w1": 0.1,
+      "r1": 0.1
+    },
+    "leds": {},
+    "powers": {
+      "v1": 1,
+      "w1": 1,
+      "r1": 1
+    }
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "name": "fuse-blown",
+  "description": "Fuse rated 0.1 A blows at 0.5 A and opens the circuit",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "FuseBlow"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 5
+        }
+      },
+      {
+        "id": "f1",
+        "type": "FUSE",
+        "label": "F1",
+        "props": {
+          "ratedCurrent": 0.1
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 10
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "f1:a"
+      },
+      {
+        "id": "w2",
+        "from": "f1:b",
+        "to": "r1:a"
+      },
+      {
+        "id": "w3",
+        "from": "r1:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "lamps": {},
+    "fuses": {
+      "f1": {
+        "blown": true
+      }
+    },
+    "status": "ok",
+    "voltages": {
+      "v1": 5,
+      "f1": 5,
+      "r1": 0
+    },
+    "currents": {
+      "v1": 0,
+      "f1": 0,
+      "r1": 0
+    },
+    "leds": {},
+    "powers": {
+      "v1": 0,
+      "f1": 0,
+      "r1": 0
+    }
+  }
+}

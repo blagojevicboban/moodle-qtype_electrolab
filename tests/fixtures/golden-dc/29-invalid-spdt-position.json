@@ -1,0 +1,32 @@
+{
+  "name": "invalid-spdt-position",
+  "description": "SPDT position other than 0 or 1 is rejected with bad_prop",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "BadSpdt"
+    },
+    "nodes": [
+      {
+        "id": "s1",
+        "type": "SWITCH_SPDT",
+        "label": "S1",
+        "props": {
+          "pos": 2
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": []
+  },
+  "run": {
+    "type": "validate"
+  },
+  "expected": {
+    "valid": false,
+    "error": "bad_prop"
+  }
+}

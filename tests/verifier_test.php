@@ -244,4 +244,54 @@ final class verifier_test extends \basic_testcase {
         $this->assertNull(verifier::validate_checks($unknown));
         $this->assertNull(verifier::validate_checks($this->checks(), $template));
     }
+    /**
+     * Phase A metrics: power with a percentage tolerance, pin voltage, fuse and lamp states, adjustable wiper.
+     */
+    public function test_phase_a_metrics(): void {
+        $template = [
+            'schema' => 'electrolab-v1',
+            'nodes' => [
+                ['id' => 'v1', 'type' => 'VOLTAGE_SOURCE', 'locked' => true, 'props' => ['voltage' => 12]],
+                ['id' => 'f1', 'type' => 'FUSE', 'locked' => true, 'props' => ['ratedCurrent' => 0.5]],
+                ['id' => 'l1', 'type' => 'LAMP', 'locked' => true, 'props' => ['resistance' => 60, 'ratedPower' => 2.4]],
+                ['id' => 'rv1', 'type' => 'POTENTIOMETER', 'locked' => true, 'props' => ['resistance' => 1000, 'position' => 0.5]],
+                ['id' => 'gnd', 'type' => 'GROUND', 'locked' => true],
+            ],
+            'wires' => [],
+        ];
+        $answer = $template;
+        $answer['wires'] = [
+            ['id' => 'w1', 'from' => 'v1:p', 'to' => 'f1:a'],
+            ['id' => 'w2', 'from' => 'f1:b', 'to' => 'l1:a'],
+            ['id' => 'w3', 'from' => 'l1:b', 'to' => 'v1:n'],
+            ['id' => 'w4', 'from' => 'v1:n', 'to' => 'gnd:gnd'],
+            ['id' => 'w5', 'from' => 'v1:p', 'to' => 'rv1:a'],
+            ['id' => 'w6', 'from' => 'rv1:b', 'to' => 'gnd:gnd'],
+        ];
+        $checks = [[
+            'type' => 'dc_measure',
+            'expectations' => [
+                ['node' => 'l1', 'metric' => 'power', 'expected' => 2.4, 'tolerancePct' => 1],
+                ['node' => 'rv1:w', 'metric' => 'pin_voltage', 'expected' => 6, 'tolerance' => 0.01],
+                ['node' => 'f1', 'metric' => 'fuse_blown', 'expected' => false],
+                ['node' => 'l1', 'metric' => 'lamp_lit', 'expected' => true],
+                ['node' => 'l1', 'metric' => 'lamp_safe', 'expected' => true],
+            ],
+        ]];
+        $this->assertNull(verifier::validate_checks($checks, $template));
+        $rep = verifier::grade($template, $checks, json_encode($answer));
+        $this->assertNull($rep['error']);
+        $this->assertEquals(1.0, $rep['fraction']);
+
+        // The wiper is runtime state: moving it is not tampering, and the grade follows the new position.
+        $answer['nodes'][3]['props']['position'] = 0.25;
+        $rep = verifier::grade($template, $checks, json_encode($answer));
+        $this->assertNull($rep['error']);
+        $this->assertEquals(0.0, $rep['fraction']);
+
+        $bad = [['type' => 'dc_measure', 'expectations' => [
+            ['node' => 'l1', 'metric' => 'power', 'expected' => 2.4, 'tolerancePct' => -1],
+        ]]];
+        $this->assertSame('error_check_params', verifier::validate_checks($bad)['key']);
+    }
 }

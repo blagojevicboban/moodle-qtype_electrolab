@@ -151,13 +151,21 @@ export async function init() {
         } else if (button.dataset.action === 'add-measure') {
             const solved = solveCircuit(circuit);
             const tolerance = Number(q('[data-field="tolerance"]').value);
+            const pct = Number(q('[data-field="tolerancepct"]').value);
+            const withPct = (exp) => (pct > 0 ? {...exp, tolerancePct: pct} : exp);
             const expectations = [];
             if (solved.status === 'ok') {
                 circuit.nodes.filter((n) => TYPES.includes(n.type)).forEach((n) => {
                     if (n.type === 'VOLTMETER') {
-                        expectations.push({node: n.id, metric: 'voltage', expected: solved.voltages[n.id]});
+                        expectations.push(withPct({node: n.id, metric: 'voltage', expected: solved.voltages[n.id]}));
                     } else if (n.type === 'AMMETER') {
-                        expectations.push({node: n.id, metric: 'current', expected: solved.currents[n.id]});
+                        expectations.push(withPct({node: n.id, metric: 'current', expected: solved.currents[n.id]}));
+                    } else if (n.type === 'WATTMETER') {
+                        expectations.push(withPct({node: n.id, metric: 'power', expected: solved.powers[n.id]}));
+                    } else if (n.type === 'FUSE') {
+                        expectations.push({node: n.id, metric: 'fuse_blown', expected: solved.fuses[n.id].blown});
+                    } else if (n.type === 'LAMP') {
+                        expectations.push({node: n.id, metric: 'lamp_lit', expected: solved.lamps[n.id].brightness > 0.01});
                     } else if (n.type === 'LED') {
                         expectations.push({node: n.id, metric: 'led_lit', expected: solved.leds[n.id].lit});
                     }
