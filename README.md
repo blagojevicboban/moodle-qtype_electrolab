@@ -1,8 +1,8 @@
 # moodle-qtype_electrolab
 
 qtype_electrolab: question type where students build a DC circuit and it is graded by measurements. ElectroLab is the analog electronics and electrical engineering family (`filter_electrolab`, `tiny_electrolab`,
-`qtype_electrolab`). Version 0.1.0 is an alpha: DC networks with voltage sources, resistors, switches, LEDs, a voltmeter and an
-ammeter. Semiconductors, transients, AC and amplifiers follow in later phases.
+`qtype_electrolab`). Version 0.2.0 is an alpha: DC networks with voltage and current sources, resistors, potentiometers, switches, lamps, fuses, LEDs
+and voltmeters, ammeters, wattmeters and ohmmeters. Semiconductors, transients, AC and amplifiers follow in later phases.
 
 Embed a circuit in any text that the filter processes:
 
@@ -11,7 +11,7 @@ Embed a circuit in any text that the filter processes:
 <div data-electrolab="1" data-mode="readonly" data-circuit='{"schema":"electrolab-v1", ...}'></div>
 ```
 
-Attributes: `data-preset` (ohms_law, voltage_divider, parallel_kcl, led_switch), `data-circuit` (electrolab-v1 JSON),
+Attributes: `data-preset` (ohms_law, voltage_divider, parallel_kcl, led_switch, pot_divider, loaded_divider, wheatstone, superposition, current_divider, staircase_switch, fuse_protection, lamp_power, max_power, thevenin), `data-circuit` (electrolab-v1 JSON),
 `data-mode` (`sandbox` or `readonly`), `data-analyzer="0"` (hide the table of voltages and currents),
 `data-presets="0"` (hide the exercise menu).
 

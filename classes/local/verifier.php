@@ -41,7 +41,7 @@ class verifier {
 
     /** @var string[] Metrics of a dc_measure expectation. */
     public const METRICS = [
-        'voltage', 'current', 'power', 'pin_voltage', 'led_lit', 'led_safe', 'fuse_blown', 'lamp_lit', 'lamp_safe',
+        'voltage', 'current', 'power', 'resistance', 'pin_voltage', 'led_lit', 'led_safe', 'fuse_blown', 'lamp_lit', 'lamp_safe',
     ];
 
     /**
@@ -320,10 +320,13 @@ class verifier {
             $id = $exp['node'];
             $metric = $exp['metric'];
             $ok = false;
-            $numeric = ['voltage' => 'voltages', 'current' => 'currents', 'power' => 'powers', 'pin_voltage' => 'pinVoltages'];
+            $numeric = [
+                'voltage' => 'voltages', 'current' => 'currents', 'power' => 'powers',
+                'resistance' => 'resistances', 'pin_voltage' => 'pinVoltages',
+            ];
             if (isset($numeric[$metric])) {
                 $table = $solved[$numeric[$metric]];
-                $ok = array_key_exists($id, $table) && self::within($table[$id], (float) $exp['expected'], $exp, $defaulttol);
+                $ok = isset($table[$id]) && self::within($table[$id], (float) $exp['expected'], $exp, $defaulttol);
             } else if ($metric === 'led_lit' && isset($solved['leds'][$id])) {
                 $ok = $solved['leds'][$id]['lit'] === (bool) $exp['expected'];
             } else if ($metric === 'led_safe' && isset($solved['leds'][$id])) {

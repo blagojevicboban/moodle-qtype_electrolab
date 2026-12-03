@@ -54,6 +54,8 @@ class dc_simulator {
     private const LAMP_OVERLOAD = 1.2;
     /** @var float A net above this voltage means a current source without a return path. */
     private const OPEN_VOLTAGE = 1e6;
+    /** @var float An ohmmeter reading above this many ohms means its pins are not connected. */
+    private const OHM_OPEN = 1e9;
 
     /** @var array<string, string[]> Pins of every DC component type. */
     public const DC_PINS = [
@@ -70,6 +72,7 @@ class dc_simulator {
         'VOLTMETER' => ['p', 'n'],
         'AMMETER' => ['p', 'n'],
         'WATTMETER' => ['vp', 'vn', 'ip', 'in'],
+        'OHMMETER' => ['p', 'n'],
     ];
 
     /** @var array<string, string[]> Parts that need a branch current row in the MNA matrix. */
@@ -430,8 +433,17 @@ class dc_simulator {
      * @param array $pinnet net index by pin key
      * @param array $leds LED conducting state by id
      * @param array $fuses blown fuse state by id
+     * @param bool $zero true to leave the independent current sources out (resistance probe)
      */
-    private static function stamp_node(array &$a, array &$b, array $node, array $pinnet, array $leds, array $fuses): void {
+    private static function stamp_node(
+        array &$a,
+        array &$b,
+        array $node,
+        array $pinnet,
+        array $leds,
+        array $fuses,
+        bool $zero = false
+    ): void {
         $id = $node['id'];
         $net = static fn(string $pin): int => $pinnet[$id . ':' . $pin];
         $p = self::props($node);
@@ -461,7 +473,9 @@ class dc_simulator {
                 }
                 break;
             case 'CURRENT_SOURCE':
-                self::stamp_current($b, $net('p'), $net('n'), (float) $p['current']);
+                if (!$zero) {
+                    self::stamp_current($b, $net('p'), $net('n'), (float) $p['current']);
+                }
                 break;
             case 'LED':
                 if (!empty($leds[$id])) {
@@ -483,6 +497,7 @@ class dc_simulator {
      * @param array $branches nodes that need a branch current row
      * @param array $leds LED conducting state by id
      * @param array $fuses blown fuse state by id
+     * @param array|null $probe ['p' => net, 'n' => net] to drive a 1 A test current into with all sources zeroed
      * @return array|null solution vector or null
      */
     private static function solve_step(
@@ -491,7 +506,8 @@ class dc_simulator {
         int $netcount,
         array $branches,
         array $leds,
-        array $fuses
+        array $fuses,
+        ?array $probe = null
     ): ?array {
         $size = $netcount + count($branches);
         $a = array_fill(0, $size, array_fill(0, $size, 0.0));
@@ -500,7 +516,7 @@ class dc_simulator {
             $a[$i][$i] += self::GMIN;
         }
         foreach ($circuit['nodes'] as $node) {
-            self::stamp_node($a, $b, $node, $pinnet, $leds, $fuses);
+            self::stamp_node($a, $b, $node, $pinnet, $leds, $fuses, $probe !== null);
         }
         foreach ($branches as $idx => $node) {
             $row = $netcount + $idx;
@@ -515,9 +531,31 @@ class dc_simulator {
                 $a[$nn - 1][$row] -= 1.0;
                 $a[$row][$nn - 1] -= 1.0;
             }
-            $b[$row] = $node['type'] === 'VOLTAGE_SOURCE' ? (float) self::props($node)['voltage'] : 0.0;
+            $b[$row] = $node['type'] === 'VOLTAGE_SOURCE' && $probe === null ? (float) self::props($node)['voltage'] : 0.0;
+        }
+        if ($probe !== null) {
+            self::stamp_current($b, $probe['p'], $probe['n'], 1.0);
         }
         return self::solve_linear($a, $b);
+    }
+
+    /**
+     * Resistance an ohmmeter sees between its pins: every source zeroed, a 1 A test current driven in.
+     *
+     * @param array $circuit validated DC circuit
+     * @param array $node OHMMETER node
+     * @param array $ctx pinnet, netcount, branches, leds, fuses
+     * @return float|null ohms, or null when the pins are not connected through anything
+     */
+    private static function measure_resistance(array $circuit, array $node, array $ctx): ?float {
+        $probe = ['p' => $ctx['pinnet'][$node['id'] . ':p'], 'n' => $ctx['pinnet'][$node['id'] . ':n']];
+        $sol = self::solve_step($circuit, $ctx['pinnet'], $ctx['netcount'], $ctx['branches'], $ctx['leds'], $ctx['fuses'], $probe);
+        if ($sol === null) {
+            return 0.0;
+        }
+        $netv = static fn(int $net): float => $net === 0 ? 0.0 : $sol[$net - 1];
+        $r = $netv($probe['p']) - $netv($probe['n']);
+        return abs($r) > self::OHM_OPEN ? null : round(max(0.0, $r), 3);
     }
 
     /**
@@ -629,7 +667,7 @@ class dc_simulator {
     public static function solve(array $circuit): array {
         $empty = static fn(string $status): array => [
             'status' => $status, 'voltages' => [], 'currents' => [], 'powers' => [], 'pinVoltages' => [],
-            'leds' => [], 'lamps' => [], 'fuses' => [],
+            'leds' => [], 'lamps' => [], 'fuses' => [], 'resistances' => [],
         ];
         $nets = self::build_nets($circuit);
         if (!$nets['hasGround']) {
@@ -675,7 +713,12 @@ class dc_simulator {
         }
         $out = $empty('ok');
         $out['pinVoltages'] = $pinvoltages;
+        $rctx = ['pinnet' => $pinnet, 'netcount' => $netcount, 'branches' => $branches, 'leds' => $leds, 'fuses' => $fuses];
         foreach ($circuit['nodes'] as $node) {
+            if ($node['type'] === 'OHMMETER') {
+                $out['resistances'][$node['id']] = self::measure_resistance($circuit, $node, $rctx);
+                continue;
+            }
             $r = self::read_part($node, $pinnet, $sol, $branchidx, $leds, $fuses);
             if ($r === null) {
                 continue;
@@ -718,7 +761,7 @@ class dc_simulator {
             return ['valid' => true];
         }
         $res = self::solve($case['circuit']);
-        return [
+        $out = [
             'status' => $res['status'],
             'voltages' => $res['voltages'],
             'currents' => $res['currents'],
@@ -727,5 +770,9 @@ class dc_simulator {
             'lamps' => $res['lamps'],
             'fuses' => $res['fuses'],
         ];
+        if (!empty($res['resistances'])) {
+            $out['resistances'] = $res['resistances'];
+        }
+        return $out;
     }
 }

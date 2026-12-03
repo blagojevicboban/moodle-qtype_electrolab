@@ -1,0 +1,99 @@
+{
+  "name": "ohmmeter-open",
+  "description": "Ohmmeter between a floating resistor end and the rest of the circuit reads open (null)",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "OmOpen"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 5
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "r2",
+        "type": "RESISTOR",
+        "label": "R2",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "om1",
+        "type": "OHMMETER",
+        "label": "OM1"
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "v1:n"
+      },
+      {
+        "id": "w3",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "om1:p",
+        "to": "r2:a"
+      },
+      {
+        "id": "w5",
+        "from": "om1:n",
+        "to": "v1:p"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "lamps": {},
+    "fuses": {},
+    "status": "ok",
+    "voltages": {
+      "v1": 5,
+      "r1": 5,
+      "r2": 0
+    },
+    "currents": {
+      "v1": 0.005,
+      "r1": 0.005,
+      "r2": 0
+    },
+    "leds": {},
+    "resistances": {
+      "om1": null
+    },
+    "powers": {
+      "v1": 0.025,
+      "r1": 0.025,
+      "r2": 0
+    }
+  }
+}

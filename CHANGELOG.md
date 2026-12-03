@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 (2026-12-03)
+
+- New measurements: power, pin voltage, resistance (ohmmeter), fuse blown, lamp lit and lamp safe, with an optional tolerance in
+  percent. The builder adds a check for every meter, lamp and fuse on the board.
+- Potentiometer position and switch states are runtime state: students may change them without breaking the template check.
+
 ## 0.1.0 (2026-12-03)
 
 - First alpha. DC circuit simulator (modified nodal analysis) with voltage source, ground, resistor, switch, LED, voltmeter and

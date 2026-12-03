@@ -289,6 +289,35 @@ final class verifier_test extends \basic_testcase {
         $this->assertNull($rep['error']);
         $this->assertEquals(0.0, $rep['fraction']);
 
+        // Ohmmeter: Thevenin resistance with the sources zeroed (R1 600 parallel R2 300 = 200 ohm).
+        $ohm = [
+            'schema' => 'electrolab-v1',
+            'nodes' => [
+                ['id' => 'v1', 'type' => 'VOLTAGE_SOURCE', 'locked' => true, 'props' => ['voltage' => 12]],
+                ['id' => 'r1', 'type' => 'RESISTOR', 'locked' => true, 'props' => ['resistance' => 600]],
+                ['id' => 'r2', 'type' => 'RESISTOR', 'locked' => true, 'props' => ['resistance' => 300]],
+                ['id' => 'om1', 'type' => 'OHMMETER'],
+                ['id' => 'gnd', 'type' => 'GROUND', 'locked' => true],
+            ],
+            'wires' => [],
+        ];
+        $ohmanswer = $ohm;
+        $ohmanswer['wires'] = [
+            ['id' => 'w1', 'from' => 'v1:p', 'to' => 'r1:a'],
+            ['id' => 'w2', 'from' => 'r1:b', 'to' => 'r2:a'],
+            ['id' => 'w3', 'from' => 'r2:b', 'to' => 'v1:n'],
+            ['id' => 'w4', 'from' => 'v1:n', 'to' => 'gnd:gnd'],
+            ['id' => 'w5', 'from' => 'r2:a', 'to' => 'om1:p'],
+            ['id' => 'w6', 'from' => 'r2:b', 'to' => 'om1:n'],
+        ];
+        $ohmchecks = [['type' => 'dc_measure', 'expectations' => [
+            ['node' => 'om1', 'metric' => 'resistance', 'expected' => 200, 'tolerancePct' => 1],
+        ]]];
+        $this->assertNull(verifier::validate_checks($ohmchecks, $ohm));
+        $this->assertEquals(1.0, verifier::grade($ohm, $ohmchecks, json_encode($ohmanswer))['fraction']);
+        $ohmchecks[0]['expectations'][0]['expected'] = 450;
+        $this->assertEquals(0.0, verifier::grade($ohm, $ohmchecks, json_encode($ohmanswer))['fraction']);
+
         $bad = [['type' => 'dc_measure', 'expectations' => [
             ['node' => 'l1', 'metric' => 'power', 'expected' => 2.4, 'tolerancePct' => -1],
         ]]];

@@ -1,0 +1,88 @@
+{
+  "name": "ohmmeter-current-source",
+  "description": "A current source is open when zeroed: ohmmeter across 200 Ohm reads 200 Ohm",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "OmCs"
+    },
+    "nodes": [
+      {
+        "id": "i1",
+        "type": "CURRENT_SOURCE",
+        "label": "I1",
+        "props": {
+          "current": 0.01
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 200
+        }
+      },
+      {
+        "id": "om1",
+        "type": "OHMMETER",
+        "label": "OM1"
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "i1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w3",
+        "from": "i1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "om1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w5",
+        "from": "om1:n",
+        "to": "r1:b"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "lamps": {},
+    "fuses": {},
+    "status": "ok",
+    "voltages": {
+      "i1": 2,
+      "r1": 2
+    },
+    "currents": {
+      "i1": 0.01,
+      "r1": 0.01
+    },
+    "leds": {},
+    "resistances": {
+      "om1": 200
+    },
+    "powers": {
+      "i1": 0.02,
+      "r1": 0.02
+    }
+  }
+}

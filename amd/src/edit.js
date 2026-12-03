@@ -162,6 +162,8 @@ export async function init() {
                         expectations.push(withPct({node: n.id, metric: 'current', expected: solved.currents[n.id]}));
                     } else if (n.type === 'WATTMETER') {
                         expectations.push(withPct({node: n.id, metric: 'power', expected: solved.powers[n.id]}));
+                    } else if (n.type === 'OHMMETER' && solved.resistances[n.id] !== null) {
+                        expectations.push(withPct({node: n.id, metric: 'resistance', expected: solved.resistances[n.id]}));
                     } else if (n.type === 'FUSE') {
                         expectations.push({node: n.id, metric: 'fuse_blown', expected: solved.fuses[n.id].blown});
                     } else if (n.type === 'LAMP') {
