@@ -1,0 +1,33 @@
+{
+  "name": "invalid-three-delta",
+  "description": "The connection flag of a load must be 0 or 1",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Bad"
+    },
+    "nodes": [
+      {
+        "id": "l",
+        "type": "THREE_PHASE_LOAD",
+        "label": "L",
+        "props": {
+          "delta": 2
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": []
+  },
+  "run": {
+    "type": "validate",
+    "frequency": 50
+  },
+  "expected": {
+    "valid": false,
+    "error": "bad_prop"
+  }
+}

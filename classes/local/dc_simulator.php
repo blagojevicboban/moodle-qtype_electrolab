@@ -87,6 +87,7 @@ class dc_simulator {
         'SWITCH_TIMED' => ['a', 'b'],
         'TRANSFORMER' => ['p1', 'p2', 's1', 's2'],
         ...semi_models::PINS,
+        ...three_phase::PINS,
     ];
 
     /** @var array<string, string[]> Parts that need a branch current row in the MNA matrix. */
@@ -166,6 +167,9 @@ class dc_simulator {
                 $out[$key] = array_key_exists($key, $p) ? $p[$key] : $default;
             }
             return $out;
+        }
+        if (isset(three_phase::DEFAULTS[$type])) {
+            return three_phase::props($node);
         }
         if (isset(semi_models::DEFAULTS[$type])) {
             $out = [];
@@ -258,6 +262,16 @@ class dc_simulator {
                 if (!self::in_range($p[$key], (float) $range[0], (float) $range[1])) {
                     return 'bad_prop';
                 }
+            }
+        }
+        foreach (three_phase::SWITCHES[$type] ?? [] as $key) {
+            if ($p[$key] !== 0 && $p[$key] !== 1) {
+                return 'bad_prop';
+            }
+        }
+        foreach (three_phase::RANGES[$type] ?? [] as $key => $range) {
+            if (!self::in_range($p[$key], (float) $range[0], (float) $range[1])) {
+                return 'bad_prop';
             }
         }
         if (isset(semi_models::RANGES[$type])) {
@@ -1309,10 +1323,11 @@ class dc_simulator {
     /**
      * Solve a validated DC circuit.
      *
-     * @param array $circuit validated DC circuit
+     * @param array $input validated DC circuit
      * @return array status, voltages, currents, powers, pinVoltages, leds, lamps, fuses, resistances, semis and problem
      */
-    public static function solve(array $circuit): array {
+    public static function solve(array $input): array {
+        $circuit = three_phase::expand($input);
         $empty = static fn(string $status): array => [
             'status' => $status, 'voltages' => [], 'currents' => [], 'powers' => [], 'pinVoltages' => [],
             'leds' => [], 'lamps' => [], 'fuses' => [], 'resistances' => [], 'semis' => [], 'problem' => '',

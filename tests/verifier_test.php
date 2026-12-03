@@ -411,6 +411,48 @@ final class verifier_test extends \basic_testcase {
     }
 
     /**
+     * Phase T checks: the student connects a three-phase load to a fixed source; the checks read line and phase values
+     * and the power.
+     */
+    public function test_three_phase_measures(): void {
+        $template = [
+            'schema' => 'electrolab-v1',
+            'nodes' => [
+                ['id' => 's', 'type' => 'THREE_PHASE_SOURCE', 'locked' => true, 'props' => ['vline' => 400, 'frequency' => 50]],
+                ['id' => 'gnd', 'type' => 'GROUND', 'locked' => true],
+            ],
+            'wires' => [['id' => 'w0', 'from' => 's:n', 'to' => 'gnd:gnd', 'locked' => true]],
+        ];
+        $answer = $template;
+        $answer['nodes'][] = ['id' => 'l', 'type' => 'THREE_PHASE_LOAD', 'props' => ['resistance' => 100]];
+        $answer['wires'] = array_merge($answer['wires'], [
+            ['id' => 'w1', 'from' => 's:a', 'to' => 'l:a'],
+            ['id' => 'w2', 'from' => 's:b', 'to' => 'l:b'],
+            ['id' => 'w3', 'from' => 's:c', 'to' => 'l:c'],
+        ]);
+        $checks = [[
+            'type' => 'ac_measure',
+            'run' => ['frequency' => 50],
+            'expectations' => [
+                ['signal' => 'v:s:ab', 'measure' => 'rms', 'expected' => 400, 'tolerancePct' => 1],
+                ['signal' => 'v:s:a', 'measure' => 'rms', 'expected' => 230.94, 'tolerancePct' => 1],
+                ['signal' => 'i:s:a', 'measure' => 'rms', 'expected' => 2.309, 'tolerancePct' => 1],
+                ['signal' => 'i:s:n', 'measure' => 'mag', 'expected' => 0, 'tolerance' => 0.01],
+                ['signal' => 'p:s:total', 'measure' => 'p', 'expected' => 1600, 'tolerancePct' => 1],
+                ['signal' => 'p:s:total', 'measure' => 'pf', 'expected' => 1, 'tolerance' => 0.01],
+            ],
+        ]];
+        $this->assertNull(verifier::validate_checks($checks, $template));
+        $rep = verifier::grade($template, $checks, json_encode($answer));
+        $this->assertNull($rep['error']);
+        $this->assertEquals(1.0, $rep['fraction']);
+
+        // The load in delta draws three times the power.
+        $answer['nodes'][2]['props']['delta'] = 1;
+        $this->assertEquals(0.0, verifier::grade($template, $checks, json_encode($answer))['fraction']);
+    }
+
+    /**
      * Phase C checks: the student chooses the capacitor of an RC low-pass; the checks measure phasors and the sweep.
      */
     public function test_ac_measures(): void {

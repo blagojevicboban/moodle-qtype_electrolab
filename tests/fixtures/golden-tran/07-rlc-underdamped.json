@@ -1,6 +1,6 @@
 {
   "name": "rlc-underdamped",
-  "description": "Series RLC with R = 10 Ohm rings at about 1.6 kHz",
+  "description": "Series RLC with R = 10 Ohm rings at about 500 Hz",
   "circuit": {
     "schema": "electrolab-v1",
     "meta": {

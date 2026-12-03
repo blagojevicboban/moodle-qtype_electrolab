@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0 (2026-12-03)
+
+- Phase T, three-phase systems (see filter_electrolab). The check ac_measure reads phase and line voltages, line, phase and neutral currents and the total power of three-phase parts (v:ID:ab, i:ID:n, p:ID:total); PHP mirror three_phase.php; 14 three-phase golden cases.
+
 ## 0.5.0 (2026-12-03)
 
 - Phase C, AC circuits (see filter_electrolab). New check ac_measure (phasors, impedance, power, gain, phase, -3 dB frequency, bandwidth, Q) and a builder button that creates the checks from the AC panel.

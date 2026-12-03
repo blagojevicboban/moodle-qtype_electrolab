@@ -425,7 +425,7 @@ class verifier {
      */
     private static function ac_value(array $res, array $exp): ?float {
         $parts = explode(':', $exp['signal']);
-        $key = ($parts[2] ?? '') === 's' ? $parts[1] . ':s' : $parts[1];
+        $key = isset($parts[2]) && $parts[2] !== '' ? $parts[1] . ':' . $parts[2] : $parts[1];
         $kind = $parts[0];
         $table = ['v' => 'voltages', 'i' => 'currents', 'z' => 'impedances', 'p' => 'powers'][$kind];
         $entry = $res[$table][$key] ?? null;

@@ -477,6 +477,7 @@ class ac_simulator {
         if ($error !== null) {
             return ['error' => $error] + $empty('invalid');
         }
+        $circuit = three_phase::expand($circuit);
         $setup = dc_simulator::prepare($circuit, false);
         if ($setup === null) {
             return $empty('no_ground');
@@ -485,7 +486,96 @@ class ac_simulator {
         if ($sol === null) {
             return $empty('short_circuit');
         }
-        return ['status' => 'ok'] + self::read_all($circuit, $setup, (float) $opts['frequency'], $sol) + $empty('ok');
+        $res = ['status' => 'ok'] + self::read_all($circuit, $setup, (float) $opts['frequency'], $sol) + $empty('ok');
+        if (!empty($circuit['meta']['three'])) {
+            self::add_three_phase($circuit['meta']['three'], $res);
+        }
+        return $res;
+    }
+
+    /**
+     * Power quantities from a complex power.
+     *
+     * @param float[] $s active and reactive power
+     * @return array p, q, s, pf
+     */
+    private static function power_of(array $s): array {
+        $apparent = hypot($s[0], $s[1]);
+        // Solver noise (a billionth of the apparent power) is dropped so that balanced systems show exactly zero reactive power.
+        $clean = static fn(float $x): float => abs($x) < 1e-9 * $apparent ? 0.0 : $x;
+        return [
+            'p' => self::sig9($clean($s[0])), 'q' => self::sig9($clean($s[1])), 's' => self::sig9($apparent),
+            'pf' => $apparent < 1e-15 ? 1.0 : self::round9($s[0] / $apparent),
+        ];
+    }
+
+    /**
+     * Add the line and phase quantities of the three-phase parts to the result tables. Keys are ID:a (phase voltage, line
+     * current, phase power), ID:ab (line voltage), ID:pa (phase current) and ID:n (neutral current) or ID:total.
+     *
+     * @param array $parts descriptions of the expanded parts (id, kind, delta, tags, map)
+     * @param array $res result of the analysis, extended in place
+     */
+    private static function add_three_phase(array $parts, array &$res): void {
+        $cplx = static fn(array $ph): array => [$ph['re'], $ph['im']];
+        $sub = static fn(array $x, array $y): array => [$x[0] - $y[0], $x[1] - $y[1]];
+        $add = static fn(array $x, array $y): array => [$x[0] + $y[0], $x[1] + $y[1]];
+        $names = ['a', 'b', 'c'];
+        $sides = [['a', 'b'], ['b', 'c'], ['c', 'a']];
+        foreach ($parts as $part) {
+            $id = $part['id'];
+            $source = $part['kind'] === 'source';
+            $delta = $part['delta'];
+            $map = $part['map'];
+            $pin = static fn(string $line): array => $cplx($res['pinvoltages'][$map[$line]]);
+            $phasev = [];
+            $phasei = [];
+            $phases = [];
+            foreach ($part['tags'] as $k => $tag) {
+                if ($source) {
+                    $phasev[] = $delta ? $sub($pin($names[$k]), $pin($names[($k + 1) % 3])) : $sub($pin($names[$k]), $pin('n'));
+                    $phasei[] = $cplx($res['currents'][$id . '_' . $tag]);
+                    $phases[] = [$res['powers'][$id . '_' . $tag]['p'], $res['powers'][$id . '_' . $tag]['q']];
+                } else {
+                    $elems = [];
+                    foreach (['r', 'l', 'c'] as $t) {
+                        if (isset($res['currents'][$id . '_' . $t . $tag])) {
+                            $elems[] = $id . '_' . $t . $tag;
+                        }
+                    }
+                    $phasev[] = $delta ? $sub($pin($names[$k]), $pin($names[($k + 1) % 3])) : $sub($pin($names[$k]), $pin('n'));
+                    $phasei[] = $cplx($res['currents'][$elems[0]]);
+                    $sum = [0.0, 0.0];
+                    foreach ($elems as $eid) {
+                        $sum = [$sum[0] + $res['powers'][$eid]['p'], $sum[1] + $res['powers'][$eid]['q']];
+                    }
+                    $phases[] = $sum;
+                }
+            }
+            $linei = [];
+            foreach ($names as $k => $nm) {
+                $linei[] = $delta ? $sub($phasei[$k], $phasei[($k + 2) % 3]) : $phasei[$k];
+            }
+            foreach ($names as $k => $nm) {
+                $linev = $sub($pin($sides[$k][0]), $pin($sides[$k][1]));
+                $res['voltages'][$id . ':' . $nm] = self::phasor($phasev[$k][0], $phasev[$k][1]);
+                $res['currents'][$id . ':' . $nm] = self::phasor($linei[$k][0], $linei[$k][1]);
+                $res['currents'][$id . ':p' . $nm] = self::phasor($phasei[$k][0], $phasei[$k][1]);
+                $res['voltages'][$id . ':' . $sides[$k][0] . $sides[$k][1]] = self::phasor($linev[0], $linev[1]);
+                $res['powers'][$id . ':' . $nm] = self::power_of($phases[$k]);
+            }
+            $neutral = [0.0, 0.0];
+            $total = [0.0, 0.0];
+            $biggest = 0.0;
+            foreach ($linei as $k => $x) {
+                $neutral = $add($neutral, $x);
+                $total = $add($total, $phases[$k]);
+                $biggest = max($biggest, hypot($x[0], $x[1]));
+            }
+            $res['currents'][$id . ':n'] = hypot($neutral[0], $neutral[1]) < 1e-7 * $biggest
+                ? self::phasor(0.0, 0.0) : self::phasor($neutral[0], $neutral[1]);
+            $res['powers'][$id . ':total'] = self::power_of($total);
+        }
     }
 
     /**
@@ -503,7 +593,7 @@ class ac_simulator {
         if ($kind === 'n') {
             return $res['pinvoltages'][$id . ':' . $pin] ?? null;
         }
-        $key = $pin === 's' ? $id . ':s' : $id;
+        $key = $pin !== '' ? $id . ':' . $pin : $id;
         $table = $kind === 'v' ? $res['voltages'] : ($kind === 'i' ? $res['currents'] : []);
         return $table[$key] ?? null;
     }
@@ -562,6 +652,7 @@ class ac_simulator {
         if ($error !== null) {
             return ['error' => $error] + $base;
         }
+        $circuit = three_phase::expand($circuit);
         $setup = dc_simulator::prepare($circuit, false);
         if ($setup === null) {
             return ['status' => 'no_ground'] + $base;
@@ -585,6 +676,9 @@ class ac_simulator {
                 return ['status' => 'short_circuit', 'f' => $freqs] + $base;
             }
             $res = self::read_all($circuit, $setup, $freq, $sol);
+            if (!empty($circuit['meta']['three'])) {
+                self::add_three_phase($circuit['meta']['three'], $res);
+            }
             $num = self::phasor_of($res, $opts['out']);
             $den = self::phasor_of($res, $ref);
             if ($num === null || $den === null || $den['mag'] < 1e-15) {

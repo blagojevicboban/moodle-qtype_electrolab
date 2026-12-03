@@ -115,6 +115,7 @@ class tran_simulator {
             $res['error'] = $error;
             return $res;
         }
+        $circuit = three_phase::expand($circuit);
         $setup = dc_simulator::prepare($circuit, true);
         if ($setup === null) {
             return $empty('no_ground');

@@ -1,0 +1,103 @@
+{
+  "name": "sweep-three-phase",
+  "description": "Frequency sweep of a three-phase series RLC load: the line current per phase voltage peaks at the resonance 50.3 Hz",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Sweep"
+    },
+    "nodes": [
+      {
+        "id": "s",
+        "type": "THREE_PHASE_SOURCE",
+        "label": "S",
+        "props": {}
+      },
+      {
+        "id": "l",
+        "type": "THREE_PHASE_LOAD",
+        "label": "L",
+        "props": {
+          "inductance": 0.1,
+          "capacitance": 0.0001
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "s:a",
+        "to": "l:a"
+      },
+      {
+        "id": "w2",
+        "from": "s:b",
+        "to": "l:b"
+      },
+      {
+        "id": "w3",
+        "from": "s:c",
+        "to": "l:c"
+      },
+      {
+        "id": "w4",
+        "from": "s:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "sweep",
+    "fstart": 10,
+    "fstop": 1000,
+    "perDecade": 20,
+    "out": "i:l:a",
+    "at": [
+      10,
+      50,
+      159,
+      1000
+    ]
+  },
+  "expected": {
+    "status": "ok",
+    "points": 41,
+    "cutoffs": [
+      14.5852189,
+      173.681625
+    ],
+    "peak": {
+      "f": 50.1187234,
+      "gain": 0.00999996489,
+      "db": -40.000030496
+    },
+    "bandwidth": 159.096406,
+    "q": 0.315021091,
+    "samples": [
+      {
+        "f": 10,
+        "gain": 0.00547423409,
+        "phase": 56.809572872
+      },
+      {
+        "f": 50,
+        "gain": 0.009999378766463144,
+        "phase": 0.23785323144741088
+      },
+      {
+        "f": 159,
+        "gain": 0.007436648814524061,
+        "phase": -41.95142758387568
+      },
+      {
+        "f": 1000,
+        "gain": 0.00157565973,
+        "phase": -80.934355267
+      }
+    ]
+  }
+}
