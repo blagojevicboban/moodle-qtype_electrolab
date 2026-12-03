@@ -24,8 +24,7 @@
 
 import {Workspace} from 'filter_electrolab/ui/workspace';
 import {load} from 'filter_electrolab/ui/langload';
-import {validate} from 'filter_electrolab/engine/circuit';
-import {autoLayout} from 'filter_electrolab/ui/layout';
+import {validateCircuit as validate} from 'filter_electrolab/engine/dc';
 
 /**
  * Parse a circuit JSON string; null when empty or invalid.
@@ -42,7 +41,7 @@ function parseCircuit(text) {
         if (validate(circuit) !== null) {
             return null;
         }
-        return circuit.nodes.every((n) => Number.isInteger(n.x) && Number.isInteger(n.y)) ? circuit : autoLayout(circuit);
+        return circuit.nodes.every((n) => Number.isInteger(n.x) && Number.isInteger(n.y)) ? circuit : null;
     } catch (e) {
         return null;
     }
