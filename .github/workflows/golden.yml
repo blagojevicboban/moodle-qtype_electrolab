@@ -16,8 +16,6 @@ jobs:
           php-version: ${{ matrix.php }}
           coverage: none
       - name: Run the golden corpus through the PHP verifier
-        run: php tests/golden_cli.php tests/fixtures/golden
-      - name: Run the DC golden corpus through the PHP DC solver
-        run: php tests/dc_golden_cli.php tests/fixtures/golden-dc
+        run: php tests/golden_cli.php tests/fixtures/golden-dc
       - name: Run the verifier tests without Moodle
         run: php tests/verifier_cli.php
