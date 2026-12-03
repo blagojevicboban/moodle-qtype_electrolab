@@ -24,10 +24,12 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['builder_add_ac'] = 'Dodaj AC provere iz AC panela na tabli (moduo i faza izabranih fazora, faktor snage, učestanost na -3 dB)';
 $string['builder_add_measure'] = 'Dodaj proveru merenja iz kola koje je sada na tabli (voltmetri, ampermetri, vatmetri, LED diode, sijalice, osigurači)';
 $string['builder_add_structural'] = 'Dodaj strukturnu proveru';
 $string['builder_add_tran'] = 'Dodaj proveru talasnog oblika iz sondi osciloskopa na tabli (minimum, maksimum, krajnja vrednost, efektivna vrednost, vreme porasta, vremenska konstanta)';
 $string['builder_allowed'] = 'Dozvoljeni tipovi komponenti za studente (odvojeni zarezom, prazno za sve)';
+$string['builder_error_ac'] = 'Kolo na tabli nema sinusni generator i reaktivni element, sadrži diode ili tranzistore ili se ne može analizirati. Prvo dodajte generator talasa podešen na sinusni, kondenzator, kalem ili transformator i masu.';
 $string['builder_error_measure'] = 'Kolo na tabli ne može da se reši ili nema voltmetar, ampermetar ni LED diodu. Prvo dodajte masu i bar jedan merni instrument.';
 $string['builder_error_number'] = 'Unesite ceo broj.';
 $string['builder_error_tran'] = 'Kolo na tabli nema deo koji zavisi od vremena, ne može da se simulira ili nema izabranu sondu u osciloskopu. Prvo dodajte kondenzator, kalem, generator talasa ili vremenski prekidač, masu i bar jednu sondu.';
@@ -42,6 +44,7 @@ $string['builder_tolerance'] = 'Tolerancija (V ili A)';
 $string['builder_tolerance_pct'] = 'Tolerancija (procenat očekivane vrednosti, opciono)';
 $string['builder_types'] = 'Tipovi komponenti, odvojeni zarezom';
 $string['builder_weight'] = 'Težina';
+$string['check_ac_measure'] = 'AC merenje';
 $string['check_allowed_parts'] = 'Samo dozvoljene komponente';
 $string['check_dc_measure'] = 'Merenje';
 $string['check_forbidden_parts'] = 'Zabranjene komponente';

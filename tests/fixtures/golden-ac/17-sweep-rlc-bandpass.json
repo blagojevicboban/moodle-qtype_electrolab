@@ -1,0 +1,131 @@
+{
+  "name": "sweep-rlc-bandpass",
+  "description": "Series RLC band-pass across the resistor: resonance 1591.55 Hz, bandwidth R / (2 pi L) = 1591.55 Hz",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Band-pass RLC"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "WAVE_SOURCE",
+        "label": "V1",
+        "props": {
+          "amplitude": 1
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 100
+        }
+      },
+      {
+        "id": "l1",
+        "type": "INDUCTOR",
+        "label": "L1",
+        "props": {
+          "inductance": 0.01
+        }
+      },
+      {
+        "id": "c1",
+        "type": "CAPACITOR",
+        "label": "C1",
+        "props": {
+          "capacitance": 0.000001
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "l1:a"
+      },
+      {
+        "id": "w2",
+        "from": "l1:b",
+        "to": "c1:a"
+      },
+      {
+        "id": "w3",
+        "from": "c1:b",
+        "to": "r1:a"
+      },
+      {
+        "id": "w4",
+        "from": "r1:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "sweep",
+    "fstart": 100,
+    "fstop": 100000,
+    "perDecade": 100,
+    "out": "v:r1",
+    "at": [
+      100,
+      1000,
+      1591.55,
+      3000,
+      100000
+    ]
+  },
+  "expected": {
+    "status": "ok",
+    "points": 301,
+    "cutoffs": [
+      983.566223,
+      2575.2981
+    ],
+    "peak": {
+      "f": 1584.89319,
+      "gain": 0.999964872,
+      "db": -0.000305123
+    },
+    "bandwidth": 1591.73188,
+    "q": 0.995703619,
+    "samples": [
+      {
+        "f": 100,
+        "gain": 0.062955754,
+        "phase": 86.390513989
+      },
+      {
+        "f": 1000,
+        "gain": 0.720223788,
+        "phase": 43.927040089
+      },
+      {
+        "f": 1591.55,
+        "gain": 0.99984223851292,
+        "phase": 0.00011344779123606541
+      },
+      {
+        "f": 3000,
+        "gain": 0.5940073111239315,
+        "phase": -53.556396925100664
+      },
+      {
+        "f": 100000,
+        "gain": 0.0159175099,
+        "phase": -89.087955348
+      }
+    ]
+  }
+}

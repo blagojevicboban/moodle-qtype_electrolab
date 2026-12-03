@@ -1,0 +1,143 @@
+{
+  "name": "cr-at-cutoff",
+  "description": "CR high-pass at its cutoff: gain 0.7071, phase +45 degrees",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "CR high-pass"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "WAVE_SOURCE",
+        "label": "V1",
+        "props": {
+          "amplitude": 1
+        }
+      },
+      {
+        "id": "c1",
+        "type": "CAPACITOR",
+        "label": "C1",
+        "props": {
+          "capacitance": 1e-7
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "c1:a"
+      },
+      {
+        "id": "w2",
+        "from": "c1:b",
+        "to": "r1:a"
+      },
+      {
+        "id": "w3",
+        "from": "r1:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "point",
+    "frequency": 1591.549431
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": {
+        "re": 1,
+        "im": 0,
+        "mag": 1,
+        "deg": 0
+      },
+      "c1": {
+        "re": 0.5,
+        "im": -0.5,
+        "mag": 0.707106782,
+        "deg": -44.999999973
+      },
+      "r1": {
+        "re": 0.5,
+        "im": 0.5,
+        "mag": 0.707106781,
+        "deg": 45.000000027
+      }
+    },
+    "currents": {
+      "v1": {
+        "re": 0.000500000001,
+        "im": 0.000500000001,
+        "mag": 0.000707106782,
+        "deg": 44.99999997
+      },
+      "c1": {
+        "re": 0.0005,
+        "im": 0.000500000001,
+        "mag": 0.000707106782,
+        "deg": 45.000000027
+      },
+      "r1": {
+        "re": 0.0005,
+        "im": 0.0005,
+        "mag": 0.000707106781,
+        "deg": 45.000000027
+      }
+    },
+    "impedances": {
+      "c1": {
+        "re": 0,
+        "im": -1000,
+        "mag": 1000,
+        "deg": -90
+      },
+      "r1": {
+        "re": 1000,
+        "im": 0,
+        "mag": 1000,
+        "deg": 0
+      }
+    },
+    "powers": {
+      "v1": {
+        "p": 0.000250000001,
+        "q": -0.00025,
+        "s": 0.000353553391,
+        "pf": 0.707106782
+      },
+      "c1": {
+        "p": 0,
+        "q": -0.00025,
+        "s": 0.00025,
+        "pf": 0
+      },
+      "r1": {
+        "p": 0.00025,
+        "q": 0,
+        "s": 0.00025,
+        "pf": 1
+      }
+    }
+  }
+}

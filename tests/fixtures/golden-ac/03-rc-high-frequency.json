@@ -1,0 +1,143 @@
+{
+  "name": "rc-high-frequency",
+  "description": "RC low-pass far above the cutoff attenuates and lags by almost 90 degrees",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "RC low-pass"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "WAVE_SOURCE",
+        "label": "V1",
+        "props": {
+          "amplitude": 1
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "c1",
+        "type": "CAPACITOR",
+        "label": "C1",
+        "props": {
+          "capacitance": 1e-7
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "c1:a"
+      },
+      {
+        "id": "w3",
+        "from": "c1:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "point",
+    "frequency": 100000
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": {
+        "re": 1,
+        "im": 0,
+        "mag": 1,
+        "deg": 0
+      },
+      "r1": {
+        "re": 0.999746761,
+        "im": 0.0159114639,
+        "mag": 0.999873373,
+        "deg": 0.91181367
+      },
+      "c1": {
+        "re": 0.000253238813,
+        "im": -0.0159114639,
+        "mag": 0.015913479,
+        "deg": -89.088186329
+      }
+    },
+    "currents": {
+      "v1": {
+        "re": 0.000999746762,
+        "im": 0.0000159114639,
+        "mag": 0.000999873374,
+        "deg": 0.911813669
+      },
+      "r1": {
+        "re": 0.000999746761,
+        "im": 0.0000159114639,
+        "mag": 0.000999873373,
+        "deg": 0.91181367
+      },
+      "c1": {
+        "re": 0.000999746761,
+        "im": 0.0000159114639,
+        "mag": 0.000999873373,
+        "deg": 0.911813671
+      }
+    },
+    "impedances": {
+      "r1": {
+        "re": 1000,
+        "im": 0,
+        "mag": 1000,
+        "deg": 0
+      },
+      "c1": {
+        "re": 0,
+        "im": -15.9154943,
+        "mag": 15.9154943,
+        "deg": -90
+      }
+    },
+    "powers": {
+      "v1": {
+        "p": 0.000499873381,
+        "q": -0.00000795573194,
+        "s": 0.000499936687,
+        "pf": 0.999873373
+      },
+      "r1": {
+        "p": 0.000499873381,
+        "q": 0,
+        "s": 0.000499873381,
+        "pf": 1
+      },
+      "c1": {
+        "p": 0,
+        "q": -0.00000795573194,
+        "s": 0.00000795573194,
+        "pf": 0
+      }
+    }
+  }
+}

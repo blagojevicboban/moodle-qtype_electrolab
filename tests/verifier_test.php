@@ -409,4 +409,67 @@ final class verifier_test extends \basic_testcase {
         unset($bad[0]['expectations'][0]['time']);
         $this->assertSame('error_check_params', verifier::validate_checks($bad, $template)['key']);
     }
+
+    /**
+     * Phase C checks: the student chooses the capacitor of an RC low-pass; the checks measure phasors and the sweep.
+     */
+    public function test_ac_measures(): void {
+        $template = [
+            'schema' => 'electrolab-v1',
+            'nodes' => [
+                ['id' => 'g1', 'type' => 'WAVE_SOURCE', 'locked' => true, 'props' => ['amplitude' => 5, 'frequency' => 1591.55]],
+                ['id' => 'c1', 'type' => 'CAPACITOR', 'locked' => true, 'props' => ['capacitance' => 1e-7]],
+                ['id' => 'gnd', 'type' => 'GROUND', 'locked' => true],
+            ],
+            'wires' => [],
+        ];
+        $answer = $template;
+        $answer['nodes'][] = ['id' => 'r1', 'type' => 'RESISTOR', 'props' => ['resistance' => 1000]];
+        $answer['wires'] = [
+            ['id' => 'w1', 'from' => 'g1:p', 'to' => 'r1:a'],
+            ['id' => 'w2', 'from' => 'r1:b', 'to' => 'c1:a'],
+            ['id' => 'w3', 'from' => 'c1:b', 'to' => 'g1:n'],
+            ['id' => 'w4', 'from' => 'g1:n', 'to' => 'gnd:gnd'],
+        ];
+        $checks = [[
+            'type' => 'ac_measure',
+            'run' => ['frequency' => 1591.55],
+            'expectations' => [
+                ['signal' => 'v:c1', 'measure' => 'mag', 'expected' => 3.5355, 'tolerancePct' => 1],
+                ['signal' => 'v:c1', 'measure' => 'rms', 'expected' => 2.5, 'tolerancePct' => 1],
+                ['signal' => 'v:c1', 'measure' => 'deg', 'expected' => -45, 'tolerance' => 1],
+                ['signal' => 'z:c1', 'measure' => 'im', 'expected' => -1000, 'tolerancePct' => 1],
+                ['signal' => 'p:g1', 'measure' => 'pf', 'expected' => 0.7071, 'tolerancePct' => 1],
+            ],
+        ], [
+            'type' => 'ac_measure',
+            'run' => ['type' => 'sweep', 'fstart' => 10, 'fstop' => 100000, 'perDecade' => 40, 'out' => 'v:c1'],
+            'expectations' => [
+                ['measure' => 'f3db', 'expected' => 1591.5, 'tolerancePct' => 3],
+                ['measure' => 'db', 'at' => 15915, 'expected' => -20.04, 'tolerance' => 0.3],
+                ['measure' => 'phase', 'at' => 1591.5, 'expected' => -45, 'tolerance' => 1.5],
+            ],
+        ]];
+        $this->assertNull(verifier::validate_checks($checks, $template));
+        $rep = verifier::grade($template, $checks, json_encode($answer));
+        $this->assertNull($rep['error']);
+        $this->assertEquals(1.0, $rep['fraction']);
+
+        // A 10 kOhm resistor puts the cutoff at 159 Hz.
+        $answer['nodes'][3]['props']['resistance'] = 10000;
+        $this->assertEquals(0.0, verifier::grade($template, $checks, json_encode($answer))['fraction']);
+
+        $bad = $checks;
+        $bad[0]['run']['frequency'] = 0;
+        $this->assertSame('error_check_params', verifier::validate_checks($bad, $template)['key']);
+        $bad = $checks;
+        $bad[0]['expectations'][0]['signal'] = 'v:zz';
+        $this->assertSame('error_check_node', verifier::validate_checks($bad, $template)['key']);
+        $bad = $checks;
+        $bad[0]['expectations'][0]['measure'] = 'p';
+        $this->assertSame('error_check_params', verifier::validate_checks($bad, $template)['key']);
+        $bad = $checks;
+        unset($bad[1]['expectations'][1]['at']);
+        $this->assertSame('error_check_params', verifier::validate_checks($bad, $template)['key']);
+    }
 }

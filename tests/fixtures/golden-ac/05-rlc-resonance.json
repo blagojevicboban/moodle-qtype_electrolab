@@ -1,0 +1,180 @@
+{
+  "name": "rlc-resonance",
+  "description": "Series RLC at resonance 1591.55 Hz: the current is V / R and the reactances cancel",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Series RLC"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "WAVE_SOURCE",
+        "label": "V1",
+        "props": {
+          "amplitude": 10
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 10
+        }
+      },
+      {
+        "id": "l1",
+        "type": "INDUCTOR",
+        "label": "L1",
+        "props": {
+          "inductance": 0.01
+        }
+      },
+      {
+        "id": "c1",
+        "type": "CAPACITOR",
+        "label": "C1",
+        "props": {
+          "capacitance": 0.000001
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "l1:a"
+      },
+      {
+        "id": "w3",
+        "from": "l1:b",
+        "to": "c1:a"
+      },
+      {
+        "id": "w4",
+        "from": "c1:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "point",
+    "frequency": 1591.549431
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": {
+        "re": 10,
+        "im": 0,
+        "mag": 10,
+        "deg": 0
+      },
+      "r1": {
+        "re": 9.99999999,
+        "im": -1.01845927e-8,
+        "mag": 9.99999999,
+        "deg": -5.8e-8
+      },
+      "l1": {
+        "re": 1.01846086e-7,
+        "im": 99.9999999,
+        "mag": 99.9999999,
+        "deg": 89.999999942
+      },
+      "c1": {
+        "re": -9.18460885e-8,
+        "im": -99.9999999,
+        "mag": 99.9999999,
+        "deg": -90.000000053
+      }
+    },
+    "currents": {
+      "v1": {
+        "re": 0.999999999,
+        "im": -1.01846086e-9,
+        "mag": 0.999999999,
+        "deg": -5.8e-8
+      },
+      "r1": {
+        "re": 0.999999999,
+        "im": -1.01845927e-9,
+        "mag": 0.999999999,
+        "deg": -5.8e-8
+      },
+      "l1": {
+        "re": 0.999999999,
+        "im": -1.01846086e-9,
+        "mag": 0.999999999,
+        "deg": -5.8e-8
+      },
+      "c1": {
+        "re": 0.999999999,
+        "im": -9.18460885e-10,
+        "mag": 0.999999999,
+        "deg": -5.3e-8
+      }
+    },
+    "impedances": {
+      "r1": {
+        "re": 10,
+        "im": 0,
+        "mag": 10,
+        "deg": 0
+      },
+      "l1": {
+        "re": -1.32348898e-23,
+        "im": 100,
+        "mag": 100,
+        "deg": 90
+      },
+      "c1": {
+        "re": 0,
+        "im": -100,
+        "mag": 100,
+        "deg": -90
+      }
+    },
+    "powers": {
+      "v1": {
+        "p": 5,
+        "q": 5.0923043e-9,
+        "s": 5,
+        "pf": 1
+      },
+      "r1": {
+        "p": 4.99999999,
+        "q": 0,
+        "s": 4.99999999,
+        "pf": 1
+      },
+      "l1": {
+        "p": -6.6174449e-24,
+        "q": 49.9999999,
+        "s": 49.9999999,
+        "pf": 0
+      },
+      "c1": {
+        "p": 0,
+        "q": -49.9999999,
+        "s": 49.9999999,
+        "pf": 0
+      }
+    }
+  }
+}

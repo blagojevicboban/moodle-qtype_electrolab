@@ -1,0 +1,117 @@
+{
+  "name": "sweep-cr-highpass",
+  "description": "CR high-pass sweep: -3 dB at 1591.55 Hz",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "CR high-pass"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "WAVE_SOURCE",
+        "label": "V1",
+        "props": {
+          "amplitude": 1
+        }
+      },
+      {
+        "id": "c1",
+        "type": "CAPACITOR",
+        "label": "C1",
+        "props": {
+          "capacitance": 1e-7
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "c1:a"
+      },
+      {
+        "id": "w2",
+        "from": "c1:b",
+        "to": "r1:a"
+      },
+      {
+        "id": "w3",
+        "from": "r1:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "sweep",
+    "fstart": 10,
+    "fstop": 1000000,
+    "perDecade": 20,
+    "out": "v:r1",
+    "at": [
+      10,
+      1000,
+      1591.55,
+      10000,
+      1000000
+    ]
+  },
+  "expected": {
+    "status": "ok",
+    "points": 101,
+    "cutoffs": [
+      1591.75191
+    ],
+    "peak": {
+      "f": 1000000,
+      "gain": 0.999998734,
+      "db": -0.000010996
+    },
+    "bandwidth": null,
+    "q": null,
+    "samples": [
+      {
+        "f": 10,
+        "gain": 0.00628306128,
+        "phase": 89.640004738
+      },
+      {
+        "f": 1000,
+        "gain": 0.532018044,
+        "phase": 57.858092405
+      },
+      {
+        "f": 1591.55,
+        "gain": 0.7070623376306873,
+        "phase": 45.000226057336235
+      },
+      {
+        "f": 10000,
+        "gain": 0.987570492,
+        "phase": 9.043061071
+      },
+      {
+        "f": 1000000,
+        "gain": 0.999998734,
+        "phase": 0.091188988
+      }
+    ]
+  }
+}

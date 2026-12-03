@@ -1,0 +1,199 @@
+{
+  "name": "transformer-ideal",
+  "description": "An ideal transformer 2:1 loaded with 100 Ohm: the load voltage is half of the primary voltage",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Transformer"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "WAVE_SOURCE",
+        "label": "V1",
+        "props": {
+          "amplitude": 10
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 10
+        }
+      },
+      {
+        "id": "t1",
+        "type": "TRANSFORMER",
+        "label": "T1",
+        "props": {
+          "l1": 1,
+          "ratio": 2,
+          "k": 0.99,
+          "ideal": 1
+        }
+      },
+      {
+        "id": "rl",
+        "type": "RESISTOR",
+        "label": "RL",
+        "props": {
+          "resistance": 100
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "t1:p1"
+      },
+      {
+        "id": "w3",
+        "from": "t1:p2",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "t1:s1",
+        "to": "rl:a"
+      },
+      {
+        "id": "w5",
+        "from": "rl:b",
+        "to": "t1:s2"
+      },
+      {
+        "id": "w6",
+        "from": "t1:s2",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w7",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "point",
+    "frequency": 1000
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": {
+        "re": 10,
+        "im": 0,
+        "mag": 10,
+        "deg": 0
+      },
+      "r1": {
+        "re": 0.243902439,
+        "im": 0,
+        "mag": 0.243902439,
+        "deg": 0
+      },
+      "t1:s": {
+        "re": 4.87804878,
+        "im": 0,
+        "mag": 4.87804878,
+        "deg": 0
+      },
+      "t1": {
+        "re": 9.75609756,
+        "im": 0,
+        "mag": 9.75609756,
+        "deg": 0
+      },
+      "rl": {
+        "re": 4.87804878,
+        "im": 0,
+        "mag": 4.87804878,
+        "deg": 0
+      }
+    },
+    "currents": {
+      "v1": {
+        "re": 0.0243902439,
+        "im": 0,
+        "mag": 0.0243902439,
+        "deg": 0
+      },
+      "r1": {
+        "re": 0.0243902439,
+        "im": 0,
+        "mag": 0.0243902439,
+        "deg": 0
+      },
+      "t1:s": {
+        "re": -0.0487804878,
+        "im": 0,
+        "mag": 0.0487804878,
+        "deg": 180
+      },
+      "t1": {
+        "re": 0.0243902439,
+        "im": 0,
+        "mag": 0.0243902439,
+        "deg": 0
+      },
+      "rl": {
+        "re": 0.0487804878,
+        "im": 0,
+        "mag": 0.0487804878,
+        "deg": 0
+      }
+    },
+    "impedances": {
+      "r1": {
+        "re": 10,
+        "im": 0,
+        "mag": 10,
+        "deg": 0
+      },
+      "rl": {
+        "re": 100,
+        "im": 0,
+        "mag": 100,
+        "deg": 0
+      }
+    },
+    "powers": {
+      "v1": {
+        "p": 0.12195122,
+        "q": 0,
+        "s": 0.12195122,
+        "pf": 1
+      },
+      "r1": {
+        "p": 0.00297441999,
+        "q": 0,
+        "s": 0.00297441999,
+        "pf": 1
+      },
+      "t1": {
+        "p": 0.1189768,
+        "q": 0,
+        "s": 0.1189768,
+        "pf": 1
+      },
+      "rl": {
+        "p": 0.1189768,
+        "q": 0,
+        "s": 0.1189768,
+        "pf": 1
+      }
+    }
+  }
+}

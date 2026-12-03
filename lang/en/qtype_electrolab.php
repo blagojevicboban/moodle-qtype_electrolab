@@ -24,10 +24,12 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['builder_add_ac'] = 'Add AC checks from the AC panel now on the board (magnitude and phase of the selected phasors, power factor, -3 dB frequency)';
 $string['builder_add_measure'] = 'Add measurement check from the circuit now on the board (voltmeters, ammeters, wattmeters, LEDs, lamps, fuses)';
 $string['builder_add_structural'] = 'Add structural check';
 $string['builder_add_tran'] = 'Add waveform check from the oscilloscope probes now on the board (minimum, maximum, final value, RMS, rise time, time constant)';
 $string['builder_allowed'] = 'Allowed component types for students (comma separated, empty for all)';
+$string['builder_error_ac'] = 'The circuit on the board has no sine generator and reactive part, contains diodes or transistors, or cannot be analysed. Add a wave generator set to sine, a capacitor, inductor or transformer and a ground first.';
 $string['builder_error_measure'] = 'The circuit on the board cannot be solved or has no voltmeter, ammeter or LED. Add a ground and at least one meter first.';
 $string['builder_error_number'] = 'Enter a whole number.';
 $string['builder_error_tran'] = 'The circuit on the board has no time-dependent part, cannot be simulated, or has no probe selected in the oscilloscope. Add a capacitor, inductor, wave generator or timed switch, a ground and at least one probe first.';
@@ -42,6 +44,7 @@ $string['builder_tolerance'] = 'Tolerance (V or A)';
 $string['builder_tolerance_pct'] = 'Tolerance (percent of the expected value, optional)';
 $string['builder_types'] = 'Component types, comma separated';
 $string['builder_weight'] = 'Weight';
+$string['check_ac_measure'] = 'AC measurement';
 $string['check_allowed_parts'] = 'Only allowed components';
 $string['check_dc_measure'] = 'Measurement';
 $string['check_forbidden_parts'] = 'Forbidden components';

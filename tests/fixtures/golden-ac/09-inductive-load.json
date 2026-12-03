@@ -1,0 +1,144 @@
+{
+  "name": "inductive-load",
+  "description": "A coil with series resistance (R 30 Ohm, L 0.1 H) at 50 Hz: Z = 30 + j31.4 Ohm, cos phi 0.69",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Coil"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "WAVE_SOURCE",
+        "label": "V1",
+        "props": {
+          "amplitude": 325,
+          "frequency": 50
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 30
+        }
+      },
+      {
+        "id": "l1",
+        "type": "INDUCTOR",
+        "label": "L1",
+        "props": {
+          "inductance": 0.1
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "l1:a"
+      },
+      {
+        "id": "w3",
+        "from": "l1:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "point",
+    "frequency": 50
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": {
+        "re": 325,
+        "im": 0,
+        "mag": 325,
+        "deg": 0
+      },
+      "r1": {
+        "re": 155.011199,
+        "im": -162.327348,
+        "mag": 224.451865,
+        "deg": -46.320703769
+      },
+      "l1": {
+        "re": 169.988801,
+        "im": 162.327348,
+        "mag": 235.045443,
+        "deg": 43.679296229
+      }
+    },
+    "currents": {
+      "v1": {
+        "re": 5.16703996,
+        "im": -5.41091159,
+        "mag": 7.48172883,
+        "deg": -46.320703767
+      },
+      "r1": {
+        "re": 5.16703996,
+        "im": -5.41091159,
+        "mag": 7.48172883,
+        "deg": -46.320703769
+      },
+      "l1": {
+        "re": 5.16703996,
+        "im": -5.41091159,
+        "mag": 7.48172883,
+        "deg": -46.320703771
+      }
+    },
+    "impedances": {
+      "r1": {
+        "re": 30,
+        "im": 0,
+        "mag": 30,
+        "deg": 0
+      },
+      "l1": {
+        "re": 0,
+        "im": 31.4159265,
+        "mag": 31.4159265,
+        "deg": 90
+      }
+    },
+    "powers": {
+      "v1": {
+        "p": 839.643994,
+        "q": 879.273134,
+        "s": 1215.78093,
+        "pf": 0.690621123
+      },
+      "r1": {
+        "p": 839.643994,
+        "q": 0,
+        "s": 839.643994,
+        "pf": 1
+      },
+      "l1": {
+        "p": 0,
+        "q": 879.273134,
+        "s": 879.273134,
+        "pf": 0
+      }
+    }
+  }
+}

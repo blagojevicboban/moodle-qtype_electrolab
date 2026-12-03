@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0 (2026-12-03)
+
+- Phase C, AC circuits (see filter_electrolab). New check ac_measure (phasors, impedance, power, gain, phase, -3 dB frequency, bandwidth, Q) and a builder button that creates the checks from the AC panel.
+
 ## 0.4.0 (2026-12-03)
 
 - New check type `tran_measure`: the server runs a transient analysis with the settings of the question and compares the value at

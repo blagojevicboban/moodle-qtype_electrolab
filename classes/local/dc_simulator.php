@@ -85,6 +85,7 @@ class dc_simulator {
         'INDUCTOR' => ['a', 'b'],
         'WAVE_SOURCE' => ['p', 'n'],
         'SWITCH_TIMED' => ['a', 'b'],
+        'TRANSFORMER' => ['p1', 'p2', 's1', 's2'],
         ...semi_models::PINS,
     ];
 
@@ -157,6 +158,7 @@ class dc_simulator {
             'INDUCTOR' => ['inductance' => 1e-3, 'i0' => 0],
             'WAVE_SOURCE' => ['shape' => 0, 'amplitude' => 5, 'offset' => 0, 'frequency' => 1000, 'duty' => 0.5, 'phase' => 0],
             'SWITCH_TIMED' => ['closed' => 0, 't1' => 0.001, 't2' => -1],
+            'TRANSFORMER' => ['l1' => 0.1, 'ratio' => 1, 'k' => 0.99, 'ideal' => 0],
         ];
         if (isset($reactive[$type])) {
             $out = [];
@@ -236,15 +238,19 @@ class dc_simulator {
             'CAPACITOR' => ['capacitance' => [1e-12, 1.0], 'v0' => [-1000.0, 1000.0]],
             'INDUCTOR' => ['inductance' => [1e-9, 100.0], 'i0' => [-100.0, 100.0]],
             'WAVE_SOURCE' => [
-                'shape' => [0.0, 3.0], 'amplitude' => [0.0, 100.0], 'offset' => [-100.0, 100.0],
+                'shape' => [0.0, 3.0], 'amplitude' => [0.0, 1000.0], 'offset' => [-100.0, 100.0],
                 'frequency' => [0.001, 1e8], 'duty' => [0.0, 1.0], 'phase' => [-360.0, 360.0],
             ],
             'SWITCH_TIMED' => ['t1' => [-1.0, 1e6], 't2' => [-1.0, 1e6]],
+            'TRANSFORMER' => ['l1' => [1e-9, 100.0], 'ratio' => [0.01, 100.0], 'k' => [0.01, 0.9999]],
         ];
         if ($type === 'WAVE_SOURCE' && self::in_range($p['shape'], 0.0, 3.0) && floor((float) $p['shape']) != (float) $p['shape']) {
             return 'bad_prop';
         }
         if ($type === 'SWITCH_TIMED' && $p['closed'] !== 0 && $p['closed'] !== 1) {
+            return 'bad_prop';
+        }
+        if ($type === 'TRANSFORMER' && $p['ideal'] !== 0 && $p['ideal'] !== 1) {
             return 'bad_prop';
         }
         if (isset($ranges[$type])) {
@@ -716,6 +722,11 @@ class dc_simulator {
                     self::stamp_conductance($a, $net('a'), $net('b'), $g);
                     self::stamp_current($b, $net('a'), $net('b'), -($st['i'] + ($tran['trap'] ? $g * $st['v'] : 0.0)));
                 }
+                break;
+            case 'TRANSFORMER':
+                // Without AC the windings are plain wire (AC analysis is in ac_simulator).
+                self::stamp_conductance($a, $net('p1'), $net('p2'), $gclosed);
+                self::stamp_conductance($a, $net('s1'), $net('s2'), $gclosed);
                 break;
             case 'SWITCH_SPDT':
                 self::stamp_conductance($a, $net('c'), $net($p['pos'] === 0 ? 'a' : 'b'), $gclosed);

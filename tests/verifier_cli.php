@@ -32,6 +32,7 @@ namespace {
     require_once(__DIR__ . '/../classes/local/semi_models.php');
     require_once(__DIR__ . '/../classes/local/dc_simulator.php');
     require_once(__DIR__ . '/../classes/local/tran_simulator.php');
+    require_once(__DIR__ . '/../classes/local/ac_simulator.php');
     require_once(__DIR__ . '/../classes/local/verifier.php');
 
     /**

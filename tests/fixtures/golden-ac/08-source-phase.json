@@ -1,0 +1,107 @@
+{
+  "name": "source-phase",
+  "description": "A source with a 30 degree phase and a resistor",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Phase"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "WAVE_SOURCE",
+        "label": "V1",
+        "props": {
+          "amplitude": 5,
+          "phase": 30
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 100
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w3",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "point",
+    "frequency": 50
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": {
+        "re": 4.33012702,
+        "im": 2.5,
+        "mag": 5,
+        "deg": 30
+      },
+      "r1": {
+        "re": 4.33012702,
+        "im": 2.5,
+        "mag": 5,
+        "deg": 30
+      }
+    },
+    "currents": {
+      "v1": {
+        "re": 0.0433012702,
+        "im": 0.025,
+        "mag": 0.05,
+        "deg": 30
+      },
+      "r1": {
+        "re": 0.0433012702,
+        "im": 0.025,
+        "mag": 0.05,
+        "deg": 30
+      }
+    },
+    "impedances": {
+      "r1": {
+        "re": 100,
+        "im": 5.55111512e-15,
+        "mag": 100,
+        "deg": 0
+      }
+    },
+    "powers": {
+      "v1": {
+        "p": 0.125,
+        "q": 0,
+        "s": 0.125,
+        "pf": 1
+      },
+      "r1": {
+        "p": 0.125,
+        "q": 6.9388939e-18,
+        "s": 0.125,
+        "pf": 1
+      }
+    }
+  }
+}

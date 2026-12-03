@@ -30,6 +30,8 @@ import {load} from 'filter_electrolab/ui/langload';
 import {validateCircuit, solveCircuit, TYPES} from 'filter_electrolab/engine/dc';
 import {runTransient, signal, measure} from 'filter_electrolab/engine/tran';
 import {isDynamic, settingsOf, isMonotone} from 'filter_electrolab/ui/scope';
+import {analyzeAc, sweepAc} from 'filter_electrolab/engine/ac';
+import {isAc, settingsOf as acSettingsOf} from 'filter_electrolab/ui/acpanel';
 
 // Operating-point values the builder records for each semiconductor (currents are small, so a percent tolerance is forced).
 const SEMI_KEYS = {NPN: ['ic', 'vce'], PNP: ['ic', 'vce'], NMOS: ['id', 'vds'], PMOS: ['id', 'vds']};
@@ -39,8 +41,8 @@ const STRUCTURAL = [
     {value: 'allowed_parts', number: false},
     {value: 'forbidden_parts', number: false},
 ];
-const KEYS = ['check_dc_measure', 'check_tran_measure', 'check_max_parts', 'check_allowed_parts', 'check_forbidden_parts',
-    'builder_error_measure', 'builder_error_number', 'builder_error_tran'];
+const KEYS = ['check_dc_measure', 'check_tran_measure', 'check_ac_measure', 'check_max_parts', 'check_allowed_parts',
+    'check_forbidden_parts', 'builder_error_ac', 'builder_error_measure', 'builder_error_number', 'builder_error_tran'];
 
 /**
  * Place the components that have no position yet on a grid.
@@ -111,6 +113,64 @@ function waveExpectations(run, probes, pct) {
             add('rms', m.rms);
         }
     });
+    return out;
+}
+
+/**
+ * Expectations that describe the phasors of the selected signals (magnitude and angle) and the power factor of the
+ * generator in the AC panel.
+ *
+ * @param {object} circuit circuit
+ * @param {object} point result of analyzeAc
+ * @param {string[]} specs signal specifications
+ * @param {number} pct tolerance in percent
+ * @returns {object[]}
+ */
+function acExpectations(circuit, point, specs, pct) {
+    const out = [];
+    specs.forEach((spec) => {
+        const [kind, id, pin] = spec.split(':');
+        const ph = (kind === 'v' ? point.voltages : point.currents)[pin === 's' ? id + ':s' : id];
+        if (ph && ph.mag > 1e-9) {
+            out.push({signal: spec, measure: 'mag', expected: sig6(ph.mag), tolerancePct: pct});
+            out.push({signal: spec, measure: 'deg', expected: sig6(ph.deg), tolerance: 2});
+        }
+    });
+    const source = circuit.nodes.find((n) => n.type === 'WAVE_SOURCE');
+    if (source && point.powers[source.id] && point.powers[source.id].s > 1e-12) {
+        out.push({signal: 'p:' + source.id, measure: 'pf', expected: sig6(point.powers[source.id].pf), tolerance: 0.02});
+    }
+    return out;
+}
+
+/**
+ * The ac_measure checks that describe the AC panel of the circuit on the board: the phasors at the panel frequency and,
+ * when the gain falls by 3 dB inside the sweep, the -3 dB frequency.
+ *
+ * @param {object} circuit circuit
+ * @param {number} pct tolerance in percent, or 0 for the default
+ * @param {Function} common returns the id, weight and partial credit of a new check
+ * @returns {object[]} checks, empty when the AC analysis does not apply
+ */
+function acChecks(circuit, pct, common) {
+    const settings = isAc(circuit) ? acSettingsOf(circuit) : null;
+    const point = settings ? analyzeAc(circuit, {frequency: settings.frequency}) : null;
+    const expectations = point && point.status === 'ok' ? acExpectations(circuit, point, settings.phasors, pct > 0 ? pct : 2) : [];
+    if (!expectations.length) {
+        return [];
+    }
+    const out = [{
+        ...common(), type: 'ac_measure', label: [...new Set(expectations.map((x) => x.signal))].join(', '),
+        run: {frequency: settings.frequency}, expectations,
+    }];
+    const sweep = sweepAc(circuit, settings);
+    if (sweep.status === 'ok' && sweep.cutoffs.length) {
+        out.push({
+            ...common(), type: 'ac_measure', label: settings.out,
+            run: {type: 'sweep', fstart: settings.fstart, fstop: settings.fstop, perDecade: settings.perDecade, out: settings.out},
+            expectations: [{measure: 'f3db', expected: sig6(sweep.cutoffs[0]), tolerancePct: pct > 0 ? pct : 3}],
+        });
+    }
     return out;
 }
 
@@ -248,6 +308,14 @@ export async function init() {
                 ...common(), type: 'tran_measure', label: [...new Set(expectations.map((x) => x.signal))].join(', '),
                 run: {tstop: settings.tstop, dt: settings.dt, method: settings.method, ic: settings.ic}, expectations,
             });
+        } else if (button.dataset.action === 'add-ac') {
+            const pct = Number(q('[data-field="tolerancepct"]').value);
+            const added = acChecks(circuit, pct, common);
+            if (!added.length) {
+                showError(texts.builder_error_ac);
+                return;
+            }
+            checks.push(...added);
         } else if (button.dataset.action === 'add-structural') {
             const type = q('[data-field="structural"]').value;
             const param = q('[data-field="param"]').value.trim();

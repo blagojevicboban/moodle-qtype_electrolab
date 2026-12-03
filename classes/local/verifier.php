@@ -37,7 +37,16 @@ namespace qtype_electrolab\local;
  */
 class verifier {
     /** @var string[] Known check types. */
-    public const CHECK_TYPES = ['dc_measure', 'max_parts', 'allowed_parts', 'forbidden_parts', 'tran_measure'];
+    public const CHECK_TYPES = ['dc_measure', 'max_parts', 'allowed_parts', 'forbidden_parts', 'tran_measure', 'ac_measure'];
+
+    /** @var array<string, string[]> Measurements of an ac_measure expectation at one frequency, by kind of signal. */
+    public const AC_MEASURES = [
+        'v' => ['mag', 'rms', 'deg', 're', 'im'], 'i' => ['mag', 'rms', 'deg', 're', 'im'],
+        'z' => ['mag', 'deg', 're', 'im'], 'p' => ['p', 'q', 's', 'pf'],
+    ];
+
+    /** @var string[] Measurements of an ac_measure expectation on a frequency sweep. */
+    public const AC_SWEEP_MEASURES = ['gain', 'db', 'phase', 'f3db', 'f3dbhigh', 'fpeak', 'bandwidth', 'q'];
 
     /** @var string[] Measurements of a tran_measure expectation. */
     public const TRAN_MEASURES = ['at', 'min', 'max', 'pp', 'mean', 'rms', 'final', 'rise_time', 'tau'];
@@ -99,6 +108,8 @@ class verifier {
                 return self::is_id_list($check['types'] ?? null) ? null : $bad;
             case 'tran_measure':
                 return self::validate_tran_check($check, $ids, $label);
+            case 'ac_measure':
+                return self::validate_ac_check($check, $ids, $label);
             default:
                 $exps = $check['expectations'] ?? null;
                 if (!is_array($exps) || !array_is_list($exps) || !$exps || count($exps) > 64) {
@@ -150,6 +161,57 @@ class verifier {
                     || !self::valid_tolerances($exp)
                     || (($exp['measure'] ?? '') === 'at' && !is_numeric($exp['time'] ?? null))
             ) {
+                return $bad;
+            }
+            $nodes[] = $parts[1];
+        }
+        return self::unknown_node($nodes, $ids, $label);
+    }
+
+    /**
+     * Validate an ac_measure check: a single frequency (phasor, impedance and power measurements) or a sweep (gain, phase
+     * and -3 dB measurements).
+     *
+     * @param array $check the check
+     * @param array $ids node types by id of the template (empty when unknown)
+     * @param string $label name of the check in messages
+     * @return array|null error or null
+     */
+    private static function validate_ac_check(array $check, array $ids, string $label): ?array {
+        $bad = ['key' => 'error_check_params', 'a' => $label];
+        $run = $check['run'] ?? null;
+        $exps = $check['expectations'] ?? null;
+        if (!is_array($run) || ac_simulator::validate_options($run) !== null) {
+            return $bad;
+        }
+        if (!is_array($exps) || !array_is_list($exps) || !$exps || count($exps) > 64) {
+            return $bad;
+        }
+        $sweep = ($run['type'] ?? '') === 'sweep';
+        $nodes = [];
+        if ($sweep) {
+            foreach ([$run['out'] ?? '', $run['ref'] ?? ''] as $spec) {
+                $parts = explode(':', (string) $spec);
+                if ($spec !== '' && count($parts) >= 2) {
+                    $nodes[] = $parts[1];
+                }
+            }
+        }
+        foreach ($exps as $exp) {
+            if (!is_array($exp) || !is_numeric($exp['expected'] ?? null) || !self::valid_tolerances($exp)) {
+                return $bad;
+            }
+            $measure = $exp['measure'] ?? '';
+            if ($sweep) {
+                $needsat = in_array($measure, ['gain', 'db', 'phase'], true);
+                if (!in_array($measure, self::AC_SWEEP_MEASURES, true) || ($needsat && !is_numeric($exp['at'] ?? null))) {
+                    return $bad;
+                }
+                continue;
+            }
+            $parts = explode(':', (string) ($exp['signal'] ?? ''));
+            $known = count($parts) >= 2 && isset(self::AC_MEASURES[$parts[0]]);
+            if (!$known || !in_array($measure, self::AC_MEASURES[$parts[0]], true)) {
                 return $bad;
             }
             $nodes[] = $parts[1];
@@ -355,6 +417,60 @@ class verifier {
     }
 
     /**
+     * Value of one ac_measure expectation at a single frequency.
+     *
+     * @param array $res result of ac_simulator::analyze()
+     * @param array $exp expectation with signal and measure
+     * @return float|null null when the signal does not exist
+     */
+    private static function ac_value(array $res, array $exp): ?float {
+        $parts = explode(':', $exp['signal']);
+        $key = ($parts[2] ?? '') === 's' ? $parts[1] . ':s' : $parts[1];
+        $kind = $parts[0];
+        $table = ['v' => 'voltages', 'i' => 'currents', 'z' => 'impedances', 'p' => 'powers'][$kind];
+        $entry = $res[$table][$key] ?? null;
+        if ($entry === null) {
+            return null;
+        }
+        if ($exp['measure'] === 'rms') {
+            return $entry['mag'] * M_SQRT1_2;
+        }
+        $value = (float) $entry[$exp['measure']];
+        if ($exp['measure'] === 'deg') {
+            // Angles repeat every 360 degrees: compare on the circle.
+            $value = (float) $exp['expected'] + (fmod($value - (float) $exp['expected'] + 540.0, 360.0) - 180.0);
+        }
+        return $value;
+    }
+
+    /**
+     * Run an ac_measure check: one AC analysis or sweep, then every expectation is measured.
+     *
+     * @param array $check check definition
+     * @param array $circuit validated circuit
+     * @return array ['score' => float, 'detail' => array]
+     */
+    private static function run_ac_check(array $check, array $circuit): array {
+        $sweep = ($check['run']['type'] ?? '') === 'sweep';
+        $res = $sweep ? ac_simulator::sweep($circuit, $check['run']) : ac_simulator::analyze($circuit, $check['run']);
+        if ($res['status'] !== 'ok') {
+            return ['score' => 0.0, 'detail' => ['key' => 'detail_' . $res['status'], 'a' => '']];
+        }
+        $passed = 0;
+        foreach ($check['expectations'] as $exp) {
+            $value = $sweep ? ac_simulator::sweep_measure($res, $exp['measure'], (float) ($exp['at'] ?? 0)) :
+                self::ac_value($res, $exp);
+            // Without an explicit tolerance an AC value may be off by 2 percent of the expected value.
+            $hastol = isset($exp['tolerance']) || isset($exp['tolerancePct']);
+            $allowed = $hastol ? $exp : ['tolerancePct' => 2];
+            $passed += $value !== null && self::within((float) $value, (float) $exp['expected'], $allowed, 0.0) ? 1 : 0;
+        }
+        $total = count($check['expectations']);
+        $score = $passed === $total ? 1.0 : (!empty($check['partial']) ? $passed / $total : 0.0);
+        return ['score' => $score, 'detail' => ['key' => 'detail_measures', 'a' => $passed . '/' . $total]];
+    }
+
+    /**
      * Run one check on a solved circuit.
      *
      * @param array $check check definition
@@ -387,6 +503,9 @@ class verifier {
         }
         if ($check['type'] === 'tran_measure') {
             return self::run_tran_check($check, $circuit);
+        }
+        if ($check['type'] === 'ac_measure') {
+            return self::run_ac_check($check, $circuit);
         }
         if ($solved['status'] !== 'ok') {
             return ['score' => 0.0, 'detail' => ['key' => 'detail_' . $solved['status'], 'a' => '']];

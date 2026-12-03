@@ -1,0 +1,131 @@
+{
+  "name": "sweep-rlc-resonance-peak",
+  "description": "Parallel capacitor of a series RLC: the capacitor voltage peaks near resonance",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Series RLC"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "WAVE_SOURCE",
+        "label": "V1",
+        "props": {
+          "amplitude": 10
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 10
+        }
+      },
+      {
+        "id": "l1",
+        "type": "INDUCTOR",
+        "label": "L1",
+        "props": {
+          "inductance": 0.01
+        }
+      },
+      {
+        "id": "c1",
+        "type": "CAPACITOR",
+        "label": "C1",
+        "props": {
+          "capacitance": 0.000001
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "l1:a"
+      },
+      {
+        "id": "w3",
+        "from": "l1:b",
+        "to": "c1:a"
+      },
+      {
+        "id": "w4",
+        "from": "c1:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "sweep",
+    "fstart": 100,
+    "fstop": 100000,
+    "perDecade": 100,
+    "out": "v:c1",
+    "at": [
+      100,
+      1000,
+      1591.55,
+      3000,
+      100000
+    ]
+  },
+  "expected": {
+    "status": "ok",
+    "points": 301,
+    "cutoffs": [
+      1504.84008,
+      1666.06093
+    ],
+    "peak": {
+      "f": 1584.89319,
+      "gain": 10.006906,
+      "db": 20.005996405
+    },
+    "bandwidth": 161.22085,
+    "q": 9.8305721,
+    "samples": [
+      {
+        "f": 100,
+        "gain": 1.00394351,
+        "phase": -0.361422063
+      },
+      {
+        "f": 1000,
+        "gain": 1.64347019,
+        "phase": -5.927058138
+      },
+      {
+        "f": 1591.55,
+        "gain": 9.857001541189359,
+        "phase": -89.83830909092384
+      },
+      {
+        "f": 3000,
+        "gain": 0.3908359546843186,
+        "phase": -175.77620260593366
+      },
+      {
+        "f": 100000,
+        "gain": 0.000253366817,
+        "phase": -179.908787908
+      }
+    ]
+  }
+}
