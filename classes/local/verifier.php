@@ -1,0 +1,299 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Server-side verifier of ElectroLab answers.
+ *
+ * The student submits only the JSON of the circuit. This class parses it, checks everything the teacher locked,
+ * runs the checks of the question on the same solver as the browser and recomputes the grade, so a forged answer
+ * cannot raise it. It uses no Moodle API, so it can run from the command line (tests/verifier_cli.php).
+ *
+ * @package    qtype_electrolab
+ * @copyright  2026 Boban Blagojević
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+namespace qtype_electrolab\local;
+
+/**
+ * Grades a submitted circuit against the checks of a question.
+ *
+ * @package    qtype_electrolab
+ * @copyright  2026 Boban Blagojević
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+class verifier {
+    /** @var string[] Known check types. */
+    public const CHECK_TYPES = ['dc_measure', 'max_parts', 'allowed_parts', 'forbidden_parts'];
+
+    /**
+     * Validate the checks of a question when the teacher saves it.
+     *
+     * @param mixed $checks decoded JSON
+     * @param array|null $template the starting circuit of the question, to verify the node ids
+     * @return array|null null when valid, else ['key' => language string key, 'a' => placeholder]
+     */
+    public static function validate_checks($checks, ?array $template = null): ?array {
+        if (!is_array($checks) || !array_is_list($checks) || count($checks) > 100) {
+            return ['key' => 'error_checks_json', 'a' => ''];
+        }
+        $ids = [];
+        foreach ($template['nodes'] ?? [] as $node) {
+            $ids[$node['id']] = $node['type'];
+        }
+        foreach ($checks as $i => $check) {
+            $label = '#' . ($i + 1);
+            $type = is_array($check) ? ($check['type'] ?? '') : '';
+            if (!in_array($type, self::CHECK_TYPES, true)) {
+                return ['key' => 'error_check_type', 'a' => $label];
+            }
+            $weight = $check['weight'] ?? 1;
+            if (!is_numeric($weight) || $weight <= 0 || $weight > 1000) {
+                return ['key' => 'error_check_weight', 'a' => $label];
+            }
+            $error = self::validate_check_params($check, $ids, $label);
+            if ($error !== null) {
+                return $error;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Validate the parameters of one check.
+     *
+     * @param array $check the check
+     * @param array $ids node types by id of the template (empty when unknown)
+     * @param string $label name of the check in messages
+     * @return array|null error or null
+     */
+    private static function validate_check_params(array $check, array $ids, string $label): ?array {
+        $bad = ['key' => 'error_check_params', 'a' => $label];
+        switch ($check['type']) {
+            case 'max_parts':
+                return is_int($check['max'] ?? null) && $check['max'] >= 0 && $check['max'] <= 10000 ? null : $bad;
+            case 'allowed_parts':
+            case 'forbidden_parts':
+                return self::is_id_list($check['types'] ?? null) ? null : $bad;
+            default:
+                $exps = $check['expectations'] ?? null;
+                if (!is_array($exps) || !array_is_list($exps) || !$exps || count($exps) > 64) {
+                    return $bad;
+                }
+                $nodes = [];
+                foreach ($exps as $exp) {
+                    $metric = is_array($exp) ? ($exp['metric'] ?? '') : '';
+                    if (
+                        !is_string($exp['node'] ?? null)
+                            || !in_array($metric, ['voltage', 'current', 'led_lit', 'led_safe'], true)
+                            || !array_key_exists('expected', $exp)
+                    ) {
+                        return $bad;
+                    }
+                    $nodes[] = $exp['node'];
+                }
+                return self::unknown_node($nodes, $ids, $label);
+        }
+    }
+
+    /**
+     * Is this a non-empty list of strings?
+     *
+     * @param mixed $list candidate
+     * @return bool
+     */
+    private static function is_id_list($list): bool {
+        $strings = is_array($list) ? array_filter($list, 'is_string') : [];
+        return is_array($list) && array_is_list($list) && count($list) <= 64 && count($strings) === count($list);
+    }
+
+    /**
+     * First node id that the template does not contain (only when the template is known).
+     *
+     * @param array $wanted node ids used by a check
+     * @param array $ids node types by id of the template
+     * @param string $label name of the check
+     * @return array|null error or null
+     */
+    private static function unknown_node(array $wanted, array $ids, string $label): ?array {
+        if (!$ids) {
+            return null;
+        }
+        foreach ($wanted as $id) {
+            if (!isset($ids[$id])) {
+                return ['key' => 'error_check_node', 'a' => $label . ' ' . $id];
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Grade an answer.
+     *
+     * @param array $template the starting circuit of the question (with locked parts and constraints)
+     * @param array $checks the checks of the question
+     * @param string $answer the submitted circuit JSON
+     * @return array ['fraction' => float, 'error' => array|null, 'results' => array[], 'parts' => int|null]
+     */
+    public static function grade(array $template, array $checks, string $answer): array {
+        $failed = ['fraction' => 0.0, 'results' => [], 'parts' => null];
+        if (strlen($answer) > dc_simulator::MAX_BYTES) {
+            return $failed + ['error' => ['key' => 'error_answer_size', 'a' => '']];
+        }
+        $circuit = json_decode($answer, true);
+        $code = dc_simulator::validate($circuit);
+        if ($code !== null) {
+            return $failed + ['error' => ['key' => 'error_circuit', 'a' => $code]];
+        }
+        $tamper = self::check_template($template, $circuit);
+        if ($tamper !== null) {
+            return $failed + ['error' => $tamper];
+        }
+        $solved = dc_simulator::solve($circuit);
+        $count = count(array_filter($circuit['nodes'], static fn($n) => ($n['type'] ?? '') !== 'NOTE'));
+        $results = [];
+        $earned = 0.0;
+        $total = 0.0;
+        foreach ($checks as $i => $check) {
+            $weight = (float) ($check['weight'] ?? 1);
+            $result = self::run_check($check, $circuit, $solved, $count);
+            $result += [
+                'id' => $check['id'] ?? 'C' . ($i + 1),
+                'type' => $check['type'],
+                'label' => $check['label'] ?? '',
+                'weight' => $weight,
+            ];
+            $result['passed'] = $result['score'] >= 1.0;
+            $earned += $weight * $result['score'];
+            $total += $weight;
+            $results[] = $result;
+        }
+        return [
+            'fraction' => $total > 0 ? max(0.0, min(1.0, $earned / $total)) : 0.0,
+            'error' => null,
+            'results' => $results,
+            'parts' => $count,
+        ];
+    }
+
+    /**
+     * Everything the teacher fixed must be present and unchanged in the answer.
+     *
+     * @param array $template starting circuit of the question
+     * @param array $circuit the submitted circuit
+     * @return array|null error or null
+     */
+    private static function check_template(array $template, array $circuit): ?array {
+        $allowed = $template['constraints']['allowedTypes'] ?? null;
+        $byid = [];
+        foreach ($circuit['nodes'] as $node) {
+            $byid[$node['id']] = $node;
+            if (is_array($allowed) && !in_array($node['type'], $allowed, true)) {
+                return ['key' => 'error_forbidden_type', 'a' => $node['type']];
+            }
+        }
+        foreach ($template['nodes'] ?? [] as $node) {
+            if (empty($node['locked'])) {
+                continue;
+            }
+            $mine = $byid[$node['id']] ?? null;
+            if ($mine === null || $mine['type'] !== $node['type'] || self::stable_props($mine) !== self::stable_props($node)) {
+                return ['key' => 'error_locked_node', 'a' => $node['id']];
+            }
+        }
+        $wires = [];
+        foreach ($circuit['wires'] as $wire) {
+            $wires[$wire['from'] . '>' . $wire['to']] = true;
+        }
+        foreach ($template['wires'] ?? [] as $wire) {
+            if (!empty($wire['locked']) && !isset($wires[$wire['from'] . '>' . $wire['to']])) {
+                return ['key' => 'error_locked_wire', 'a' => $wire['from'] . ' > ' . $wire['to']];
+            }
+        }
+        return null;
+    }
+
+    /**
+     * The properties of a node that must not change; the switch position is runtime state.
+     *
+     * @param array $node circuit node
+     * @return string canonical JSON
+     */
+    private static function stable_props(array $node): string {
+        $props = $node['props'] ?? [];
+        unset($props['closed']);
+        ksort($props);
+        return json_encode($props);
+    }
+
+    /**
+     * Run one check on a solved circuit.
+     *
+     * @param array $check check definition
+     * @param array $circuit validated circuit
+     * @param array $solved result of dc_simulator::solve()
+     * @param int $count component count
+     * @return array ['score' => float, 'detail' => array]
+     */
+    private static function run_check(array $check, array $circuit, array $solved, int $count): array {
+        if ($check['type'] === 'max_parts') {
+            $ok = $count <= $check['max'];
+            return ['score' => $ok ? 1.0 : 0.0, 'detail' => ['key' => 'detail_parts', 'a' => $count . '/' . $check['max']]];
+        }
+        if ($check['type'] === 'allowed_parts' || $check['type'] === 'forbidden_parts') {
+            $used = [];
+            foreach ($circuit['nodes'] as $node) {
+                if (($node['type'] ?? '') === 'NOTE') {
+                    continue;
+                }
+                $listed = in_array($node['type'], $check['types'], true);
+                if (($check['type'] === 'allowed_parts') !== $listed) {
+                    $used[$node['type']] = true;
+                }
+            }
+            $bad = implode(', ', array_keys($used));
+            return [
+                'score' => $used ? 0.0 : 1.0,
+                'detail' => $used ? ['key' => 'detail_types_bad', 'a' => $bad] : ['key' => 'detail_types_ok', 'a' => ''],
+            ];
+        }
+        if ($solved['status'] !== 'ok') {
+            return ['score' => 0.0, 'detail' => ['key' => 'detail_' . $solved['status'], 'a' => '']];
+        }
+        $defaulttol = isset($check['tolerance']) && is_numeric($check['tolerance']) ? (float) $check['tolerance'] : 0.01;
+        $exps = $check['expectations'] ?? [];
+        $passed = 0;
+        foreach ($exps as $exp) {
+            $id = $exp['node'];
+            $metric = $exp['metric'];
+            $tol = isset($exp['tolerance']) && is_numeric($exp['tolerance']) ? (float) $exp['tolerance'] : $defaulttol;
+            $ok = false;
+            if ($metric === 'voltage' && array_key_exists($id, $solved['voltages'])) {
+                $ok = abs($solved['voltages'][$id] - (float) $exp['expected']) <= $tol;
+            } else if ($metric === 'current' && array_key_exists($id, $solved['currents'])) {
+                $ok = abs($solved['currents'][$id] - (float) $exp['expected']) <= $tol;
+            } else if ($metric === 'led_lit' && isset($solved['leds'][$id])) {
+                $ok = $solved['leds'][$id]['lit'] === (bool) $exp['expected'];
+            } else if ($metric === 'led_safe' && isset($solved['leds'][$id])) {
+                $ok = (!$solved['leds'][$id]['overcurrent']) === (bool) $exp['expected'];
+            }
+            $passed += $ok ? 1 : 0;
+        }
+        $total = count($exps);
+        $score = $total === 0 ? 0.0 : ($passed === $total ? 1.0 : (!empty($check['partial']) ? $passed / $total : 0.0));
+        return ['score' => $score, 'detail' => ['key' => 'detail_measures', 'a' => $passed . '/' . $total]];
+    }
+}

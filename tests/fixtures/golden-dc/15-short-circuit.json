@@ -1,0 +1,55 @@
+{
+  "name": "short-circuit",
+  "description": "Ammeter directly across voltage source is detected as short_circuit",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Short"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 5
+        }
+      },
+      {
+        "id": "am",
+        "type": "AMMETER",
+        "label": "AM"
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "am:p"
+      },
+      {
+        "id": "w2",
+        "from": "am:n",
+        "to": "v1:n"
+      },
+      {
+        "id": "w3",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "short_circuit",
+    "voltages": {},
+    "currents": {},
+    "leds": {}
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "name": "led-overcurrent",
+  "description": "LED directly across 5 V draws 150 mA and flags overcurrent",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "LedOver"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 5
+        }
+      },
+      {
+        "id": "d1",
+        "type": "LED",
+        "label": "D1",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "d1:a"
+      },
+      {
+        "id": "w2",
+        "from": "d1:k",
+        "to": "v1:n"
+      },
+      {
+        "id": "w3",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 5,
+      "d1": 5
+    },
+    "currents": {
+      "v1": 0.15,
+      "d1": 0.15
+    },
+    "leds": {
+      "d1": {
+        "on": true,
+        "lit": true,
+        "overcurrent": true
+      }
+    }
+  }
+}

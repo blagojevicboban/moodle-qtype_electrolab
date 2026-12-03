@@ -1,0 +1,77 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Strings for component 'qtype_electrolab', language 'en'.
+ *
+ * @package    qtype_electrolab
+ * @copyright  2026 Boban Blagojević
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+defined('MOODLE_INTERNAL') || die();
+
+$string['builder_add_measure'] = 'Add measurement check from the circuit now on the board (voltmeters, ammeters, LEDs)';
+$string['builder_add_structural'] = 'Add structural check';
+$string['builder_allowed'] = 'Allowed component types for students (comma separated, empty for all)';
+$string['builder_error_measure'] = 'The circuit on the board cannot be solved or has no voltmeter, ammeter or LED. Add a ground and at least one meter first.';
+$string['builder_error_number'] = 'Enter a whole number.';
+$string['builder_intro'] = 'Build the starting circuit here and lock what students must not change. Add the checks below.';
+$string['builder_list'] = 'Checks of this question';
+$string['builder_no_checks'] = 'No checks yet.';
+$string['builder_number'] = 'Number';
+$string['builder_partial'] = 'Partial credit by the share of correct measurements';
+$string['builder_remove'] = 'Remove';
+$string['builder_structural'] = 'Structural check';
+$string['builder_tolerance'] = 'Tolerance (V or A)';
+$string['builder_types'] = 'Component types, comma separated';
+$string['builder_weight'] = 'Weight';
+$string['check_allowed_parts'] = 'Only allowed components';
+$string['check_dc_measure'] = 'Measurement';
+$string['check_forbidden_parts'] = 'Forbidden components';
+$string['check_max_parts'] = 'Maximum number of components';
+$string['checks'] = 'Checks (JSON)';
+$string['checks_help'] = 'A JSON list of weighted checks that the server runs on the submitted circuit: dc_measure, max_parts, allowed_parts and forbidden_parts. The grade is the weighted share of passed checks. Normally you add checks with the builder above and this field follows.';
+$string['detail_measures'] = '{$a} measurements matched';
+$string['detail_no_ground'] = 'The circuit has no ground (0 V) reference node';
+$string['detail_parts'] = 'Used {$a} components (used/allowed)';
+$string['detail_short_circuit'] = 'The circuit has a short circuit';
+$string['detail_types_bad'] = 'Components that are not allowed: {$a}';
+$string['detail_types_ok'] = 'Only allowed components are used';
+$string['electrolabheader'] = 'ElectroLab circuit';
+$string['error_answer_size'] = 'The circuit is larger than the allowed 64 KB.';
+$string['error_check_node'] = 'Check {$a} refers to a component that the starting circuit does not contain.';
+$string['error_check_params'] = 'Check {$a} has missing or invalid parameters.';
+$string['error_check_type'] = 'Check {$a} has an unknown type.';
+$string['error_check_weight'] = 'Check {$a} needs a weight above 0.';
+$string['error_checks_json'] = 'The checks must be a JSON list.';
+$string['error_circuit'] = 'This is not a valid ElectroLab circuit ({$a}).';
+$string['error_forbidden_type'] = 'The circuit uses a component that is not allowed in this question: {$a}';
+$string['error_locked_node'] = 'A locked component was changed or removed: {$a}';
+$string['error_locked_wire'] = 'A locked wire was removed: {$a}';
+$string['noresponse'] = 'No circuit submitted.';
+$string['parts_used'] = 'Components used: {$a}';
+$string['pleasebuildcircuit'] = 'Please build the circuit.';
+$string['pluginname'] = 'ElectroLab circuit';
+$string['pluginnameadding'] = 'Adding a ElectroLab circuit question';
+$string['pluginnameediting'] = 'Editing a ElectroLab circuit question';
+$string['pluginnamesummary'] = 'The student builds, completes or repairs an electric circuit. The server solves it and checks voltages, currents and structure rules.';
+$string['privacy:metadata'] = 'The ElectroLab question type does not store any personal data beyond the answers that Moodle stores for every question.';
+$string['showanalyzer'] = 'Show the table of voltages and currents to the student';
+$string['showanalyzer_help'] = 'When off, the analyzer panel is hidden during the attempt, which is what you want in an exam.';
+$string['startcircuit'] = 'Starting circuit (JSON)';
+$string['startcircuit_help'] = 'The electrolab-v1 circuit the student starts from. Components and wires marked as locked cannot be changed or removed, and the server restores them when it grades. The optional constraints.allowedTypes list limits the components the student may use. Normally you edit the circuit in the builder above and this field follows.';
+$string['summary'] = 'Circuit with {$a->parts} components: {$a->passed} of {$a->total} checks passed ({$a->percent}%)';

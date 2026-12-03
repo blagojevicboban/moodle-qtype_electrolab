@@ -1,0 +1,79 @@
+{
+  "name": "switch-closed",
+  "description": "Closed switch conducts 5 mA through 1 kOhm",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "SwClosed"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 5
+        }
+      },
+      {
+        "id": "s1",
+        "type": "SWITCH",
+        "label": "S1",
+        "props": {
+          "closed": 1
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "s1:a"
+      },
+      {
+        "id": "w2",
+        "from": "s1:b",
+        "to": "r1:a"
+      },
+      {
+        "id": "w3",
+        "from": "r1:b",
+        "to": "v1:n"
+      },
+      {
+        "id": "w4",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 5,
+      "s1": 0.000005,
+      "r1": 4.999995
+    },
+    "currents": {
+      "v1": 0.005,
+      "s1": 0.005,
+      "r1": 0.005
+    },
+    "leds": {}
+  }
+}

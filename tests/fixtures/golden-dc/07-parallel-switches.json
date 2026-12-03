@@ -1,0 +1,99 @@
+{
+  "name": "parallel-switches",
+  "description": "Two parallel closed switches split current equally without singularity",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "ParSw"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 5
+        }
+      },
+      {
+        "id": "s1",
+        "type": "SWITCH",
+        "label": "S1",
+        "props": {
+          "closed": 1
+        }
+      },
+      {
+        "id": "s2",
+        "type": "SWITCH",
+        "label": "S2",
+        "props": {
+          "closed": 1
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "s1:a"
+      },
+      {
+        "id": "w2",
+        "from": "v1:p",
+        "to": "s2:a"
+      },
+      {
+        "id": "w3",
+        "from": "s1:b",
+        "to": "r1:a"
+      },
+      {
+        "id": "w4",
+        "from": "s2:b",
+        "to": "r1:a"
+      },
+      {
+        "id": "w5",
+        "from": "r1:b",
+        "to": "v1:n"
+      },
+      {
+        "id": "w6",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 5,
+      "s1": 0.000002,
+      "s2": 0.000002,
+      "r1": 4.999998
+    },
+    "currents": {
+      "v1": 0.005,
+      "s1": 0.0025,
+      "s2": 0.0025,
+      "r1": 0.005
+    },
+    "leds": {}
+  }
+}

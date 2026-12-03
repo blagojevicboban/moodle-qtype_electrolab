@@ -1,0 +1,49 @@
+{
+  "name": "no-ground",
+  "description": "Circuit without GROUND returns status no_ground",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "NoGnd"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 5
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 1000
+        }
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "v1:n"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "no_ground",
+    "voltages": {},
+    "currents": {},
+    "leds": {}
+  }
+}

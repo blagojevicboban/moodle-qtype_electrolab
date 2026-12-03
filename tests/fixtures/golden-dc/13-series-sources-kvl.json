@@ -1,0 +1,79 @@
+{
+  "name": "series-sources-kvl",
+  "description": "Two sources in series (3 V + 6 V) drive 10 mA through 900 Ohm",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Kvl"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 3
+        }
+      },
+      {
+        "id": "v2",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V2",
+        "props": {
+          "voltage": 6
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 900
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w2",
+        "from": "v1:p",
+        "to": "v2:n"
+      },
+      {
+        "id": "w3",
+        "from": "v2:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w4",
+        "from": "r1:b",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 3,
+      "v2": 6,
+      "r1": 9
+    },
+    "currents": {
+      "v1": 0.01,
+      "v2": 0.01,
+      "r1": 0.01
+    },
+    "leds": {}
+  }
+}

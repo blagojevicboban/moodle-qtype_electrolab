@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.min.js -diff
+*.map -diff
+
+.github export-ignore
+.gitattributes export-ignore
+tests export-ignore
+lang/sr_lt export-ignore
+lang/sr_cr export-ignore

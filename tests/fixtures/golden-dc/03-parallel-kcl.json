@@ -1,0 +1,96 @@
+{
+  "name": "parallel-kcl",
+  "description": "12 V across 600 Ohm and 300 Ohm in parallel: 20 mA + 40 mA = 60 mA",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Parallel"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 12
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 600
+        }
+      },
+      {
+        "id": "r2",
+        "type": "RESISTOR",
+        "label": "R2",
+        "props": {
+          "resistance": 300
+        }
+      },
+      {
+        "id": "am",
+        "type": "AMMETER",
+        "label": "AM"
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "am:p"
+      },
+      {
+        "id": "w2",
+        "from": "am:n",
+        "to": "r1:a"
+      },
+      {
+        "id": "w3",
+        "from": "am:n",
+        "to": "r2:a"
+      },
+      {
+        "id": "w4",
+        "from": "r1:b",
+        "to": "v1:n"
+      },
+      {
+        "id": "w5",
+        "from": "r2:b",
+        "to": "v1:n"
+      },
+      {
+        "id": "w6",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 12,
+      "r1": 12,
+      "r2": 12,
+      "am": 0
+    },
+    "currents": {
+      "v1": 0.06,
+      "r1": 0.02,
+      "r2": 0.04,
+      "am": 0.06
+    },
+    "leds": {}
+  }
+}

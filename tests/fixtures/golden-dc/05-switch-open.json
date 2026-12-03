@@ -1,0 +1,79 @@
+{
+  "name": "switch-open",
+  "description": "Open switch blocks current; full 5 V drops across the switch",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "SwOpen"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 5
+        }
+      },
+      {
+        "id": "s1",
+        "type": "SWITCH",
+        "label": "S1",
+        "props": {
+          "closed": 0
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "s1:a"
+      },
+      {
+        "id": "w2",
+        "from": "s1:b",
+        "to": "r1:a"
+      },
+      {
+        "id": "w3",
+        "from": "r1:b",
+        "to": "v1:n"
+      },
+      {
+        "id": "w4",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 5,
+      "s1": 5,
+      "r1": 0
+    },
+    "currents": {
+      "v1": 0,
+      "s1": 0,
+      "r1": 0
+    },
+    "leds": {}
+  }
+}

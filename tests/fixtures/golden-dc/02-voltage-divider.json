@@ -1,0 +1,96 @@
+{
+  "name": "voltage-divider",
+  "description": "10 V across 1 kOhm and 3 kOhm gives 2.5 V and 7.5 V at 2.5 mA",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Divider"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 10
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "r2",
+        "type": "RESISTOR",
+        "label": "R2",
+        "props": {
+          "resistance": 3000
+        }
+      },
+      {
+        "id": "vm",
+        "type": "VOLTMETER",
+        "label": "VM"
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "r2:a"
+      },
+      {
+        "id": "w3",
+        "from": "r2:b",
+        "to": "v1:n"
+      },
+      {
+        "id": "w4",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "r2:a",
+        "to": "vm:p"
+      },
+      {
+        "id": "w6",
+        "from": "r2:b",
+        "to": "vm:n"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 10,
+      "r1": 2.5,
+      "r2": 7.5,
+      "vm": 7.5
+    },
+    "currents": {
+      "v1": 0.0025,
+      "r1": 0.0025,
+      "r2": 0.0025,
+      "vm": 0
+    },
+    "leds": {}
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "name": "invalid-resistance",
+  "description": "Zero or negative resistance is rejected with bad_prop",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "BadR"
+    },
+    "nodes": [
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 0
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": []
+  },
+  "run": {
+    "type": "validate"
+  },
+  "expected": {
+    "valid": false,
+    "error": "bad_prop"
+  }
+}

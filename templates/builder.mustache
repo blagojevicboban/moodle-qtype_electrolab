@@ -1,0 +1,65 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template qtype_electrolab/builder
+
+    The question builder on the editing form: the circuit board, the allowed components and the test builder
+    with measurement and structural checks.
+
+    Example context (json):
+    {
+        "uniq": "x1y2z3",
+        "structural": [
+            {"value": "max_parts", "label": "Maximum number of components", "number": true},
+            {"value": "allowed_parts", "label": "Only allowed components", "number": false}
+        ]
+    }
+}}
+<div class="qtype-electrolab-builder-body">
+    <p class="text-muted">{{#str}} builder_intro, qtype_electrolab {{/str}}</p>
+    <div data-region="board"></div>
+    <div class="form-group mt-2">
+        <label for="qll-allowed-{{uniq}}">{{#str}} builder_allowed, qtype_electrolab {{/str}}</label>
+        <input type="text" class="form-control" id="qll-allowed-{{uniq}}" data-field="allowed" placeholder="VOLTAGE_SOURCE, RESISTOR, GROUND">
+    </div>
+    <fieldset class="border rounded p-2 mt-3">
+        <legend class="h6 w-auto px-1">{{#str}} builder_list, qtype_electrolab {{/str}}</legend>
+        <div data-region="checklist"></div>
+        <div class="alert alert-danger d-none" role="alert" data-region="builder-error"></div>
+        <div class="form-inline mb-2">
+            <label class="mr-2" for="qll-weight-{{uniq}}">{{#str}} builder_weight, qtype_electrolab {{/str}}</label>
+            <input type="number" min="1" max="1000" value="1" class="form-control form-control-sm mr-3" id="qll-weight-{{uniq}}" data-field="weight">
+            <label class="mr-2" for="qll-tol-{{uniq}}">{{#str}} builder_tolerance, qtype_electrolab {{/str}}</label>
+            <input type="number" min="0" step="any" value="0.01" class="form-control form-control-sm mr-3" id="qll-tol-{{uniq}}" data-field="tolerance">
+            <div class="form-check mr-3">
+                <input type="checkbox" class="form-check-input" id="qll-partial-{{uniq}}" data-field="partial">
+                <label class="form-check-label" for="qll-partial-{{uniq}}">{{#str}} builder_partial, qtype_electrolab {{/str}}</label>
+            </div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" data-action="add-measure">{{#str}} builder_add_measure, qtype_electrolab {{/str}}</button>
+        <hr>
+        <div class="form-inline">
+            <label class="mr-2" for="qll-struct-{{uniq}}">{{#str}} builder_structural, qtype_electrolab {{/str}}</label>
+            <select class="custom-select custom-select-sm mr-2" id="qll-struct-{{uniq}}" data-field="structural">
+                {{#structural}}<option value="{{value}}" data-number="{{number}}">{{label}}</option>{{/structural}}
+            </select>
+            <input type="text" class="form-control form-control-sm mr-2" data-field="param" aria-label="{{#str}} builder_number, qtype_electrolab {{/str}}" placeholder="{{#str}} builder_number, qtype_electrolab {{/str}}">
+            <button type="button" class="btn btn-secondary btn-sm" data-action="add-structural">{{#str}} builder_add_structural, qtype_electrolab {{/str}}</button>
+        </div>
+        <small class="form-text text-muted">{{#str}} builder_types, qtype_electrolab {{/str}}</small>
+    </fieldset>
+</div>

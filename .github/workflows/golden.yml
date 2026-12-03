@@ -1,0 +1,23 @@
+name: Golden corpus parity
+
+on: [push, pull_request]
+
+jobs:
+  golden:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.2', '8.3', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - name: Run the golden corpus through the PHP verifier
+        run: php tests/golden_cli.php tests/fixtures/golden
+      - name: Run the DC golden corpus through the PHP DC solver
+        run: php tests/dc_golden_cli.php tests/fixtures/golden-dc
+      - name: Run the verifier tests without Moodle
+        run: php tests/verifier_cli.php

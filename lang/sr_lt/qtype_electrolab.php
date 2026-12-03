@@ -1,0 +1,77 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Strings for component 'qtype_electrolab', language 'sr_lt'.
+ *
+ * @package    qtype_electrolab
+ * @copyright  2026 Boban Blagojević
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+defined('MOODLE_INTERNAL') || die();
+
+$string['builder_add_measure'] = 'Dodaj proveru merenja iz kola koje je sada na tabli (voltmetri, ampermetri, LED diode)';
+$string['builder_add_structural'] = 'Dodaj strukturnu proveru';
+$string['builder_allowed'] = 'Dozvoljeni tipovi komponenti za studente (odvojeni zarezom, prazno za sve)';
+$string['builder_error_measure'] = 'Kolo na tabli ne može da se reši ili nema voltmetar, ampermetar ni LED diodu. Prvo dodajte masu i bar jedan merni instrument.';
+$string['builder_error_number'] = 'Unesite ceo broj.';
+$string['builder_intro'] = 'Ovde nacrtajte početno kolo i zaključajte ono što studenti ne smeju da menjaju. Provere dodajte ispod.';
+$string['builder_list'] = 'Provere ovog pitanja';
+$string['builder_no_checks'] = 'Još nema provera.';
+$string['builder_number'] = 'Broj';
+$string['builder_partial'] = 'Delimični bodovi prema udelu tačnih merenja';
+$string['builder_remove'] = 'Ukloni';
+$string['builder_structural'] = 'Strukturna provera';
+$string['builder_tolerance'] = 'Tolerancija (V ili A)';
+$string['builder_types'] = 'Tipovi komponenti, odvojeni zarezom';
+$string['builder_weight'] = 'Težina';
+$string['check_allowed_parts'] = 'Samo dozvoljene komponente';
+$string['check_dc_measure'] = 'Merenje';
+$string['check_forbidden_parts'] = 'Zabranjene komponente';
+$string['check_max_parts'] = 'Najveći broj komponenti';
+$string['checks'] = 'Provere (JSON)';
+$string['checks_help'] = 'JSON lista provera sa težinama koje server izvršava nad predatim kolom: dc_measure, max_parts, allowed_parts i forbidden_parts. Ocena je ponderisani udeo uspešnih provera. Obično provere dodajete u alatu iznad, a ovo polje ih prati.';
+$string['detail_measures'] = 'Tačnih merenja: {$a}';
+$string['detail_no_ground'] = 'Kolo nema referentnu masu (0 V)';
+$string['detail_parts'] = 'Korišćeno komponenti: {$a} (korišćeno/dozvoljeno)';
+$string['detail_short_circuit'] = 'U kolu postoji kratak spoj';
+$string['detail_types_bad'] = 'Komponente koje nisu dozvoljene: {$a}';
+$string['detail_types_ok'] = 'Korišćene su samo dozvoljene komponente';
+$string['electrolabheader'] = 'ElectroLab kolo';
+$string['error_answer_size'] = 'Kolo je veće od dozvoljenih 64 KB.';
+$string['error_check_node'] = 'Provera {$a} se poziva na komponentu koju početno kolo ne sadrži.';
+$string['error_check_params'] = 'Provera {$a} ima nedostajuće ili neispravne parametre.';
+$string['error_check_type'] = 'Provera {$a} ima nepoznat tip.';
+$string['error_check_weight'] = 'Provera {$a} mora imati težinu veću od 0.';
+$string['error_checks_json'] = 'Provere moraju biti JSON lista.';
+$string['error_circuit'] = 'Ovo nije ispravno ElectroLab kolo ({$a}).';
+$string['error_forbidden_type'] = 'Kolo koristi komponentu koja nije dozvoljena u ovom pitanju: {$a}';
+$string['error_locked_node'] = 'Zaključana komponenta je izmenjena ili uklonjena: {$a}';
+$string['error_locked_wire'] = 'Zaključana žica je uklonjena: {$a}';
+$string['noresponse'] = 'Kolo nije predato.';
+$string['parts_used'] = 'Korišćeno komponenti: {$a}';
+$string['pleasebuildcircuit'] = 'Nacrtajte kolo.';
+$string['pluginname'] = 'ElectroLab kolo';
+$string['pluginnameadding'] = 'Dodavanje ElectroLab pitanja sa kolom';
+$string['pluginnameediting'] = 'Izmena ElectroLab pitanja sa kolom';
+$string['pluginnamesummary'] = 'Student crta, dopunjava ili popravlja električno kolo. Server ga rešava i proverava napone, struje i pravila o strukturi.';
+$string['privacy:metadata'] = 'ElectroLab tip pitanja ne čuva lične podatke osim odgovora koje Moodle čuva za svako pitanje.';
+$string['showanalyzer'] = 'Prikaži studentu tabelu napona i struja';
+$string['showanalyzer_help'] = 'Kada je isključeno, panel analize je skriven tokom pokušaja, što je potrebno na ispitu.';
+$string['startcircuit'] = 'Početno kolo (JSON)';
+$string['startcircuit_help'] = 'Kolo electrolab-v1 od kog student počinje. Komponente i žice označene kao zaključane ne mogu da se menjaju ni brišu, a server ih vraća pri ocenjivanju. Opciona lista constraints.allowedTypes ograničava komponente koje student sme da koristi. Obično kolo uređujete u alatu iznad, a ovo polje ga prati.';
+$string['summary'] = 'Kolo sa {$a->parts} komponenti: prošlo je {$a->passed} od {$a->total} provera ({$a->percent}%)';

@@ -1,0 +1,247 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+namespace qtype_electrolab;
+
+use qtype_electrolab\local\verifier;
+
+/**
+ * Unit tests of the server-side verifier: grading, partial credit, anti-tampering and limits.
+ *
+ * @package    qtype_electrolab
+ * @copyright  2026 Boban Blagojević
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \qtype_electrolab\local\verifier
+ */
+final class verifier_test extends \basic_testcase {
+    /**
+     * Template of an LED circuit: source, LED and ground are locked, the student adds a resistor and the wires.
+     *
+     * @return array circuit
+     */
+    private function template(): array {
+        return [
+            'schema' => 'electrolab-v1',
+            'meta' => ['title' => 'LED'],
+            'nodes' => [
+                ['id' => 'v1', 'type' => 'VOLTAGE_SOURCE', 'locked' => true, 'props' => ['voltage' => 5]],
+                ['id' => 'd1', 'type' => 'LED', 'locked' => true, 'props' => ['vf' => 2, 'rOn' => 20, 'maxCurrent' => 0.03]],
+                ['id' => 'gnd', 'type' => 'GROUND', 'locked' => true],
+                ['id' => 's1', 'type' => 'SWITCH', 'locked' => true, 'props' => ['closed' => 1]],
+            ],
+            'wires' => [],
+        ];
+    }
+
+    /**
+     * The right answer: a 150 Ohm resistor in series with the LED.
+     *
+     * @param float $resistance value of the series resistor
+     * @return array circuit
+     */
+    private function answer(float $resistance = 150): array {
+        $good = $this->template();
+        $good['nodes'][] = ['id' => 'r1', 'type' => 'RESISTOR', 'props' => ['resistance' => $resistance]];
+        $good['wires'] = [
+            ['id' => 'w1', 'from' => 'v1:p', 'to' => 'r1:a'],
+            ['id' => 'w2', 'from' => 'r1:b', 'to' => 'd1:a'],
+            ['id' => 'w3', 'from' => 'd1:k', 'to' => 'v1:n'],
+            ['id' => 'w4', 'from' => 'v1:n', 'to' => 'gnd:gnd'],
+        ];
+        return $good;
+    }
+
+    /**
+     * The measurement check of the LED question.
+     *
+     * @param bool $partial score by the share of correct measurements
+     * @return array checks
+     */
+    private function checks(bool $partial = true): array {
+        return [[
+            'type' => 'dc_measure',
+            'partial' => $partial,
+            'expectations' => [
+                ['node' => 'd1', 'metric' => 'led_lit', 'expected' => true],
+                ['node' => 'd1', 'metric' => 'led_safe', 'expected' => true],
+                ['node' => 'v1', 'metric' => 'current', 'expected' => 0.017647, 'tolerance' => 0.002],
+            ],
+        ]];
+    }
+
+    /**
+     * Ohm's law, LED safety and partial credit.
+     */
+    public function test_measurement_grading(): void {
+        $template = $this->template();
+        $checks = $this->checks();
+        $this->assertNull(verifier::validate_checks($checks, $template));
+
+        $rep = verifier::grade($template, $checks, json_encode($this->answer()));
+        $this->assertNull($rep['error']);
+        $this->assertEquals(1.0, $rep['fraction']);
+        $this->assertEquals(5, $rep['parts']);
+
+        // No resistor: lit, not safe, current 0.15 A: one of three measurements is right.
+        $over = $template;
+        $over['wires'] = [
+            ['id' => 'w1', 'from' => 'v1:p', 'to' => 'd1:a'],
+            ['id' => 'w2', 'from' => 'd1:k', 'to' => 'v1:n'],
+            ['id' => 'w3', 'from' => 'v1:n', 'to' => 'gnd:gnd'],
+        ];
+        $rep = verifier::grade($template, $checks, json_encode($over));
+        $this->assertEqualsWithDelta(1 / 3, $rep['fraction'], 0.001);
+
+        // Without partial credit the same answer scores nothing.
+        $rep = verifier::grade($template, $this->checks(false), json_encode($over));
+        $this->assertEquals(0.0, $rep['fraction']);
+    }
+
+    /**
+     * A circuit without ground or with a short circuit scores nothing and says why.
+     */
+    public function test_unsolvable_circuit(): void {
+        $template = $this->template();
+        $short = $this->answer();
+        $short['wires'][] = ['id' => 'w5', 'from' => 'v1:p', 'to' => 'v1:n'];
+        $rep = verifier::grade($template, $this->checks(), json_encode($short));
+        $this->assertEquals(0.0, $rep['fraction']);
+        $this->assertSame('detail_short_circuit', $rep['results'][0]['detail']['key']);
+        $noground = $this->answer();
+        $noground['wires'] = array_slice($noground['wires'], 0, 3);
+        $noground['nodes'] = array_values(array_filter($noground['nodes'], static fn($n) => $n['id'] !== 'gnd'));
+        unset($template['nodes'][2]['locked']);
+        $rep = verifier::grade($template, $this->checks(), json_encode($noground));
+        $this->assertSame('detail_no_ground', $rep['results'][0]['detail']['key']);
+    }
+
+    /**
+     * Anti-tampering: locked components and wires must stay as the teacher made them.
+     */
+    public function test_locked_parts(): void {
+        $template = $this->template();
+        $template['wires'] = [['id' => 'w4', 'from' => 'v1:n', 'to' => 'gnd:gnd', 'locked' => true]];
+        $checks = $this->checks();
+
+        $tampered = $this->answer();
+        $tampered['nodes'][0]['props']['voltage'] = 3;
+        $rep = verifier::grade($template, $checks, json_encode($tampered));
+        $this->assertSame('error_locked_node', $rep['error']['key']);
+
+        $removed = $this->answer();
+        $removed['nodes'] = array_values(array_filter($removed['nodes'], static fn($n) => $n['id'] !== 'd1'));
+        $removed['wires'] = [['id' => 'w4', 'from' => 'v1:n', 'to' => 'gnd:gnd']];
+        $rep = verifier::grade($template, $checks, json_encode($removed));
+        $this->assertSame('error_locked_node', $rep['error']['key']);
+
+        $unwired = $this->answer();
+        $unwired['wires'] = array_slice($unwired['wires'], 0, 3);
+        $rep = verifier::grade($template, $checks, json_encode($unwired));
+        $this->assertSame('error_locked_wire', $rep['error']['key']);
+
+        $this->assertNull(verifier::grade($template, $checks, json_encode($this->answer()))['error']);
+    }
+
+    /**
+     * The switch position is runtime state and may differ from the locked template.
+     */
+    public function test_locked_switch_may_be_toggled(): void {
+        $template = $this->template();
+        $answer = $this->answer();
+        $answer['nodes'][3]['props']['closed'] = 0;
+        $this->assertNull(verifier::grade($template, $this->checks(), json_encode($answer))['error']);
+    }
+
+    /**
+     * A question can limit the component types.
+     */
+    public function test_allowed_types_constraint(): void {
+        $template = $this->template();
+        $template['constraints'] = ['allowedTypes' => ['VOLTAGE_SOURCE', 'LED', 'GROUND', 'SWITCH']];
+        $rep = verifier::grade($template, $this->checks(), json_encode($this->answer()));
+        $this->assertSame('error_forbidden_type', $rep['error']['key']);
+        $this->assertSame('RESISTOR', $rep['error']['a']);
+    }
+
+    /**
+     * Invalid JSON, wrong schema, unknown types and oversized answers are rejected without grading.
+     */
+    public function test_invalid_circuit_and_size_limit(): void {
+        $template = $this->template();
+        $rep = verifier::grade($template, $this->checks(), 'not json');
+        $this->assertSame('error_circuit', $rep['error']['key']);
+        $this->assertEquals(0.0, $rep['fraction']);
+        $bad = $this->answer();
+        $bad['nodes'][] = ['id' => 'x', 'type' => 'AND'];
+        $rep = verifier::grade($template, $this->checks(), json_encode($bad));
+        $this->assertSame('unknown_type', $rep['error']['a']);
+        $rep = verifier::grade($template, $this->checks(), str_repeat(' ', 70000));
+        $this->assertSame('error_answer_size', $rep['error']['key']);
+    }
+
+    /**
+     * Structural checks: number of components and allowed or forbidden types.
+     */
+    public function test_structural_checks(): void {
+        $template = $this->template();
+        $answer = json_encode($this->answer());
+        $max = verifier::grade($template, [['type' => 'max_parts', 'max' => 5]], $answer);
+        $this->assertEquals(1.0, $max['fraction']);
+        $max = verifier::grade($template, [['type' => 'max_parts', 'max' => 4]], $answer);
+        $this->assertEquals(0.0, $max['fraction']);
+        $allowed = ['type' => 'allowed_parts', 'types' => ['VOLTAGE_SOURCE', 'LED', 'GROUND', 'SWITCH', 'RESISTOR']];
+        $this->assertEquals(1.0, verifier::grade($template, [$allowed], $answer)['fraction']);
+        $allowed['types'] = ['VOLTAGE_SOURCE', 'LED', 'GROUND', 'SWITCH'];
+        $rep = verifier::grade($template, [$allowed], $answer);
+        $this->assertEquals(0.0, $rep['fraction']);
+        $this->assertSame('RESISTOR', $rep['results'][0]['detail']['a']);
+        $check = ['type' => 'forbidden_parts', 'types' => ['RESISTOR']];
+        $this->assertEquals(0.0, verifier::grade($template, [$check], $answer)['fraction']);
+        $check = ['type' => 'forbidden_parts', 'types' => ['AMMETER']];
+        $this->assertEquals(1.0, verifier::grade($template, [$check], $answer)['fraction']);
+    }
+
+    /**
+     * Weights decide how much each check counts.
+     */
+    public function test_partial_credit_by_weight(): void {
+        $template = $this->template();
+        $checks = [
+            ['type' => 'max_parts', 'max' => 5, 'weight' => 3],
+            ['type' => 'max_parts', 'max' => 1, 'weight' => 1],
+        ];
+        $rep = verifier::grade($template, $checks, json_encode($this->answer()));
+        $this->assertEqualsWithDelta(0.75, $rep['fraction'], 1e-9);
+    }
+
+    /**
+     * The teacher's checks are validated when the question is saved.
+     */
+    public function test_validate_checks(): void {
+        $template = $this->template();
+        $this->assertSame('error_checks_json', verifier::validate_checks('x')['key']);
+        $this->assertSame('error_check_type', verifier::validate_checks([['type' => 'truth_table']])['key']);
+        $bad = [['type' => 'max_parts', 'max' => 1, 'weight' => 0]];
+        $this->assertSame('error_check_weight', verifier::validate_checks($bad)['key']);
+        $this->assertSame('error_check_params', verifier::validate_checks([['type' => 'max_parts', 'max' => 'x']])['key']);
+        $this->assertSame('error_check_params', verifier::validate_checks([['type' => 'allowed_parts', 'types' => 'x']])['key']);
+        $this->assertSame('error_check_params', verifier::validate_checks([['type' => 'dc_measure', 'expectations' => []]])['key']);
+        $unknown = [['type' => 'dc_measure', 'expectations' => [['node' => 'zz', 'metric' => 'voltage', 'expected' => 1]]]];
+        $this->assertSame('error_check_node', verifier::validate_checks($unknown, $template)['key']);
+        $this->assertNull(verifier::validate_checks($unknown));
+        $this->assertNull(verifier::validate_checks($this->checks(), $template));
+    }
+}

@@ -1,0 +1,101 @@
+{
+  "name": "led-series",
+  "description": "Two LEDs in series with 100 Ohm draw 7.143 mA",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Led2"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 5
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 100
+        }
+      },
+      {
+        "id": "d1",
+        "type": "LED",
+        "label": "D1",
+        "props": {}
+      },
+      {
+        "id": "d2",
+        "type": "LED",
+        "label": "D2",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "d1:a"
+      },
+      {
+        "id": "w3",
+        "from": "d1:k",
+        "to": "d2:a"
+      },
+      {
+        "id": "w4",
+        "from": "d2:k",
+        "to": "v1:n"
+      },
+      {
+        "id": "w5",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 5,
+      "r1": 0.714286,
+      "d1": 2.142857,
+      "d2": 2.142857
+    },
+    "currents": {
+      "v1": 0.007143,
+      "r1": 0.007143,
+      "d1": 0.007143,
+      "d2": 0.007143
+    },
+    "leds": {
+      "d1": {
+        "on": true,
+        "lit": true,
+        "overcurrent": false
+      },
+      "d2": {
+        "on": true,
+        "lit": true,
+        "overcurrent": false
+      }
+    }
+  }
+}

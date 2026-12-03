@@ -1,0 +1,151 @@
+{
+  "name": "wheatstone-balanced",
+  "description": "Balanced Wheatstone bridge has 0 V and 0 A across the middle resistor",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Bridge"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 10
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "r2",
+        "type": "RESISTOR",
+        "label": "R2",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "r3",
+        "type": "RESISTOR",
+        "label": "R3",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "r4",
+        "type": "RESISTOR",
+        "label": "R4",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "r5",
+        "type": "RESISTOR",
+        "label": "R5",
+        "props": {
+          "resistance": 500
+        }
+      },
+      {
+        "id": "vm",
+        "type": "VOLTMETER",
+        "label": "VM"
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "v1:p",
+        "to": "r2:a"
+      },
+      {
+        "id": "w3",
+        "from": "r1:b",
+        "to": "r3:a"
+      },
+      {
+        "id": "w4",
+        "from": "r2:b",
+        "to": "r4:a"
+      },
+      {
+        "id": "w5",
+        "from": "r1:b",
+        "to": "r5:a"
+      },
+      {
+        "id": "w6",
+        "from": "r2:b",
+        "to": "r5:b"
+      },
+      {
+        "id": "w7",
+        "from": "r3:b",
+        "to": "v1:n"
+      },
+      {
+        "id": "w8",
+        "from": "r4:b",
+        "to": "v1:n"
+      },
+      {
+        "id": "w9",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w10",
+        "from": "r5:a",
+        "to": "vm:p"
+      },
+      {
+        "id": "w11",
+        "from": "r5:b",
+        "to": "vm:n"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 10,
+      "r1": 5,
+      "r2": 5,
+      "r3": 5,
+      "r4": 5,
+      "r5": 0,
+      "vm": 0
+    },
+    "currents": {
+      "v1": 0.01,
+      "r1": 0.005,
+      "r2": 0.005,
+      "r3": 0.005,
+      "r4": 0.005,
+      "r5": 0,
+      "vm": 0
+    },
+    "leds": {}
+  }
+}

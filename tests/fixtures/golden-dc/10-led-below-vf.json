@@ -1,0 +1,83 @@
+{
+  "name": "led-below-vf",
+  "description": "Source below Vf does not turn LED on",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "LedLow"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 1.5
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 150
+        }
+      },
+      {
+        "id": "d1",
+        "type": "LED",
+        "label": "D1",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "d1:a"
+      },
+      {
+        "id": "w3",
+        "from": "d1:k",
+        "to": "v1:n"
+      },
+      {
+        "id": "w4",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 1.5,
+      "r1": 0,
+      "d1": 1.5
+    },
+    "currents": {
+      "v1": 0,
+      "r1": 0,
+      "d1": 0
+    },
+    "leds": {
+      "d1": {
+        "on": false,
+        "lit": false,
+        "overcurrent": false
+      }
+    }
+  }
+}

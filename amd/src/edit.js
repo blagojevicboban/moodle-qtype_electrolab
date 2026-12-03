@@ -1,0 +1,213 @@
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Question builder of qtype_electrolab on the editing form: a circuit board with locking, the allowed components and a
+ * test builder that adds checks from the circuit on the board. The JSON fields of the form stay the source of truth and
+ * follow every change.
+ *
+ * @module     qtype_electrolab/edit
+ * @copyright  2026 Boban Blagojević
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+import Templates from 'core/templates';
+import {get_strings as getStrings} from 'core/str';
+import {Workspace} from 'filter_electrolab/ui/workspace';
+import {load} from 'filter_electrolab/ui/langload';
+import {validateCircuit, solveCircuit, TYPES} from 'filter_electrolab/engine/dc';
+
+const STRUCTURAL = [
+    {value: 'max_parts', number: true},
+    {value: 'allowed_parts', number: false},
+    {value: 'forbidden_parts', number: false},
+];
+const KEYS = ['check_dc_measure', 'check_max_parts', 'check_allowed_parts', 'check_forbidden_parts', 'builder_error_measure',
+    'builder_error_number'];
+
+/**
+ * Place the components that have no position yet on a grid.
+ *
+ * @param {object} circuit circuit
+ * @returns {object} the same circuit
+ */
+function place(circuit) {
+    circuit.nodes.forEach((n, i) => {
+        if (!Number.isInteger(n.x) || !Number.isInteger(n.y)) {
+            n.x = 20 + (i % 6) * 140;
+            n.y = 40 + Math.floor(i / 6) * 100;
+        }
+    });
+    return circuit;
+}
+
+/**
+ * Parse a JSON field; the fallback is returned for empty or invalid text.
+ *
+ * @param {string} text JSON text
+ * @param {*} fallback value to use
+ * @returns {*}
+ */
+function parseOr(text, fallback) {
+    try {
+        return text.trim() === '' ? fallback : JSON.parse(text);
+    } catch (e) {
+        return fallback;
+    }
+}
+
+/**
+ * Mount the builder on the editing form.
+ */
+export async function init() {
+    const host = document.getElementById('qtype-electrolab-builder');
+    const startEl = document.getElementById('id_startcircuit');
+    const checksEl = document.getElementById('id_checks');
+    if (!host || !startEl || !checksEl) {
+        return;
+    }
+    await load();
+    const texts = {};
+    (await getStrings(KEYS.map((key) => ({key, component: 'qtype_electrolab'})))).forEach((text, i) => {
+        texts[KEYS[i]] = text;
+    });
+    const uniq = Math.random().toString(36).slice(2, 8);
+    const {html, js} = await Templates.renderForPromise('qtype_electrolab/builder', {
+        uniq,
+        structural: STRUCTURAL.map((s) => ({value: s.value, number: s.number, label: texts['check_' + s.value]})),
+    });
+    Templates.replaceNodeContents(host, html, js);
+    const q = (selector) => host.querySelector(selector);
+
+    let checks = parseOr(checksEl.value, []);
+    if (!Array.isArray(checks)) {
+        checks = [];
+    }
+    let start = parseOr(startEl.value, null);
+    if (!start || validateCircuit(start) !== null) {
+        start = {schema: 'electrolab-v1', nodes: [], wires: []};
+    } else {
+        start = place(start);
+    }
+
+    const workspace = new Workspace(q('[data-region="board"]'), {
+        circuit: start,
+        lockable: true,
+        showPresets: true,
+        onChange: (circuit) => {
+            startEl.value = JSON.stringify(circuit, null, 1);
+        },
+    });
+    await workspace.ready;
+    const allowed = start.constraints && start.constraints.allowedTypes;
+    q('[data-field="allowed"]').value = Array.isArray(allowed) ? allowed.join(', ') : '';
+
+    const showError = (message) => {
+        const box = q('[data-region="builder-error"]');
+        box.textContent = message;
+        box.classList.toggle('d-none', message === '');
+    };
+    const renderChecks = async() => {
+        checksEl.value = JSON.stringify(checks, null, 1);
+        const context = {
+            hasChecks: checks.length > 0,
+            checks: checks.map((c, index) => ({
+                index,
+                typeLabel: texts['check_' + c.type] || c.type,
+                label: c.label || (c.param !== undefined ? String(c.param) : ''),
+                weight: c.weight || 1,
+            })),
+        };
+        const rendered = await Templates.renderForPromise('qtype_electrolab/checklist', context);
+        Templates.replaceNodeContents(q('[data-region="checklist"]'), rendered.html, rendered.js);
+    };
+    const nextId = () => 'C' + (checks.reduce((max, c) => Math.max(max, Number((c.id || '').slice(1)) || 0), 0) + 1);
+    const common = () => ({
+        id: nextId(),
+        weight: Math.max(1, Number(q('[data-field="weight"]').value) || 1),
+        ...(q('[data-field="partial"]').checked ? {partial: true} : {}),
+    });
+    host.addEventListener('click', (e) => {
+        const button = e.target.closest('[data-action]');
+        if (!button) {
+            return;
+        }
+        showError('');
+        const circuit = workspace.getCircuit();
+        if (button.dataset.action === 'remove-check') {
+            checks.splice(Number(button.dataset.index), 1);
+        } else if (button.dataset.action === 'add-measure') {
+            const solved = solveCircuit(circuit);
+            const tolerance = Number(q('[data-field="tolerance"]').value);
+            const expectations = [];
+            if (solved.status === 'ok') {
+                circuit.nodes.filter((n) => TYPES.includes(n.type)).forEach((n) => {
+                    if (n.type === 'VOLTMETER') {
+                        expectations.push({node: n.id, metric: 'voltage', expected: solved.voltages[n.id]});
+                    } else if (n.type === 'AMMETER') {
+                        expectations.push({node: n.id, metric: 'current', expected: solved.currents[n.id]});
+                    } else if (n.type === 'LED') {
+                        expectations.push({node: n.id, metric: 'led_lit', expected: solved.leds[n.id].lit});
+                    }
+                });
+            }
+            if (!expectations.length) {
+                showError(texts.builder_error_measure);
+                return;
+            }
+            checks.push({
+                ...common(), type: 'dc_measure', label: expectations.map((x) => x.node).join(', '),
+                ...(tolerance > 0 ? {tolerance} : {}), expectations,
+            });
+        } else if (button.dataset.action === 'add-structural') {
+            const type = q('[data-field="structural"]').value;
+            const param = q('[data-field="param"]').value.trim();
+            const spec = STRUCTURAL.find((s) => s.value === type);
+            const check = {...common(), type, label: param};
+            if (spec.number) {
+                if (!/^\d+$/.test(param)) {
+                    showError(texts.builder_error_number);
+                    return;
+                }
+                check.max = Number(param);
+            } else {
+                check.types = param.split(',').map((s) => s.trim()).filter((s) => s !== '');
+            }
+            checks.push(check);
+        } else {
+            return;
+        }
+        renderChecks();
+    });
+    host.addEventListener('change', (e) => {
+        if (e.target.matches('[data-field="allowed"]')) {
+            workspace.setAllowedTypes(e.target.value.split(',').map((s) => s.trim().toUpperCase()).filter((s) => s !== ''));
+        }
+    });
+    startEl.addEventListener('change', () => {
+        const circuit = parseOr(startEl.value, null);
+        if (circuit && validateCircuit(circuit) === null) {
+            workspace.load(place(circuit));
+        }
+    });
+    checksEl.addEventListener('change', () => {
+        const parsed = parseOr(checksEl.value, null);
+        if (Array.isArray(parsed)) {
+            checks = parsed;
+            renderChecks();
+        }
+    });
+    await renderChecks();
+}
