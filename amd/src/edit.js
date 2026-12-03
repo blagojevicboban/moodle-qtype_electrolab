@@ -276,6 +276,9 @@ export async function init() {
                         expectations.push({node: n.id, metric: 'lamp_lit', expected: solved.lamps[n.id].brightness > 0.01});
                     } else if (n.type === 'LED') {
                         expectations.push({node: n.id, metric: 'led_lit', expected: solved.leds[n.id].lit});
+                    } else if (n.type === 'OPAMP') {
+                        expectations.push(withPct({node: n.id, metric: 'voltage', expected: solved.voltages[n.id]}));
+                        expectations.push({node: n.id, metric: 'opamp_state', expected: solved.opamps[n.id].state});
                     } else if (solved.semis[n.id]) {
                         const semi = solved.semis[n.id];
                         expectations.push({node: n.id, metric: 'region', expected: semi.region});

@@ -1,0 +1,112 @@
+{
+  "name": "opamp-saturated",
+  "description": "An input of 2 V would need -20 V: the output stops at the negative rail",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Inv"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 2
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "r2",
+        "type": "RESISTOR",
+        "label": "R2",
+        "props": {
+          "resistance": 10000
+        }
+      },
+      {
+        "id": "u1",
+        "type": "OPAMP",
+        "label": "U1",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "u1:inn"
+      },
+      {
+        "id": "w3",
+        "from": "r2:a",
+        "to": "u1:inn"
+      },
+      {
+        "id": "w4",
+        "from": "r2:b",
+        "to": "u1:out"
+      },
+      {
+        "id": "w5",
+        "from": "u1:inp",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w6",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 2,
+      "r1": 1.272727,
+      "r2": 12.727273,
+      "u1": -12
+    },
+    "currents": {
+      "v1": 0.001273,
+      "r1": 0.001273,
+      "r2": 0.001273,
+      "u1": -0.001273
+    },
+    "powers": {
+      "v1": 0.002546,
+      "r1": 0.00162,
+      "r2": 0.016202,
+      "u1": 0.015276
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "opamps": {
+      "u1": {
+        "state": "sat_low",
+        "vd": -0.727272727,
+        "vout": -12
+      }
+    }
+  }
+}

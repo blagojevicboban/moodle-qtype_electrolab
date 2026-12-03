@@ -60,7 +60,7 @@ class tran_simulator {
      *
      * @param array $circuit validated circuit
      * @param string $ic zero, dc or explicit
-     * @return array cap, ind and status
+     * @return array cap, ind, status and start (LED, fuse, op-amp and junction states of the operating point, or null)
      */
     private static function initial_states(array $circuit, string $ic): array {
         $cap = [];
@@ -73,7 +73,7 @@ class tran_simulator {
             if ($r['status'] !== 'ok') {
                 return ['cap' => $cap, 'ind' => $ind, 'status' => $r['status']];
             }
-            $dc = ['setup' => $setup, 'sol' => $r['sol']];
+            $dc = ['setup' => $setup, 'sol' => $r['sol'], 'states' => $states];
         }
         foreach ($circuit['nodes'] as $node) {
             $p = dc_simulator::props($node);
@@ -94,7 +94,7 @@ class tran_simulator {
                 $ind[$id] = ['v' => 0.0, 'i' => $i];
             }
         }
-        return ['cap' => $cap, 'ind' => $ind, 'status' => 'ok'];
+        return ['cap' => $cap, 'ind' => $ind, 'status' => 'ok', 'start' => $dc !== null ? $dc['states'] : null];
     }
 
     /**
@@ -126,10 +126,10 @@ class tran_simulator {
         }
         $steps = (int) round($opts['tstop'] / $opts['dt']);
         $method = $opts['method'] ?? 'be';
-        $states = dc_simulator::new_states($circuit);
+        $states = $init['start'] ?? dc_simulator::new_states($circuit);
         $states['tran'] = [
             't' => 0.0, 'ts' => 0.0, 'dt' => $opts['dt'] * self::START_FRACTION, 'trap' => false,
-            'cap' => $init['cap'], 'ind' => $init['ind'],
+            'cap' => $init['cap'], 'ind' => $init['ind'], 'op' => [], 'init' => true,
         ];
         $out = $empty('ok');
         $out['dt'] = $opts['dt'];
@@ -151,6 +151,7 @@ class tran_simulator {
             $states['tran']['t'] = $n * $opts['dt'];
             $states['tran']['ts'] = max(0.0, ($n - 1) * $opts['dt']);
             if ($n > 0) {
+                $states['tran']['init'] = false;
                 $states['tran']['dt'] = (float) $opts['dt'];
                 $states['tran']['trap'] = $method === 'trap';
             }
@@ -174,7 +175,10 @@ class tran_simulator {
             }
             foreach ($circuit['nodes'] as $node) {
                 $id = $node['id'];
-                if ($node['type'] === 'CAPACITOR') {
+                if ($node['type'] === 'OPAMP') {
+                    $net = $setup['pinnet'][$id . ':out'];
+                    $states['tran']['op'][$id] = $net === 0 ? 0.0 : $r['sol'][$net - 1];
+                } else if ($node['type'] === 'CAPACITOR') {
                     $states['tran']['cap'][$id] = ['v' => $res['voltages'][$id], 'i' => $res['currents'][$id]];
                 } else if ($node['type'] === 'INDUCTOR') {
                     $states['tran']['ind'][$id] = ['v' => $res['voltages'][$id], 'i' => $res['currents'][$id]];

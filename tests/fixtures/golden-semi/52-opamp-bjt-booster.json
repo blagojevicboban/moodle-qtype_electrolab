@@ -1,0 +1,142 @@
+{
+  "name": "opamp-bjt-booster",
+  "description": "An op-amp drives an emitter follower inside its feedback loop (Newton and op-amp states together)",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Boost"
+    },
+    "nodes": [
+      {
+        "id": "vcc",
+        "type": "VOLTAGE_SOURCE",
+        "label": "VCC",
+        "props": {
+          "voltage": 12
+        }
+      },
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 3
+        }
+      },
+      {
+        "id": "q1",
+        "type": "NPN",
+        "label": "Q1",
+        "props": {}
+      },
+      {
+        "id": "re",
+        "type": "RESISTOR",
+        "label": "RE",
+        "props": {
+          "resistance": 100
+        }
+      },
+      {
+        "id": "u1",
+        "type": "OPAMP",
+        "label": "U1",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "vcc:p",
+        "to": "q1:c"
+      },
+      {
+        "id": "w2",
+        "from": "u1:out",
+        "to": "q1:b"
+      },
+      {
+        "id": "w3",
+        "from": "q1:e",
+        "to": "re:a"
+      },
+      {
+        "id": "w4",
+        "from": "re:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "q1:e",
+        "to": "u1:inn"
+      },
+      {
+        "id": "w6",
+        "from": "v1:p",
+        "to": "u1:inp"
+      },
+      {
+        "id": "w7",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w8",
+        "from": "vcc:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "vcc": 12,
+      "v1": 3,
+      "q1": 9.000037,
+      "re": 2.999963,
+      "u1": 3.742795
+    },
+    "currents": {
+      "vcc": 0.029703,
+      "v1": 0,
+      "q1": 0.0297026,
+      "re": 0.03,
+      "u1": 0.000297
+    },
+    "powers": {
+      "vcc": 0.356436,
+      "v1": 0,
+      "q1": 0.26754515,
+      "re": 0.089999,
+      "u1": 0.001112
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "semis": {
+      "q1": {
+        "ib": 0.000297026,
+        "ic": 0.0297026,
+        "ie": 0.029999626,
+        "vbe": 0.742832,
+        "vce": 9.000037,
+        "beta": 100,
+        "region": "active"
+      }
+    },
+    "opamps": {
+      "u1": {
+        "state": "linear",
+        "vd": 0.000037428,
+        "vout": 3.742795
+      }
+    }
+  }
+}

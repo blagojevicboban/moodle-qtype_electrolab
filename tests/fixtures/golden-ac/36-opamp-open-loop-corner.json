@@ -1,0 +1,140 @@
+{
+  "name": "opamp-open-loop-corner",
+  "description": "An op-amp with a gain of 100000 and a gain-bandwidth product of 1 MHz has its corner at 10 Hz",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Open"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "WAVE_SOURCE",
+        "label": "V1",
+        "props": {
+          "amplitude": 0.0001
+        }
+      },
+      {
+        "id": "u1",
+        "type": "OPAMP",
+        "label": "U1",
+        "props": {}
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 10000
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "u1:inp"
+      },
+      {
+        "id": "w2",
+        "from": "u1:inn",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w3",
+        "from": "u1:out",
+        "to": "r1:a"
+      },
+      {
+        "id": "w4",
+        "from": "r1:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "point",
+    "frequency": 10
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "u1": {
+        "re": 5,
+        "im": -5,
+        "mag": 7.07106781,
+        "deg": -45
+      },
+      "v1": {
+        "re": 0.0001,
+        "im": 0,
+        "mag": 0.0001,
+        "deg": 0
+      },
+      "r1": {
+        "re": 5,
+        "im": -5,
+        "mag": 7.07106781,
+        "deg": -45
+      }
+    },
+    "currents": {
+      "u1": {
+        "re": 0.000500000005,
+        "im": -0.000500000005,
+        "mag": 0.000707106788,
+        "deg": -45
+      },
+      "v1": {
+        "re": 1e-16,
+        "im": 0,
+        "mag": 1e-16,
+        "deg": 0
+      },
+      "r1": {
+        "re": 0.0005,
+        "im": -0.0005,
+        "mag": 0.000707106781,
+        "deg": -45
+      }
+    },
+    "impedances": {
+      "r1": {
+        "re": 10000,
+        "im": 0,
+        "mag": 10000,
+        "deg": 0
+      }
+    },
+    "powers": {
+      "u1": {
+        "p": 0.00250000002,
+        "q": 0,
+        "s": 0.00250000002,
+        "pf": 1
+      },
+      "v1": {
+        "p": 5e-21,
+        "q": 0,
+        "s": 5e-21,
+        "pf": 1
+      },
+      "r1": {
+        "p": 0.0025,
+        "q": 0,
+        "s": 0.0025,
+        "pf": 1
+      }
+    }
+  }
+}

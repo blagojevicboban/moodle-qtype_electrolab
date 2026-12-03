@@ -1,0 +1,238 @@
+{
+  "name": "ce-amplifier-sweep",
+  "description": "Frequency response of the same stage: the coupling and bypass capacitors set the low corner",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "CE"
+    },
+    "nodes": [
+      {
+        "id": "vcc",
+        "type": "VOLTAGE_SOURCE",
+        "label": "VCC",
+        "props": {
+          "voltage": 12
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 47000
+        }
+      },
+      {
+        "id": "r2",
+        "type": "RESISTOR",
+        "label": "R2",
+        "props": {
+          "resistance": 10000
+        }
+      },
+      {
+        "id": "rc",
+        "type": "RESISTOR",
+        "label": "RC",
+        "props": {
+          "resistance": 2200
+        }
+      },
+      {
+        "id": "re",
+        "type": "RESISTOR",
+        "label": "RE",
+        "props": {
+          "resistance": 470
+        }
+      },
+      {
+        "id": "ce",
+        "type": "CAPACITOR",
+        "label": "CE",
+        "props": {
+          "capacitance": 0.0001
+        }
+      },
+      {
+        "id": "ci",
+        "type": "CAPACITOR",
+        "label": "CI",
+        "props": {
+          "capacitance": 0.00001
+        }
+      },
+      {
+        "id": "co",
+        "type": "CAPACITOR",
+        "label": "CO",
+        "props": {
+          "capacitance": 0.00001
+        }
+      },
+      {
+        "id": "rl",
+        "type": "RESISTOR",
+        "label": "RL",
+        "props": {
+          "resistance": 10000
+        }
+      },
+      {
+        "id": "vs",
+        "type": "WAVE_SOURCE",
+        "label": "VS",
+        "props": {
+          "amplitude": 0.01
+        }
+      },
+      {
+        "id": "q1",
+        "type": "NPN",
+        "label": "Q1",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "vcc:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "vcc:p",
+        "to": "rc:a"
+      },
+      {
+        "id": "w3",
+        "from": "r1:b",
+        "to": "r2:a"
+      },
+      {
+        "id": "w4",
+        "from": "r1:b",
+        "to": "q1:b"
+      },
+      {
+        "id": "w5",
+        "from": "r2:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w6",
+        "from": "rc:b",
+        "to": "q1:c"
+      },
+      {
+        "id": "w7",
+        "from": "q1:e",
+        "to": "re:a"
+      },
+      {
+        "id": "w8",
+        "from": "re:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w9",
+        "from": "q1:e",
+        "to": "ce:a"
+      },
+      {
+        "id": "w10",
+        "from": "ce:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w11",
+        "from": "vcc:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w12",
+        "from": "vs:p",
+        "to": "ci:a"
+      },
+      {
+        "id": "w13",
+        "from": "ci:b",
+        "to": "q1:b"
+      },
+      {
+        "id": "w14",
+        "from": "vs:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w15",
+        "from": "q1:c",
+        "to": "co:a"
+      },
+      {
+        "id": "w16",
+        "from": "co:b",
+        "to": "rl:a"
+      },
+      {
+        "id": "w17",
+        "from": "rl:b",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "sweep",
+    "fstart": 10,
+    "fstop": 1000000,
+    "perDecade": 10,
+    "out": "v:rl",
+    "at": [
+      20,
+      100,
+      1000,
+      100000
+    ]
+  },
+  "expected": {
+    "status": "ok",
+    "points": 51,
+    "cutoffs": [
+      178.606635
+    ],
+    "peak": {
+      "f": 1000000,
+      "gain": 178.420861,
+      "db": 45.028912616
+    },
+    "bandwidth": null,
+    "q": null,
+    "samples": [
+      {
+        "f": 20,
+        "gain": 20.056424146562662,
+        "phase": -96.40683047442066
+      },
+      {
+        "f": 100,
+        "gain": 87.3953401,
+        "phase": -119.332036464
+      },
+      {
+        "f": 1000,
+        "gain": 175.658736,
+        "phase": -169.905515834
+      },
+      {
+        "f": 100000,
+        "gain": 178.420581,
+        "phase": -179.897997305
+      }
+    ]
+  }
+}

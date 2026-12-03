@@ -1,0 +1,173 @@
+{
+  "name": "opamp-integrator",
+  "description": "Integrator with 10k and 100 nF fed with 1 V: the output ramps down by 1000 V/s until it reaches the rail",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Integrator"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 1
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 10000
+        }
+      },
+      {
+        "id": "c1",
+        "type": "CAPACITOR",
+        "label": "C1",
+        "props": {
+          "capacitance": 1e-7
+        }
+      },
+      {
+        "id": "u1",
+        "type": "OPAMP",
+        "label": "U1",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "u1:inn"
+      },
+      {
+        "id": "w3",
+        "from": "c1:a",
+        "to": "u1:inn"
+      },
+      {
+        "id": "w4",
+        "from": "c1:b",
+        "to": "u1:out"
+      },
+      {
+        "id": "w5",
+        "from": "u1:inp",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w6",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "tran",
+    "tstop": 0.02,
+    "dt": 0.00001,
+    "method": "be",
+    "ic": "zero",
+    "at": [
+      0.002,
+      0.005,
+      0.01,
+      0.015,
+      0.02
+    ]
+  },
+  "expected": {
+    "status": "ok",
+    "steps": 2001,
+    "samples": [
+      {
+        "t": 0.002,
+        "voltages": {
+          "v1": 1,
+          "r1": 0.999821,
+          "c1": 1.9996,
+          "u1": -1.999421
+        },
+        "currents": {
+          "v1": 0.0001,
+          "r1": 0.0001,
+          "c1": 0.000099982,
+          "u1": -0.0001
+        }
+      },
+      {
+        "t": 0.005,
+        "voltages": {
+          "v1": 1,
+          "r1": 0.999791,
+          "c1": 4.999,
+          "u1": -4.998791
+        },
+        "currents": {
+          "v1": 0.0001,
+          "r1": 0.0001,
+          "c1": 0.000099979,
+          "u1": -0.0001
+        }
+      },
+      {
+        "t": 0.01,
+        "voltages": {
+          "v1": 1,
+          "r1": 0.999741,
+          "c1": 9.997908,
+          "u1": -9.997649
+        },
+        "currents": {
+          "v1": 0.0001,
+          "r1": 0.0001,
+          "c1": 0.000099974,
+          "u1": -0.0001
+        }
+      },
+      {
+        "t": 0.015,
+        "voltages": {
+          "v1": 1,
+          "r1": 0.05067100000000009,
+          "c1": 12.949329,
+          "u1": -12
+        },
+        "currents": {
+          "v1": 0.000005,
+          "r1": 0.000005,
+          "c1": 0.000005067000000000008,
+          "u1": -0.000005
+        }
+      },
+      {
+        "t": 0.02,
+        "voltages": {
+          "v1": 1,
+          "r1": 0.000348,
+          "c1": 12.999652,
+          "u1": -12
+        },
+        "currents": {
+          "v1": 0,
+          "r1": 0,
+          "c1": 3.5e-8,
+          "u1": 0
+        }
+      }
+    ]
+  }
+}

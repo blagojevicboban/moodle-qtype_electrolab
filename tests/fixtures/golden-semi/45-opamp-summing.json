@@ -1,0 +1,149 @@
+{
+  "name": "opamp-summing",
+  "description": "Summing amplifier: -(V1 + 2 V2) with Rf = R1 = 10k and R2 = 5k",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Sum"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 1
+        }
+      },
+      {
+        "id": "v2",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V2",
+        "props": {
+          "voltage": 0.5
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 10000
+        }
+      },
+      {
+        "id": "r2",
+        "type": "RESISTOR",
+        "label": "R2",
+        "props": {
+          "resistance": 5000
+        }
+      },
+      {
+        "id": "rf",
+        "type": "RESISTOR",
+        "label": "RF",
+        "props": {
+          "resistance": 10000
+        }
+      },
+      {
+        "id": "u1",
+        "type": "OPAMP",
+        "label": "U1",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "u1:inn"
+      },
+      {
+        "id": "w3",
+        "from": "v2:p",
+        "to": "r2:a"
+      },
+      {
+        "id": "w4",
+        "from": "r2:b",
+        "to": "u1:inn"
+      },
+      {
+        "id": "w5",
+        "from": "rf:a",
+        "to": "u1:inn"
+      },
+      {
+        "id": "w6",
+        "from": "rf:b",
+        "to": "u1:out"
+      },
+      {
+        "id": "w7",
+        "from": "u1:inp",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w8",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w9",
+        "from": "v2:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 1,
+      "v2": 0.5,
+      "r1": 0.99998,
+      "r2": 0.49998,
+      "rf": 1.99994,
+      "u1": -1.99992
+    },
+    "currents": {
+      "v1": 0.0001,
+      "v2": 0.0001,
+      "r1": 0.0001,
+      "r2": 0.0001,
+      "rf": 0.0002,
+      "u1": -0.0002
+    },
+    "powers": {
+      "v1": 0.0001,
+      "v2": 0.00005,
+      "r1": 0.0001,
+      "r2": 0.00005,
+      "rf": 0.0004,
+      "u1": 0.0004
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "opamps": {
+      "u1": {
+        "state": "linear",
+        "vd": -0.000019999,
+        "vout": -1.99992
+      }
+    }
+  }
+}

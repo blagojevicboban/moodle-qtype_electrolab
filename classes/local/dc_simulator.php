@@ -60,6 +60,8 @@ class dc_simulator {
     private const MAX_NEWTON = 100;
     /** @var float Absolute junction voltage tolerance of the Newton loop. */
     private const VNTOL = 1e-9;
+    /** @var float Looser tolerance of the first point of a transient run (stiff capacitor companions, noisy solve). */
+    private const VNTOL_INIT = 1e-5;
     /** @var float Relative junction voltage tolerance of the Newton loop. */
     private const RELTOL = 1e-9;
     /** @var float Diode current above which it is reported as forward biased. */
@@ -86,6 +88,7 @@ class dc_simulator {
         'WAVE_SOURCE' => ['p', 'n'],
         'SWITCH_TIMED' => ['a', 'b'],
         'TRANSFORMER' => ['p1', 'p2', 's1', 's2'],
+        ...opamp_model::PINS,
         ...semi_models::PINS,
         ...three_phase::PINS,
     ];
@@ -97,6 +100,7 @@ class dc_simulator {
         'WATTMETER' => ['ip', 'in'],
         'WAVE_SOURCE' => ['p', 'n'],
         'INDUCTOR' => ['a', 'b'],
+        'OPAMP' => ['out', null],
     ];
 
     /** @var string[] Names of the wave source shapes, indexed by the shape property. */
@@ -105,7 +109,7 @@ class dc_simulator {
     /** @var string[] Parts whose power is the product of their voltage and current readings. */
     private const POWER_TYPES = [
         'VOLTAGE_SOURCE', 'CURRENT_SOURCE', 'RESISTOR', 'SWITCH', 'SWITCH_SPDT', 'LAMP', 'FUSE', 'LED', 'WATTMETER',
-        'CAPACITOR', 'INDUCTOR', 'WAVE_SOURCE', 'SWITCH_TIMED',
+        'CAPACITOR', 'INDUCTOR', 'WAVE_SOURCE', 'SWITCH_TIMED', 'OPAMP',
     ];
 
     /**
@@ -170,6 +174,13 @@ class dc_simulator {
         }
         if (isset(three_phase::DEFAULTS[$type])) {
             return three_phase::props($node);
+        }
+        if (isset(opamp_model::DEFAULTS[$type])) {
+            $out = [];
+            foreach (opamp_model::DEFAULTS[$type] as $key => $default) {
+                $out[$key] = array_key_exists($key, $p) ? $p[$key] : $default;
+            }
+            return $out;
         }
         if (isset(semi_models::DEFAULTS[$type])) {
             $out = [];
@@ -273,6 +284,17 @@ class dc_simulator {
             if (!self::in_range($p[$key], (float) $range[0], (float) $range[1])) {
                 return 'bad_prop';
             }
+        }
+        if ($type === 'OPAMP') {
+            if ($p['ideal'] !== 0 && $p['ideal'] !== 1) {
+                return 'bad_prop';
+            }
+            foreach (opamp_model::RANGES[$type] as $key => $range) {
+                if (!self::in_range($p[$key], (float) $range[0], (float) $range[1])) {
+                    return 'bad_prop';
+                }
+            }
+            return opamp_model::rails_ok($p) ? null : 'bad_prop';
         }
         if (isset(semi_models::RANGES[$type])) {
             foreach (semi_models::RANGES[$type] as $key => $range) {
@@ -781,7 +803,9 @@ class dc_simulator {
      * @param array|null $probe ['p' => net, 'n' => net] to drive a 1 A test current into with all sources zeroed
      * @param array|null $nl junction voltages of the nonlinear parts by id, or null when there are none
      * @param float $shunt extra conductance from every net to ground (Gmin stepping)
-     * @param array|null $tran transient context (t, dt, trap, cap, ind) or null for a DC solution
+     * @param array|null $tran transient context (t, dt, trap, cap, ind, op, init) or null for a DC solution
+     * @param array|null $ops op-amp state by id (0 linear, 1 saturated high, -1 saturated low)
+     * @param int $unit when not negative, solve for a unit right-hand side in this row only (stability test of an op-amp)
      * @return array|null solution vector or null
      */
     private static function solve_step(
@@ -794,7 +818,9 @@ class dc_simulator {
         ?array $probe = null,
         ?array $nl = null,
         float $shunt = 0.0,
-        ?array $tran = null
+        ?array $tran = null,
+        ?array $ops = null,
+        int $unit = -1
     ): ?array {
         $size = $netcount + count($branches);
         $a = array_fill(0, $size, array_fill(0, $size, 0.0));
@@ -807,6 +833,10 @@ class dc_simulator {
         }
         foreach ($branches as $idx => $node) {
             $row = $netcount + $idx;
+            if ($node['type'] === 'OPAMP') {
+                self::stamp_opamp($a, $b, $node, $pinnet, $row, $ops[$node['id']] ?? 0, $probe !== null, $tran);
+                continue;
+            }
             [$pinp, $pinn] = self::BRANCH_PINS[$node['type']];
             $np = $pinnet[$node['id'] . ':' . $pinp];
             $nn = $pinnet[$node['id'] . ':' . $pinn];
@@ -823,7 +853,61 @@ class dc_simulator {
         if ($probe !== null) {
             self::stamp_current($b, $probe['p'], $probe['n'], 1.0);
         }
+        if ($unit >= 0) {
+            $b = array_fill(0, $size, 0.0);
+            $b[$unit] = 1.0;
+        }
         return self::solve_linear($a, $b);
+    }
+
+    /**
+     * Stamp the output branch of an op-amp: the controlled source equation (with a backward-Euler lag in a transient
+     * step) or a fixed rail voltage.
+     *
+     * @param array $a MNA matrix (by reference)
+     * @param array $b right-hand side (by reference)
+     * @param array $node OPAMP node
+     * @param array $pinnet net index by pin key
+     * @param int $row index of its branch row
+     * @param int $state 0 linear, 1 saturated high, -1 saturated low
+     * @param bool $zeroed true when all sources are zeroed
+     * @param array|null $tran transient context or null
+     */
+    private static function stamp_opamp(
+        array &$a,
+        array &$b,
+        array $node,
+        array $pinnet,
+        int $row,
+        int $state,
+        bool $zeroed,
+        ?array $tran
+    ): void {
+        $p = self::props($node);
+        $inp = $pinnet[$node['id'] . ':inp'];
+        $inn = $pinnet[$node['id'] . ':inn'];
+        $out = $pinnet[$node['id'] . ':out'];
+        if ($out > 0) {
+            $a[$out - 1][$row] += 1.0;
+            $a[$row][$out - 1] += 1.0;
+        }
+        if ($state !== 0) {
+            $b[$row] = $zeroed ? 0.0 : ($state > 0 ? (float) $p['vpos'] : (float) $p['vneg']);
+            return;
+        }
+        $gain = opamp_model::gain($p);
+        $k = opamp_model::lag_factor($p, $tran);
+        if ($out > 0) {
+            $a[$row][$out - 1] = 1.0 + $k;
+        }
+        $slope = $k == 0.0 ? $gain : $k * $gain;
+        if ($inp > 0) {
+            $a[$row][$inp - 1] -= $slope;
+        }
+        if ($inn > 0) {
+            $a[$row][$inn - 1] += $slope;
+        }
+        $b[$row] = $k == 0.0 ? 0.0 : $tran['op'][$node['id']];
     }
 
     /**
@@ -836,7 +920,8 @@ class dc_simulator {
      */
     private static function measure_resistance(array $circuit, array $node, array $ctx): ?float {
         $probe = ['p' => $ctx['pinnet'][$node['id'] . ':p'], 'n' => $ctx['pinnet'][$node['id'] . ':n']];
-        $sol = self::solve_step($circuit, $ctx['pinnet'], $ctx['netcount'], $ctx['branches'], $ctx['leds'], $ctx['fuses'], $probe);
+        $args = [$circuit, $ctx['pinnet'], $ctx['netcount'], $ctx['branches'], $ctx['leds'], $ctx['fuses'], $probe];
+        $sol = self::solve_step(...$args, ...[null, 0.0, null, $ctx['ops']]);
         if ($sol === null) {
             return 0.0;
         }
@@ -959,6 +1044,8 @@ class dc_simulator {
                 return ['v' => $r6($vof('p', 'n')), 'i' => $r6($sol[$branchidx[$id]])];
             case 'VOLTMETER':
                 return ['v' => $r6($vof('p', 'n')), 'i' => 0];
+            case 'OPAMP':
+                return ['v' => $r6($netv($pinnet[$id . ':out'])), 'i' => $r6(-$sol[$branchidx[$id]])];
             case 'WATTMETER':
                 return ['v' => $r6($vof('vp', 'vn')), 'i' => $r6($sol[$branchidx[$id]])];
             case 'CURRENT_SOURCE':
@@ -1000,17 +1087,52 @@ class dc_simulator {
     }
 
     /**
-     * Update LED and fuse states from a solution.
+     * Whether the linear operating point of an op-amp is stable: raising the voltage of its controlled source must raise
+     * its output (negative feedback).
+     *
+     * @param array $circuit validated circuit
+     * @param array $setup result of prepare()
+     * @param array $states leds, fuses, ops, nl and optional tran
+     * @param array $node OPAMP node
+     * @return bool
+     */
+    private static function opamp_stable(array $circuit, array $setup, array $states, array $node): bool {
+        $out = $setup['pinnet'][$node['id'] . ':out'];
+        if ($out === 0) {
+            return true;
+        }
+        $sol = self::solve_step(
+            $circuit,
+            $setup['pinnet'],
+            $setup['netcount'],
+            $setup['branches'],
+            $states['leds'],
+            $states['fuses'],
+            null,
+            $states['nl'] ? $states['nl'] : null,
+            0.0,
+            $states['tran'] ?? null,
+            $states['ops'],
+            $setup['branchidx'][$node['id']]
+        );
+        return $sol === null || $sol[$out - 1] > 0;
+    }
+
+    /**
+     * Update LED, fuse and op-amp states from a solution.
      *
      * @param array $circuit validated DC circuit
-     * @param array $pinnet net index by pin key
+     * @param array $setup result of prepare()
      * @param array $sol solution vector
-     * @param array $leds LED conducting state by id (by reference)
-     * @param array $fuses blown fuse state by id (by reference)
+     * @param array $states leds, fuses, ops, nl and optional tran (by reference: LED, fuse and op-amp states change)
      * @return bool whether any state changed
      */
-    private static function update_states(array $circuit, array $pinnet, array $sol, array &$leds, array &$fuses): bool {
+    private static function update_states(array $circuit, array $setup, array $sol, array &$states): bool {
         $changed = false;
+        $pinnet = $setup['pinnet'];
+        $tran = $states['tran'] ?? null;
+        $leds = &$states['leds'];
+        $fuses = &$states['fuses'];
         $netv = static fn(int $net): float => $net === 0 ? 0.0 : $sol[$net - 1];
         foreach ($circuit['nodes'] as $node) {
             $id = $node['id'];
@@ -1022,6 +1144,32 @@ class dc_simulator {
                     $changed = true;
                 } else if ($leds[$id] && ($vd - $p['vf']) / $p['rOn'] < -self::LED_EPS) {
                     $leds[$id] = false;
+                    $changed = true;
+                }
+            } else if ($node['type'] === 'OPAMP') {
+                $p = self::props($node);
+                $vd = $netv($pinnet[$id . ':inp']) - $netv($pinnet[$id . ':inn']);
+                $was = $states['ops'][$id];
+                $next = opamp_model::next_state(
+                    $p,
+                    $was,
+                    $vd,
+                    $netv($pinnet[$id . ':out']),
+                    $tran,
+                    $tran !== null ? (float) ($tran['op'][$id] ?? 0.0) : 0.0
+                );
+                if ($was === 0 && !self::opamp_stable($circuit, $setup, $states, $node)) {
+                    // A linear solution with net positive feedback exists on paper but is not stable: the output goes to a rail.
+                    $next = $vd >= 0 ? 1 : -1;
+                } else if ($was !== 0 && $next === 0) {
+                    // A rail that is not consistent: the linear region is the next guess unless it is unstable (positive
+                    // feedback), then the other rail is.
+                    $states['ops'][$id] = 0;
+                    $next = self::opamp_stable($circuit, $setup, $states, $node) ? 0 : -$was;
+                    $states['ops'][$id] = $was;
+                }
+                if ($next !== $states['ops'][$id]) {
+                    $states['ops'][$id] = $next;
                     $changed = true;
                 }
             } else if ($node['type'] === 'FUSE' && !$fuses[$id]) {
@@ -1078,6 +1226,40 @@ class dc_simulator {
     }
 
     /**
+     * Move the op-amps between linear and saturated states between Newton iterations.
+     *
+     * @param array $circuit validated circuit
+     * @param array $pinnet net index by pin key
+     * @param array $sol latest solution
+     * @param array $states ops and optional tran (by reference)
+     * @return bool true when no state changed
+     */
+    private static function step_opamps(array $circuit, array $pinnet, array $sol, array &$states): bool {
+        $steady = true;
+        $tran = $states['tran'] ?? null;
+        foreach ($circuit['nodes'] as $node) {
+            if ($node['type'] !== 'OPAMP') {
+                continue;
+            }
+            $id = $node['id'];
+            $v = static fn(string $pin): float => $pinnet[$id . ':' . $pin] === 0 ? 0.0 : $sol[$pinnet[$id . ':' . $pin] - 1];
+            $next = opamp_model::next_state(
+                self::props($node),
+                $states['ops'][$id],
+                $v('inp') - $v('inn'),
+                $v('out'),
+                $tran,
+                $tran !== null ? (float) ($tran['op'][$id] ?? 0.0) : 0.0
+            );
+            if ($next !== $states['ops'][$id]) {
+                $states['ops'][$id] = $next;
+                $steady = false;
+            }
+        }
+        return $steady;
+    }
+
+    /**
      * Newton-Raphson iteration of the nonlinear parts for fixed LED and fuse states.
      *
      * @param array $circuit validated DC circuit
@@ -1088,6 +1270,7 @@ class dc_simulator {
      */
     private static function newton_solve(array $circuit, array $base, array &$states, float $shunt): array {
         $problem = '';
+        $vntol = !empty($states['tran']['init']) ? self::VNTOL_INIT : self::VNTOL;
         for ($iter = 0; $iter < self::MAX_NEWTON; $iter++) {
             $sol = self::solve_step(
                 $circuit,
@@ -1099,7 +1282,8 @@ class dc_simulator {
                 null,
                 $states['nl'],
                 $shunt,
-                $states['tran'] ?? null
+                $states['tran'] ?? null,
+                $states['ops']
             );
             if ($sol === null) {
                 return ['sol' => null, 'noconv' => false, 'problem' => ''];
@@ -1115,7 +1299,7 @@ class dc_simulator {
                 $vlim = self::limit_junctions($node, $vnew, $vold);
                 foreach ($vnew as $k => $unused) {
                     $change = abs($vnew[$k] - $vold[$k]);
-                    $tol = self::VNTOL + self::RELTOL * max(abs($vnew[$k]), abs($vold[$k]));
+                    $tol = $vntol + self::RELTOL * max(abs($vnew[$k]), abs($vold[$k]));
                     if ($vlim[$k] !== $vnew[$k] || $change > $tol) {
                         $done = false;
                         if ($change > $worst) {
@@ -1125,6 +1309,9 @@ class dc_simulator {
                     }
                 }
                 $states['nl'][$node['id']] = $vlim;
+            }
+            if (!self::step_opamps($circuit, $base['pinnet'], $sol, $states)) {
+                $done = false;
             }
             if ($done) {
                 return ['sol' => $sol, 'noconv' => false, 'problem' => ''];
@@ -1189,12 +1376,14 @@ class dc_simulator {
      * Initial LED, fuse and semiconductor states of a circuit.
      *
      * @param array $circuit validated circuit
-     * @return array leds, fuses and nl
+     * @return array leds, fuses, nl and ops
      */
     public static function new_states(array $circuit): array {
-        $states = ['leds' => [], 'fuses' => [], 'nl' => []];
+        $states = ['leds' => [], 'fuses' => [], 'nl' => [], 'ops' => []];
         foreach ($circuit['nodes'] as $node) {
-            if ($node['type'] === 'LED') {
+            if ($node['type'] === 'OPAMP') {
+                $states['ops'][$node['id']] = 0;
+            } else if ($node['type'] === 'LED') {
                 $states['leds'][$node['id']] = false;
             } else if ($node['type'] === 'FUSE') {
                 $states['fuses'][$node['id']] = false;
@@ -1218,7 +1407,7 @@ class dc_simulator {
         $pinnet = $setup['pinnet'];
         $netcount = $setup['netcount'];
         $branches = $setup['branches'];
-        $maxiter = max(20, 2 * (count($states['leds']) + count($states['fuses'])) + 4);
+        $maxiter = max(20, 2 * (count($states['leds']) + count($states['fuses']) + count($states['ops'])) + 4);
         $sol = null;
         for ($iter = 0; $iter < $maxiter; $iter++) {
             if ($states['nl']) {
@@ -1239,13 +1428,14 @@ class dc_simulator {
                     null,
                     null,
                     0.0,
-                    $states['tran'] ?? null
+                    $states['tran'] ?? null,
+                    $states['ops']
                 );
             }
             if ($sol === null) {
                 return ['status' => 'short_circuit', 'sol' => null, 'problem' => ''];
             }
-            if (!self::update_states($circuit, $pinnet, $sol, $states['leds'], $states['fuses'])) {
+            if (!self::update_states($circuit, $setup, $sol, $states)) {
                 break;
             }
         }
@@ -1277,11 +1467,12 @@ class dc_simulator {
         }
         $out = [
             'status' => 'ok', 'voltages' => [], 'currents' => [], 'powers' => [], 'pinVoltages' => $pinvoltages,
-            'leds' => [], 'lamps' => [], 'fuses' => [], 'resistances' => [], 'semis' => [], 'problem' => '',
+            'leds' => [], 'lamps' => [], 'fuses' => [], 'resistances' => [], 'semis' => [], 'opamps' => [],
+            'problem' => '',
         ];
         $rctx = [
             'pinnet' => $pinnet, 'netcount' => $setup['netcount'], 'branches' => $setup['branches'], 'leds' => $leds,
-            'fuses' => $fuses,
+            'fuses' => $fuses, 'ops' => $states['ops'],
         ];
         foreach ($circuit['nodes'] as $node) {
             if ($node['type'] === 'OHMMETER') {
@@ -1306,6 +1497,18 @@ class dc_simulator {
             } else if (in_array($node['type'], self::POWER_TYPES, true)) {
                 $out['powers'][$id] = self::round6($r['v'] * $r['i']);
             }
+            if ($node['type'] === 'OPAMP') {
+                $netv = static function (string $pin) use ($pinnet, $id, $sol): float {
+                    $net = $pinnet[$id . ':' . $pin];
+                    return $net === 0 ? 0.0 : $sol[$net - 1];
+                };
+                $state = $states['ops'][$id];
+                $out['opamps'][$id] = [
+                    'state' => $state > 0 ? 'sat_high' : ($state < 0 ? 'sat_low' : 'linear'),
+                    'vd' => self::round9($netv('inp') - $netv('inn')),
+                    'vout' => self::round6($netv('out')),
+                ];
+            }
             if ($node['type'] === 'LED') {
                 $out['leds'][$id] = ['on' => $leds[$id], 'lit' => $r['i'] >= 0.001, 'overcurrent' => $r['i'] > $p['maxCurrent']];
             } else if ($node['type'] === 'LAMP') {
@@ -1321,6 +1524,77 @@ class dc_simulator {
     }
 
     /**
+     * Small-signal conductance rows of a diode, bipolar or field-effect transistor at its operating point.
+     *
+     * @param array $node circuit node
+     * @param float[] $v junction voltages normalised to NPN / NMOS polarity
+     * @return array list of ['pin' => name, 'terms' => list of ['p' => pin, 'n' => pin, 'g' => conductance]]
+     */
+    private static function small_signal_rows(array $node, array $v): array {
+        $p = self::props($node);
+        $type = $node['type'];
+        if ($type === 'NPN' || $type === 'PNP') {
+            $ev = semi_models::bjt_eval($p, $v[0], $v[1]);
+            $be = ['p' => 'b', 'n' => 'e'];
+            $bc = ['p' => 'b', 'n' => 'c'];
+            return [
+                ['pin' => 'c', 'terms' => [$be + ['g' => $ev['dIcBe']], $bc + ['g' => $ev['dIcBc']]]],
+                ['pin' => 'b', 'terms' => [$be + ['g' => $ev['dIbBe']], $bc + ['g' => $ev['dIbBc']]]],
+                ['pin' => 'e', 'terms' => [
+                    $be + ['g' => -($ev['dIcBe'] + $ev['dIbBe'])], $bc + ['g' => -($ev['dIcBc'] + $ev['dIbBc'])],
+                ]],
+            ];
+        }
+        if ($type === 'NMOS' || $type === 'PMOS') {
+            $ev = semi_models::mos_eval($p, $v[0], $v[1]);
+            $gs = ['p' => 'g', 'n' => 's'];
+            $ds = ['p' => 'd', 'n' => 's'];
+            return [
+                ['pin' => 'd', 'terms' => [$gs + ['g' => $ev['gm']], $ds + ['g' => $ev['gds']]]],
+                ['pin' => 's', 'terms' => [$gs + ['g' => -$ev['gm']], $ds + ['g' => -$ev['gds']]]],
+            ];
+        }
+        $ak = ['p' => 'a', 'n' => 'k'];
+        $g = semi_models::diode_eval($type, $p, $v[0])[1];
+        return [['pin' => 'a', 'terms' => [$ak + ['g' => $g]]], ['pin' => 'k', 'terms' => [$ak + ['g' => -$g]]]];
+    }
+
+    /**
+     * Operating point for a small-signal (AC) analysis: the DC solution with every generator at its offset, the
+     * small-signal rows of the semiconductors and the op-amps that sit at a rail.
+     *
+     * @param array $circuit validated, expanded circuit
+     * @return array status, small (rows by node id) and saturated (ids)
+     */
+    public static function bias_point(array $circuit): array {
+        $quiet = $circuit;
+        foreach ($quiet['nodes'] as $k => $node) {
+            if ($node['type'] === 'WAVE_SOURCE') {
+                $quiet['nodes'][$k]['props'] = array_merge($node['props'] ?? [], ['amplitude' => 0]);
+            }
+        }
+        $setup = self::prepare($quiet, false);
+        if ($setup === null) {
+            return ['status' => 'no_ground', 'small' => [], 'saturated' => []];
+        }
+        $states = self::new_states($quiet);
+        $r = self::settle($quiet, $setup, $states);
+        if ($r['status'] !== 'ok') {
+            return ['status' => $r['status'], 'small' => [], 'saturated' => []];
+        }
+        $small = [];
+        $saturated = [];
+        foreach ($quiet['nodes'] as $node) {
+            if (isset(semi_models::PINS[$node['type']])) {
+                $small[$node['id']] = self::small_signal_rows($node, self::junction_voltages($node, $setup['pinnet'], $r['sol']));
+            } else if ($node['type'] === 'OPAMP' && $states['ops'][$node['id']] !== 0) {
+                $saturated[] = $node['id'];
+            }
+        }
+        return ['status' => 'ok', 'small' => $small, 'saturated' => $saturated];
+    }
+
+    /**
      * Solve a validated DC circuit.
      *
      * @param array $input validated DC circuit
@@ -1330,7 +1604,8 @@ class dc_simulator {
         $circuit = three_phase::expand($input);
         $empty = static fn(string $status): array => [
             'status' => $status, 'voltages' => [], 'currents' => [], 'powers' => [], 'pinVoltages' => [],
-            'leds' => [], 'lamps' => [], 'fuses' => [], 'resistances' => [], 'semis' => [], 'problem' => '',
+            'leds' => [], 'lamps' => [], 'fuses' => [], 'resistances' => [], 'semis' => [], 'opamps' => [],
+            'problem' => '',
         ];
         $setup = self::prepare($circuit);
         if ($setup === null) {
@@ -1375,6 +1650,9 @@ class dc_simulator {
         }
         if (!empty($res['semis'])) {
             $out['semis'] = $res['semis'];
+        }
+        if (!empty($res['opamps'])) {
+            $out['opamps'] = $res['opamps'];
         }
         return $out;
     }

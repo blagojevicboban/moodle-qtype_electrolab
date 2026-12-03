@@ -1,0 +1,33 @@
+{
+  "name": "invalid-opamp-rails",
+  "description": "The negative rail must be below the positive rail",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Bad"
+    },
+    "nodes": [
+      {
+        "id": "u1",
+        "type": "OPAMP",
+        "label": "U1",
+        "props": {
+          "vpos": 5,
+          "vneg": 6
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": []
+  },
+  "run": {
+    "type": "validate"
+  },
+  "expected": {
+    "valid": false,
+    "error": "bad_prop"
+  }
+}

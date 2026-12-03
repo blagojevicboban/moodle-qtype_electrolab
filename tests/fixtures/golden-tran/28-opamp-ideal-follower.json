@@ -1,0 +1,142 @@
+{
+  "name": "opamp-ideal-follower",
+  "description": "An ideal op-amp follows the same step without delay",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Follower"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "WAVE_SOURCE",
+        "label": "V1",
+        "props": {
+          "shape": 3,
+          "amplitude": 1,
+          "frequency": 1000,
+          "duty": 0.5,
+          "phase": -180
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "u1",
+        "type": "OPAMP",
+        "label": "U1",
+        "props": {
+          "ideal": 1
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "u1:inp"
+      },
+      {
+        "id": "w2",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w3",
+        "from": "u1:inn",
+        "to": "u1:out"
+      },
+      {
+        "id": "w4",
+        "from": "u1:out",
+        "to": "r1:a"
+      },
+      {
+        "id": "w5",
+        "from": "r1:b",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "tran",
+    "tstop": 0.0012,
+    "dt": 0.000002,
+    "method": "be",
+    "ic": "zero",
+    "at": [
+      0.0005,
+      0.000516,
+      0.00055,
+      0.0008
+    ]
+  },
+  "expected": {
+    "status": "ok",
+    "steps": 601,
+    "samples": [
+      {
+        "t": 0.0005,
+        "voltages": {
+          "v1": 1,
+          "r1": 1,
+          "u1": 1
+        },
+        "currents": {
+          "v1": 0,
+          "r1": 0.001,
+          "u1": 0.001
+        }
+      },
+      {
+        "t": 0.000516,
+        "voltages": {
+          "v1": 1,
+          "r1": 1,
+          "u1": 1
+        },
+        "currents": {
+          "v1": 0,
+          "r1": 0.001,
+          "u1": 0.001
+        }
+      },
+      {
+        "t": 0.00055,
+        "voltages": {
+          "v1": 1,
+          "r1": 1,
+          "u1": 1
+        },
+        "currents": {
+          "v1": 0,
+          "r1": 0.001,
+          "u1": 0.001
+        }
+      },
+      {
+        "t": 0.0008,
+        "voltages": {
+          "v1": 1,
+          "r1": 1,
+          "u1": 1
+        },
+        "currents": {
+          "v1": 0,
+          "r1": 0.001,
+          "u1": 0.001
+        }
+      }
+    ]
+  }
+}

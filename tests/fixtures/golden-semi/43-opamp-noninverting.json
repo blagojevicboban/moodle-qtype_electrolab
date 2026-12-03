@@ -1,0 +1,112 @@
+{
+  "name": "opamp-noninverting",
+  "description": "Non-inverting amplifier gain 1 + 10k / 1k = 11",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Non"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 0.5
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "r2",
+        "type": "RESISTOR",
+        "label": "R2",
+        "props": {
+          "resistance": 10000
+        }
+      },
+      {
+        "id": "u1",
+        "type": "OPAMP",
+        "label": "U1",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "u1:inp"
+      },
+      {
+        "id": "w2",
+        "from": "r1:a",
+        "to": "u1:inn"
+      },
+      {
+        "id": "w3",
+        "from": "r1:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "r2:a",
+        "to": "u1:inn"
+      },
+      {
+        "id": "w5",
+        "from": "r2:b",
+        "to": "u1:out"
+      },
+      {
+        "id": "w6",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 0.5,
+      "r1": 0.499945,
+      "r2": -4.99945,
+      "u1": 5.499395
+    },
+    "currents": {
+      "v1": 0,
+      "r1": 0.0005,
+      "r2": -0.0005,
+      "u1": 0.0005
+    },
+    "powers": {
+      "v1": 0,
+      "r1": 0.00025,
+      "r2": 0.0025,
+      "u1": 0.00275
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "opamps": {
+      "u1": {
+        "state": "linear",
+        "vd": 0.000054994,
+        "vout": 5.499395
+      }
+    }
+  }
+}

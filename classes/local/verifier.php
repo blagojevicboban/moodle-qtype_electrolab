@@ -54,7 +54,7 @@ class verifier {
     /** @var string[] Metrics of a dc_measure expectation. */
     public const METRICS = [
         'voltage', 'current', 'power', 'resistance', 'pin_voltage', 'led_lit', 'led_safe', 'fuse_blown', 'lamp_lit', 'lamp_safe',
-        'region', 'semi_value',
+        'region', 'semi_value', 'opamp_state',
     ];
 
     /**
@@ -536,6 +536,8 @@ class verifier {
                 $ok = (!$solved['lamps'][$id]['overload']) === (bool) $exp['expected'];
             } else if ($metric === 'region' && isset($solved['semis'][$id]['region'])) {
                 $ok = $solved['semis'][$id]['region'] === (string) $exp['expected'];
+            } else if ($metric === 'opamp_state' && isset($solved['opamps'][$id]['state'])) {
+                $ok = $solved['opamps'][$id]['state'] === (string) $exp['expected'];
             } else if ($metric === 'semi_value') {
                 [$part, $key] = array_pad(explode(':', $id, 2), 2, '');
                 $value = $solved['semis'][$part][$key] ?? null;

@@ -1,0 +1,207 @@
+{
+  "name": "opamp-schmitt",
+  "description": "Inverting Schmitt trigger with thresholds of plus and minus 6 V on a 10 V sine: the output flips at the thresholds",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Schmitt"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "WAVE_SOURCE",
+        "label": "V1",
+        "props": {
+          "shape": 0,
+          "amplitude": 10,
+          "frequency": 100
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "r2",
+        "type": "RESISTOR",
+        "label": "R2",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "u1",
+        "type": "OPAMP",
+        "label": "U1",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "u1:inn"
+      },
+      {
+        "id": "w2",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w3",
+        "from": "u1:out",
+        "to": "r2:a"
+      },
+      {
+        "id": "w4",
+        "from": "r2:b",
+        "to": "u1:inp"
+      },
+      {
+        "id": "w5",
+        "from": "u1:inp",
+        "to": "r1:a"
+      },
+      {
+        "id": "w6",
+        "from": "r1:b",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "tran",
+    "tstop": 0.02,
+    "dt": 0.0001,
+    "method": "be",
+    "ic": "zero",
+    "at": [
+      0.0005,
+      0.002,
+      0.004,
+      0.0065,
+      0.009,
+      0.0125,
+      0.0175
+    ]
+  },
+  "expected": {
+    "status": "ok",
+    "steps": 201,
+    "samples": [
+      {
+        "t": 0.0005,
+        "voltages": {
+          "v1": 3.09017,
+          "r1": 6,
+          "r2": 6,
+          "u1": 12
+        },
+        "currents": {
+          "v1": 0,
+          "r1": 0.006,
+          "r2": 0.006,
+          "u1": 0.006
+        }
+      },
+      {
+        "t": 0.002,
+        "voltages": {
+          "v1": 9.510565,
+          "r1": -6,
+          "r2": -6,
+          "u1": -12
+        },
+        "currents": {
+          "v1": 0,
+          "r1": -0.006,
+          "r2": -0.006,
+          "u1": -0.006
+        }
+      },
+      {
+        "t": 0.004,
+        "voltages": {
+          "v1": 5.877853,
+          "r1": -6,
+          "r2": -6,
+          "u1": -12
+        },
+        "currents": {
+          "v1": 0,
+          "r1": -0.006,
+          "r2": -0.006,
+          "u1": -0.006
+        }
+      },
+      {
+        "t": 0.0065,
+        "voltages": {
+          "v1": -8.090169999999997,
+          "r1": 6,
+          "r2": 6,
+          "u1": 12
+        },
+        "currents": {
+          "v1": 0,
+          "r1": 0.006,
+          "r2": 0.006,
+          "u1": 0.006
+        }
+      },
+      {
+        "t": 0.009,
+        "voltages": {
+          "v1": -5.877853000000009,
+          "r1": 6,
+          "r2": 6,
+          "u1": 12
+        },
+        "currents": {
+          "v1": 0,
+          "r1": 0.006,
+          "r2": 0.006,
+          "u1": 0.006
+        }
+      },
+      {
+        "t": 0.0125,
+        "voltages": {
+          "v1": 10,
+          "r1": -6,
+          "r2": -6,
+          "u1": -12
+        },
+        "currents": {
+          "v1": 0,
+          "r1": -0.006,
+          "r2": -0.006,
+          "u1": -0.006
+        }
+      },
+      {
+        "t": 0.0175,
+        "voltages": {
+          "v1": -10,
+          "r1": 6,
+          "r2": 6,
+          "u1": 12
+        },
+        "currents": {
+          "v1": 0,
+          "r1": 0.006,
+          "r2": 0.006,
+          "u1": 0.006
+        }
+      }
+    ]
+  }
+}

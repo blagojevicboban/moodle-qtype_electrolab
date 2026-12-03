@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0 (2026-12-03)
+
+- Phase D, op-amps and amplifiers (see filter_electrolab). New metric opamp_state (linear, sat_high, sat_low) for an op-amp and a builder button for it; PHP mirror opamp_model.php with the op-amp in the DC, transient and AC simulators, small-signal AC for diodes and transistors; golden corpora extended and checked for JS and PHP agreement.
+
 ## 0.6.0 (2026-12-03)
 
 - Phase T, three-phase systems (see filter_electrolab). The check ac_measure reads phase and line voltages, line, phase and neutral currents and the total power of three-phase parts (v:ID:ab, i:ID:n, p:ID:total); PHP mirror three_phase.php; 14 three-phase golden cases.

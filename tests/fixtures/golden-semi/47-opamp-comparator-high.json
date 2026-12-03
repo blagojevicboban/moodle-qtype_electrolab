@@ -1,0 +1,112 @@
+{
+  "name": "opamp-comparator-high",
+  "description": "Without feedback a positive input difference drives the output to the positive rail",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Cmp"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 1
+        }
+      },
+      {
+        "id": "v2",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V2",
+        "props": {
+          "voltage": 0.5
+        }
+      },
+      {
+        "id": "u1",
+        "type": "OPAMP",
+        "label": "U1",
+        "props": {}
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 10000
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "u1:inp"
+      },
+      {
+        "id": "w2",
+        "from": "v2:p",
+        "to": "u1:inn"
+      },
+      {
+        "id": "w3",
+        "from": "u1:out",
+        "to": "r1:a"
+      },
+      {
+        "id": "w4",
+        "from": "r1:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w6",
+        "from": "v2:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 1,
+      "v2": 0.5,
+      "u1": 12,
+      "r1": 12
+    },
+    "currents": {
+      "v1": 0,
+      "v2": 0,
+      "u1": 0.0012,
+      "r1": 0.0012
+    },
+    "powers": {
+      "v1": 0,
+      "v2": 0,
+      "u1": 0.0144,
+      "r1": 0.0144
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "opamps": {
+      "u1": {
+        "state": "sat_high",
+        "vd": 0.5,
+        "vout": 12
+      }
+    }
+  }
+}

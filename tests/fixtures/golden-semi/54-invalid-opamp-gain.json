@@ -1,0 +1,32 @@
+{
+  "name": "invalid-opamp-gain",
+  "description": "An open-loop gain below 10 is rejected",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Bad"
+    },
+    "nodes": [
+      {
+        "id": "u1",
+        "type": "OPAMP",
+        "label": "U1",
+        "props": {
+          "gain": 2
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": []
+  },
+  "run": {
+    "type": "validate"
+  },
+  "expected": {
+    "valid": false,
+    "error": "bad_prop"
+  }
+}

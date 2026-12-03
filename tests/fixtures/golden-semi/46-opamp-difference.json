@@ -1,0 +1,165 @@
+{
+  "name": "opamp-difference",
+  "description": "Difference amplifier with four equal resistors: V2 - V1",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Diff"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 1
+        }
+      },
+      {
+        "id": "v2",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V2",
+        "props": {
+          "voltage": 3
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 10000
+        }
+      },
+      {
+        "id": "r2",
+        "type": "RESISTOR",
+        "label": "R2",
+        "props": {
+          "resistance": 10000
+        }
+      },
+      {
+        "id": "r3",
+        "type": "RESISTOR",
+        "label": "R3",
+        "props": {
+          "resistance": 10000
+        }
+      },
+      {
+        "id": "r4",
+        "type": "RESISTOR",
+        "label": "R4",
+        "props": {
+          "resistance": 10000
+        }
+      },
+      {
+        "id": "u1",
+        "type": "OPAMP",
+        "label": "U1",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "u1:inn"
+      },
+      {
+        "id": "w3",
+        "from": "r2:a",
+        "to": "u1:inn"
+      },
+      {
+        "id": "w4",
+        "from": "r2:b",
+        "to": "u1:out"
+      },
+      {
+        "id": "w5",
+        "from": "v2:p",
+        "to": "r3:a"
+      },
+      {
+        "id": "w6",
+        "from": "r3:b",
+        "to": "u1:inp"
+      },
+      {
+        "id": "w7",
+        "from": "r4:a",
+        "to": "u1:inp"
+      },
+      {
+        "id": "w8",
+        "from": "r4:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w9",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w10",
+        "from": "v2:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 1,
+      "v2": 3,
+      "r1": -0.49998,
+      "r2": -0.49998,
+      "r3": 1.5,
+      "r4": 1.5,
+      "u1": 1.99996
+    },
+    "currents": {
+      "v1": -0.00005,
+      "v2": 0.00015,
+      "r1": -0.00005,
+      "r2": -0.00005,
+      "r3": 0.00015,
+      "r4": 0.00015,
+      "u1": 0.00005
+    },
+    "powers": {
+      "v1": -0.00005,
+      "v2": 0.00045,
+      "r1": 0.000025,
+      "r2": 0.000025,
+      "r3": 0.000225,
+      "r4": 0.000225,
+      "u1": 0.0001
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "opamps": {
+      "u1": {
+        "state": "linear",
+        "vd": 0.00002,
+        "vout": 1.99996
+      }
+    }
+  }
+}

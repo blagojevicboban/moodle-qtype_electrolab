@@ -1,0 +1,190 @@
+{
+  "name": "diode-dynamic-resistance",
+  "description": "A forward biased diode acts as its dynamic resistance for a small signal on top of the bias",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Rd"
+    },
+    "nodes": [
+      {
+        "id": "vb",
+        "type": "VOLTAGE_SOURCE",
+        "label": "VB",
+        "props": {
+          "voltage": 5
+        }
+      },
+      {
+        "id": "vs",
+        "type": "WAVE_SOURCE",
+        "label": "VS",
+        "props": {
+          "amplitude": 0.01
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 330
+        }
+      },
+      {
+        "id": "r2",
+        "type": "RESISTOR",
+        "label": "R2",
+        "props": {
+          "resistance": 330
+        }
+      },
+      {
+        "id": "d1",
+        "type": "DIODE",
+        "label": "D1",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "vb:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "d1:a"
+      },
+      {
+        "id": "w3",
+        "from": "d1:k",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "vb:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "vs:p",
+        "to": "r2:a"
+      },
+      {
+        "id": "w6",
+        "from": "r2:b",
+        "to": "d1:a"
+      },
+      {
+        "id": "w7",
+        "from": "vs:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "point",
+    "frequency": 1000
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "vb": {
+        "re": 0,
+        "im": 0,
+        "mag": 0,
+        "deg": 0
+      },
+      "vs": {
+        "re": 0.01,
+        "im": 0,
+        "mag": 0.01,
+        "deg": 0
+      },
+      "r1": {
+        "re": -0.000122297156,
+        "im": 0,
+        "mag": 0.000122297156,
+        "deg": 180
+      },
+      "r2": {
+        "re": 0.00987770284,
+        "im": 0,
+        "mag": 0.00987770284,
+        "deg": 0
+      }
+    },
+    "currents": {
+      "vb": {
+        "re": -3.70597442e-7,
+        "im": 0,
+        "mag": 3.70597442e-7,
+        "deg": -180
+      },
+      "vs": {
+        "re": 0.0000299324329,
+        "im": 0,
+        "mag": 0.0000299324329,
+        "deg": 0
+      },
+      "r1": {
+        "re": -3.70597442e-7,
+        "im": 0,
+        "mag": 3.70597442e-7,
+        "deg": 180
+      },
+      "r2": {
+        "re": 0.0000299324329,
+        "im": 0,
+        "mag": 0.0000299324329,
+        "deg": 0
+      }
+    },
+    "impedances": {
+      "r1": {
+        "re": 330,
+        "im": 0,
+        "mag": 330,
+        "deg": 0
+      },
+      "r2": {
+        "re": 330,
+        "im": 0,
+        "mag": 330,
+        "deg": 0
+      }
+    },
+    "powers": {
+      "vb": {
+        "p": 0,
+        "q": 0,
+        "s": 0,
+        "pf": 1
+      },
+      "vs": {
+        "p": 1.49662164e-7,
+        "q": 0,
+        "s": 1.49662164e-7,
+        "pf": 1
+      },
+      "r1": {
+        "p": 2.26615066e-11,
+        "q": 0,
+        "s": 2.26615066e-11,
+        "pf": 1
+      },
+      "r2": {
+        "p": 1.47831839e-7,
+        "q": 0,
+        "s": 1.47831839e-7,
+        "pf": 1
+      }
+    }
+  }
+}

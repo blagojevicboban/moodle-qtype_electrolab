@@ -1,0 +1,99 @@
+{
+  "name": "opamp-single-supply",
+  "description": "A follower on a single 0 to 5 V supply passes 4 V (a larger input would stop at 5 V)",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Buf5"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 4
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 100
+        }
+      },
+      {
+        "id": "u1",
+        "type": "OPAMP",
+        "label": "U1",
+        "props": {
+          "vpos": 5,
+          "vneg": 0
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "u1:inp"
+      },
+      {
+        "id": "w2",
+        "from": "u1:inn",
+        "to": "u1:out"
+      },
+      {
+        "id": "w3",
+        "from": "u1:out",
+        "to": "r1:a"
+      },
+      {
+        "id": "w4",
+        "from": "r1:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 4,
+      "r1": 3.99996,
+      "u1": 3.99996
+    },
+    "currents": {
+      "v1": 0,
+      "r1": 0.04,
+      "u1": 0.04
+    },
+    "powers": {
+      "v1": 0,
+      "r1": 0.159998,
+      "u1": 0.159998
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "opamps": {
+      "u1": {
+        "state": "linear",
+        "vd": 0.00004,
+        "vout": 3.99996
+      }
+    }
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "name": "opamp-schmitt-high-input",
+  "description": "The same Schmitt trigger with 8 V at the input: output at the negative rail",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Sch"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 8
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "r2",
+        "type": "RESISTOR",
+        "label": "R2",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "u1",
+        "type": "OPAMP",
+        "label": "U1",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "u1:inn"
+      },
+      {
+        "id": "w2",
+        "from": "u1:out",
+        "to": "r2:a"
+      },
+      {
+        "id": "w3",
+        "from": "r2:b",
+        "to": "u1:inp"
+      },
+      {
+        "id": "w4",
+        "from": "u1:inp",
+        "to": "r1:a"
+      },
+      {
+        "id": "w5",
+        "from": "r1:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w6",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 8,
+      "r1": -6,
+      "r2": -6,
+      "u1": -12
+    },
+    "currents": {
+      "v1": 0,
+      "r1": -0.006,
+      "r2": -0.006,
+      "u1": -0.006
+    },
+    "powers": {
+      "v1": 0,
+      "r1": 0.036,
+      "r2": 0.036,
+      "u1": 0.072
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "opamps": {
+      "u1": {
+        "state": "sat_low",
+        "vd": -13.999999997,
+        "vout": -12
+      }
+    }
+  }
+}

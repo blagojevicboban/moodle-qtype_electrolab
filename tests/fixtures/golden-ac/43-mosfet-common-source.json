@@ -1,0 +1,267 @@
+{
+  "name": "mosfet-common-source",
+  "description": "Common-source amplifier with an NMOS in saturation: gain about -gm RD",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "CS"
+    },
+    "nodes": [
+      {
+        "id": "vdd",
+        "type": "VOLTAGE_SOURCE",
+        "label": "VDD",
+        "props": {
+          "voltage": 12
+        }
+      },
+      {
+        "id": "vg",
+        "type": "VOLTAGE_SOURCE",
+        "label": "VG",
+        "props": {
+          "voltage": 3
+        }
+      },
+      {
+        "id": "vs",
+        "type": "WAVE_SOURCE",
+        "label": "VS",
+        "props": {
+          "amplitude": 0.05
+        }
+      },
+      {
+        "id": "rd",
+        "type": "RESISTOR",
+        "label": "RD",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "m1",
+        "type": "NMOS",
+        "label": "M1",
+        "props": {
+          "vth": 2,
+          "k": 0.01,
+          "lambda": 0.01
+        }
+      },
+      {
+        "id": "ci",
+        "type": "CAPACITOR",
+        "label": "CI",
+        "props": {
+          "capacitance": 0.00001
+        }
+      },
+      {
+        "id": "rg",
+        "type": "RESISTOR",
+        "label": "RG",
+        "props": {
+          "resistance": 100000
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "vdd:p",
+        "to": "rd:a"
+      },
+      {
+        "id": "w2",
+        "from": "rd:b",
+        "to": "m1:d"
+      },
+      {
+        "id": "w3",
+        "from": "m1:s",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "vg:p",
+        "to": "rg:a"
+      },
+      {
+        "id": "w5",
+        "from": "rg:b",
+        "to": "m1:g"
+      },
+      {
+        "id": "w6",
+        "from": "vs:p",
+        "to": "ci:a"
+      },
+      {
+        "id": "w7",
+        "from": "ci:b",
+        "to": "m1:g"
+      },
+      {
+        "id": "w8",
+        "from": "vs:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w9",
+        "from": "vg:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w10",
+        "from": "vdd:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "point",
+    "frequency": 1000
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "vdd": {
+        "re": 0,
+        "im": 0,
+        "mag": 0,
+        "deg": 0
+      },
+      "vg": {
+        "re": 0,
+        "im": 0,
+        "mag": 0,
+        "deg": 0
+      },
+      "vs": {
+        "re": 0.05,
+        "im": 0,
+        "mag": 0.05,
+        "deg": 0
+      },
+      "rd": {
+        "re": 0.507936371,
+        "im": 0.0000808405923,
+        "mag": 0.507936378,
+        "deg": 0.009118907
+      },
+      "ci": {
+        "re": 1.26651502e-9,
+        "im": -0.00000795774775,
+        "mag": 0.00000795774785,
+        "deg": -89.990881093
+      },
+      "rg": {
+        "re": -0.0499999987,
+        "im": -0.00000795774775,
+        "mag": 0.0499999994,
+        "deg": -179.990881093
+      }
+    },
+    "currents": {
+      "vdd": {
+        "re": 0.000507936371,
+        "im": 8.08405923e-8,
+        "mag": 0.000507936378,
+        "deg": 0.009118907
+      },
+      "vg": {
+        "re": -4.99999987e-7,
+        "im": -7.95774775e-11,
+        "mag": 4.99999994e-7,
+        "deg": -179.990881093
+      },
+      "vs": {
+        "re": 5.00000087e-7,
+        "im": 7.95774857e-11,
+        "mag": 5.00000094e-7,
+        "deg": 0.009118906
+      },
+      "rd": {
+        "re": 0.000507936371,
+        "im": 8.08405923e-8,
+        "mag": 0.000507936378,
+        "deg": 0.009118907
+      },
+      "ci": {
+        "re": 5.00000037e-7,
+        "im": 7.95774855e-11,
+        "mag": 5.00000044e-7,
+        "deg": 0.009118907
+      },
+      "rg": {
+        "re": -4.99999987e-7,
+        "im": -7.95774775e-11,
+        "mag": 4.99999994e-7,
+        "deg": -179.990881093
+      }
+    },
+    "impedances": {
+      "rd": {
+        "re": 1000,
+        "im": -2.56490745e-17,
+        "mag": 1000,
+        "deg": 0
+      },
+      "ci": {
+        "re": 0,
+        "im": -15.9154943,
+        "mag": 15.9154943,
+        "deg": -90
+      },
+      "rg": {
+        "re": 100000,
+        "im": 3.23117435e-15,
+        "mag": 100000,
+        "deg": 0
+      }
+    },
+    "powers": {
+      "vdd": {
+        "p": 0,
+        "q": 0,
+        "s": 0,
+        "pf": 1
+      },
+      "vg": {
+        "p": 0,
+        "q": 0,
+        "s": 0,
+        "pf": 1
+      },
+      "vs": {
+        "p": 1.25000022e-8,
+        "q": -1.98943714e-12,
+        "s": 1.25000023e-8,
+        "pf": 0.999999987
+      },
+      "rd": {
+        "p": 0.000128999682,
+        "q": -3.30872245e-24,
+        "s": 0.000128999682,
+        "pf": 1
+      },
+      "ci": {
+        "p": 0,
+        "q": -1.98943714e-12,
+        "s": 1.98943714e-12,
+        "pf": 0
+      },
+      "rg": {
+        "p": 1.24999997e-8,
+        "q": 4.03896783e-28,
+        "s": 1.24999997e-8,
+        "pf": 1
+      }
+    }
+  }
+}

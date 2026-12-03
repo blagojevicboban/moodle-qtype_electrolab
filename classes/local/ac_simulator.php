@@ -45,12 +45,14 @@ class ac_simulator {
     private const G_CLOSED = 1000.0;
     /** @var float Smallest accepted pivot. */
     private const PIVOT_EPS = 1e-30;
-    /** @var string[] Parts that cannot be linearised without an operating point. */
-    private const NONLINEAR = ['LED', 'DIODE', 'SCHOTTKY', 'ZENER', 'NPN', 'PNP', 'NMOS', 'PMOS'];
+    /** @var string[] Parts that cannot be linearised (the LED model is piecewise linear). */
+    private const NONLINEAR = ['LED'];
+    /** @var string[] Parts that need the DC operating point before the small-signal analysis. */
+    private const BIASED = ['DIODE', 'SCHOTTKY', 'ZENER', 'NPN', 'PNP', 'NMOS', 'PMOS', 'OPAMP'];
     /** @var array<string, string[]> Parts with a branch current row and the pins of their first current. */
     private const BRANCH_PINS = [
         'VOLTAGE_SOURCE' => ['p', 'n'], 'WAVE_SOURCE' => ['p', 'n'], 'AMMETER' => ['p', 'n'], 'WATTMETER' => ['ip', 'in'],
-        'INDUCTOR' => ['a', 'b'], 'TRANSFORMER' => ['p1', 'p2'],
+        'INDUCTOR' => ['a', 'b'], 'TRANSFORMER' => ['p1', 'p2'], 'OPAMP' => ['out', null],
     ];
 
     /**
@@ -188,9 +190,10 @@ class ac_simulator {
      * @param array $circuit validated circuit
      * @param array $setup result of dc_simulator::prepare()
      * @param float $freq frequency in hertz
+     * @param array|null $bias operating point from dc_simulator::bias_point(), or null without semiconductors
      * @return array|null netre, netim and cur (branch phasors by part id) or null if singular
      */
-    private static function solve_at(array $circuit, array $setup, float $freq): ?array {
+    private static function solve_at(array $circuit, array $setup, float $freq, ?array $bias = null): ?array {
         $pinnet = $setup['pinnet'];
         $netcount = $setup['netcount'];
         $w = 2 * M_PI * $freq;
@@ -264,6 +267,24 @@ class ac_simulator {
                     $admit($net($node, 'a'), $net($node, 'b'), self::G_CLOSED, 0.0);
                     break;
                 default:
+                    if ($bias !== null && isset($bias['small'][$node['id']])) {
+                        foreach ($bias['small'][$node['id']] as $srow) {
+                            $rownet = $net($node, $srow['pin']);
+                            if ($rownet <= 0) {
+                                continue;
+                            }
+                            foreach ($srow['terms'] as $t) {
+                                $np = $net($node, $t['p']);
+                                $nn = $net($node, $t['n']);
+                                if ($np > 0) {
+                                    $are[$rownet - 1][$np - 1] += $t['g'];
+                                }
+                                if ($nn > 0) {
+                                    $are[$rownet - 1][$nn - 1] -= $t['g'];
+                                }
+                            }
+                        }
+                    }
                     break;
             }
         }
@@ -294,6 +315,23 @@ class ac_simulator {
                     $voltagerow($r2, $s1, $s2, 1.0);
                     $aim[$r2][$row] -= $w * $m;
                     $aim[$r2][$r2] -= $w * $l2;
+                }
+                continue;
+            }
+            if ($node['type'] === 'OPAMP') {
+                // V(out) - G (V(inp) - V(inn)) = 0 with G = A / (1 + j w / wp): the single-pole open-loop gain.
+                $pole = opamp_model::pole($p);
+                $x = $pole > 0 ? $w / $pole : 0.0;
+                $gr = opamp_model::gain($p) / (1 + $x * $x);
+                $gi = -opamp_model::gain($p) * $x / (1 + $x * $x);
+                $out = $net($node, 'out');
+                $couple($out, 0, $row);
+                $voltagerow($row, $out, 0, 1.0);
+                foreach ([[$net($node, 'inp'), 1], [$net($node, 'inn'), -1]] as [$n, $sign]) {
+                    if ($n > 0) {
+                        $are[$row][$n - 1] -= $sign * $gr;
+                        $aim[$row][$n - 1] -= $sign * $gi;
+                    }
                 }
                 continue;
             }
@@ -410,6 +448,16 @@ class ac_simulator {
                     $on = $node['type'] === 'FUSE' || $p['closed'] === 1;
                     $i = $on ? [$v[0] * self::G_CLOSED, $v[1] * self::G_CLOSED] : [0.0, 0.0];
                     break;
+                case 'OPAMP':
+                    $vo = $vnet($setup['pinnet'][$id . ':out']);
+                    $out['voltages'][$id] = self::phasor($vo[0], $vo[1]);
+                    $out['currents'][$id] = self::phasor(-$branch[0][0], -$branch[0][1]);
+                    // Output power the op-amp delivers into the circuit: S = V I* / 2.
+                    $out['powers'][$id] = self::power_of([
+                        ($vo[0] * -$branch[0][0] + $vo[1] * -$branch[0][1]) / 2,
+                        ($vo[1] * -$branch[0][0] - $vo[0] * -$branch[0][1]) / 2,
+                    ]);
+                    continue 2;
                 case 'TRANSFORMER':
                     $v = $vof('p1', 'p2');
                     $i = $branch[0];
@@ -439,6 +487,21 @@ class ac_simulator {
             ];
         }
         return $out;
+    }
+
+    /**
+     * DC operating point of the semiconductors and op-amps of a circuit, null when it has none.
+     *
+     * @param array $circuit validated, expanded circuit
+     * @return array|null status, small and saturated
+     */
+    private static function operating_point(array $circuit): ?array {
+        foreach ($circuit['nodes'] as $node) {
+            if (in_array($node['type'], self::BIASED, true)) {
+                return dc_simulator::bias_point($circuit);
+            }
+        }
+        return null;
     }
 
     /**
@@ -482,11 +545,18 @@ class ac_simulator {
         if ($setup === null) {
             return $empty('no_ground');
         }
-        $sol = self::solve_at($circuit, $setup, (float) $opts['frequency']);
+        $bias = self::operating_point($circuit);
+        if ($bias !== null && $bias['status'] !== 'ok') {
+            return $empty($bias['status']);
+        }
+        $sol = self::solve_at($circuit, $setup, (float) $opts['frequency'], $bias);
         if ($sol === null) {
             return $empty('short_circuit');
         }
         $res = ['status' => 'ok'] + self::read_all($circuit, $setup, (float) $opts['frequency'], $sol) + $empty('ok');
+        if ($bias !== null && $bias['saturated']) {
+            $res['saturated'] = $bias['saturated'];
+        }
         if (!empty($circuit['meta']['three'])) {
             self::add_three_phase($circuit['meta']['three'], $res);
         }
@@ -667,11 +737,18 @@ class ac_simulator {
         if (!$ref) {
             return ['error' => 'no_source'] + $base;
         }
+        $bias = self::operating_point($circuit);
+        if ($bias !== null && $bias['status'] !== 'ok') {
+            return ['status' => $bias['status']] + $base;
+        }
         $freqs = self::sweep_frequencies((float) $opts['fstart'], (float) $opts['fstop'], (int) ($opts['perDecade'] ?? 20));
         $out = ['status' => 'ok', 'f' => $freqs] + $base;
+        if ($bias !== null && $bias['saturated']) {
+            $out['saturated'] = $bias['saturated'];
+        }
         $lastphase = 0.0;
         foreach ($freqs as $freq) {
-            $sol = self::solve_at($circuit, $setup, $freq);
+            $sol = self::solve_at($circuit, $setup, $freq, $bias);
             if ($sol === null) {
                 return ['status' => 'short_circuit', 'f' => $freqs] + $base;
             }

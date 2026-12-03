@@ -1,0 +1,121 @@
+{
+  "name": "opamp-inverting-sweep",
+  "description": "Inverting amplifier with gain 10: -3 dB near 100 kHz and a phase turning from 180 degrees",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Inv"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "WAVE_SOURCE",
+        "label": "V1",
+        "props": {
+          "amplitude": 0.1
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "r2",
+        "type": "RESISTOR",
+        "label": "R2",
+        "props": {
+          "resistance": 10000
+        }
+      },
+      {
+        "id": "u1",
+        "type": "OPAMP",
+        "label": "U1",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "u1:inn"
+      },
+      {
+        "id": "w3",
+        "from": "r2:a",
+        "to": "u1:inn"
+      },
+      {
+        "id": "w4",
+        "from": "r2:b",
+        "to": "u1:out"
+      },
+      {
+        "id": "w5",
+        "from": "u1:inp",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w6",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "sweep",
+    "fstart": 100,
+    "fstop": 10000000,
+    "perDecade": 20,
+    "out": "v:u1",
+    "at": [
+      1000,
+      100000,
+      1000000
+    ]
+  },
+  "expected": {
+    "status": "ok",
+    "points": 101,
+    "cutoffs": [
+      90879.5768
+    ],
+    "peak": {
+      "f": 100,
+      "gain": 9.99889407,
+      "db": 19.999039348
+    },
+    "bandwidth": null,
+    "q": null,
+    "samples": [
+      {
+        "f": 1000,
+        "gain": 9.99829538,
+        "phase": 179.369841153
+      },
+      {
+        "f": 100000,
+        "gain": 6.72639313,
+        "phase": 132.276825843
+      },
+      {
+        "f": 1000000,
+        "gain": 0.905356643,
+        "phase": 95.194997165
+      }
+    ]
+  }
+}

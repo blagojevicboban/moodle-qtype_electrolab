@@ -360,6 +360,45 @@ final class verifier_test extends \basic_testcase {
     }
 
     /**
+     * Phase D checks: the student chooses the feedback resistor of an inverting amplifier; the check measures the output
+     * voltage and whether the op-amp stays out of saturation.
+     */
+    public function test_opamp_metrics(): void {
+        $template = [
+            'schema' => 'electrolab-v1',
+            'nodes' => [
+                ['id' => 'v1', 'type' => 'VOLTAGE_SOURCE', 'locked' => true, 'props' => ['voltage' => 1]],
+                ['id' => 'r1', 'type' => 'RESISTOR', 'locked' => true, 'props' => ['resistance' => 1000]],
+                ['id' => 'u1', 'type' => 'OPAMP', 'locked' => true, 'props' => []],
+                ['id' => 'gnd', 'type' => 'GROUND', 'locked' => true],
+            ],
+            'wires' => [],
+        ];
+        $answer = $template;
+        $answer['nodes'][] = ['id' => 'r2', 'type' => 'RESISTOR', 'props' => ['resistance' => 10000]];
+        $answer['wires'] = [
+            ['id' => 'w1', 'from' => 'v1:p', 'to' => 'r1:a'],
+            ['id' => 'w2', 'from' => 'r1:b', 'to' => 'u1:inn'],
+            ['id' => 'w3', 'from' => 'r2:a', 'to' => 'u1:inn'],
+            ['id' => 'w4', 'from' => 'r2:b', 'to' => 'u1:out'],
+            ['id' => 'w5', 'from' => 'u1:inp', 'to' => 'gnd:gnd'],
+            ['id' => 'w6', 'from' => 'v1:n', 'to' => 'gnd:gnd'],
+        ];
+        $checks = [[
+            'type' => 'dc_measure',
+            'expectations' => [
+                ['node' => 'u1', 'metric' => 'voltage', 'expected' => -10, 'tolerancePct' => 2],
+                ['node' => 'u1', 'metric' => 'opamp_state', 'expected' => 'linear'],
+            ],
+        ]];
+        $this->assertNull(verifier::validate_checks($checks, $template));
+        $this->assertEquals(1.0, verifier::grade($template, $checks, json_encode($answer))['fraction']);
+        // A feedback resistor of 100 kOhm asks for -100 V: the output stops at the rail.
+        $answer['nodes'][4]['props']['resistance'] = 100000;
+        $this->assertEquals(0.0, verifier::grade($template, $checks, json_encode($answer))['fraction']);
+    }
+
+    /**
      * Phase B checks: the student chooses the resistor of an RC circuit; the check measures the waveform.
      */
     public function test_transient_measures(): void {
