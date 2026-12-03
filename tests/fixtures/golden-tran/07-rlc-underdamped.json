@@ -1,0 +1,154 @@
+{
+  "name": "rlc-underdamped",
+  "description": "Series RLC with R = 10 Ohm rings at about 1.6 kHz",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "RLC"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 5
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 10
+        }
+      },
+      {
+        "id": "l1",
+        "type": "INDUCTOR",
+        "label": "L1",
+        "props": {
+          "inductance": 0.01
+        }
+      },
+      {
+        "id": "c1",
+        "type": "CAPACITOR",
+        "label": "C1",
+        "props": {
+          "capacitance": 0.00001
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "l1:a"
+      },
+      {
+        "id": "w3",
+        "from": "l1:b",
+        "to": "c1:a"
+      },
+      {
+        "id": "w4",
+        "from": "c1:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "tran",
+    "tstop": 0.005,
+    "dt": 0.000001,
+    "method": "trap",
+    "ic": "zero",
+    "at": [
+      0.0003,
+      0.001,
+      0.002,
+      0.004
+    ]
+  },
+  "expected": {
+    "status": "ok",
+    "steps": 5001,
+    "samples": [
+      {
+        "t": 0.0003,
+        "voltages": {
+          "v1": 5,
+          "r1": 1.110356,
+          "l1": 1.99428,
+          "c1": 1.895364
+        },
+        "currents": {
+          "v1": 0.111036,
+          "r1": 0.111036,
+          "l1": 0.111035603,
+          "c1": 0.111035603
+        }
+      },
+      {
+        "t": 0.001,
+        "voltages": {
+          "v1": 5,
+          "r1": 0.018543,
+          "l1": -3.041378,
+          "c1": 8.022835
+        },
+        "currents": {
+          "v1": 0.001854,
+          "r1": 0.001854,
+          "l1": 0.001854313,
+          "c1": 0.001854313
+        }
+      },
+      {
+        "t": 0.002,
+        "voltages": {
+          "v1": 5,
+          "r1": -0.022493,
+          "l1": 1.849312,
+          "c1": 3.173182
+        },
+        "currents": {
+          "v1": -0.002249,
+          "r1": -0.002249,
+          "l1": -0.002249344,
+          "c1": -0.002249344
+        }
+      },
+      {
+        "t": 0.004,
+        "voltages": {
+          "v1": 5,
+          "r1": -0.016537,
+          "l1": 0.682979,
+          "c1": 4.333558
+        },
+        "currents": {
+          "v1": -0.001654,
+          "r1": -0.001654,
+          "l1": -0.0016537,
+          "c1": -0.0016537
+        }
+      }
+    ]
+  }
+}

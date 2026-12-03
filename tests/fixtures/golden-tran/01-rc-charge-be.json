@@ -1,0 +1,147 @@
+{
+  "name": "rc-charge-be",
+  "description": "RC charge with backward Euler: tau 1 ms",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "RC"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 5
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "c1",
+        "type": "CAPACITOR",
+        "label": "C1",
+        "props": {
+          "capacitance": 0.000001
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "c1:a"
+      },
+      {
+        "id": "w3",
+        "from": "c1:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "tran",
+    "tstop": 0.005,
+    "dt": 0.00001,
+    "method": "be",
+    "ic": "zero",
+    "at": [
+      0,
+      0.0005,
+      0.001,
+      0.002,
+      0.005
+    ]
+  },
+  "expected": {
+    "status": "ok",
+    "steps": 501,
+    "samples": [
+      {
+        "t": 0,
+        "voltages": {
+          "v1": 5,
+          "r1": 5,
+          "c1": 0
+        },
+        "currents": {
+          "v1": 0.005,
+          "r1": 0.005,
+          "c1": 0.005
+        }
+      },
+      {
+        "t": 0.0005,
+        "voltages": {
+          "v1": 5,
+          "r1": 3.040196,
+          "c1": 1.959804
+        },
+        "currents": {
+          "v1": 0.00304,
+          "r1": 0.00304,
+          "c1": 0.003040196
+        }
+      },
+      {
+        "t": 0.001,
+        "voltages": {
+          "v1": 5,
+          "r1": 1.848556,
+          "c1": 3.151444
+        },
+        "currents": {
+          "v1": 0.001849,
+          "r1": 0.001849,
+          "c1": 0.001848556
+        }
+      },
+      {
+        "t": 0.002,
+        "voltages": {
+          "v1": 5,
+          "r1": 0.683429,
+          "c1": 4.316571
+        },
+        "currents": {
+          "v1": 0.000683,
+          "r1": 0.000683,
+          "c1": 0.000683429
+        }
+      },
+      {
+        "t": 0.005,
+        "voltages": {
+          "v1": 5,
+          "r1": 0.034539,
+          "c1": 4.965461
+        },
+        "currents": {
+          "v1": 0.000035,
+          "r1": 0.000035,
+          "c1": 0.000034539
+        }
+      }
+    ]
+  }
+}

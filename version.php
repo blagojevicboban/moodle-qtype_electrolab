@@ -25,11 +25,11 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'qtype_electrolab';
-$plugin->version   = 2026120303;
+$plugin->version   = 2026120304;
 $plugin->requires  = 2024100700; // Moodle 4.5.
 $plugin->supported = [405, 503];
 $plugin->maturity  = MATURITY_ALPHA;
-$plugin->release   = '0.3.0';
-$plugin->dependencies = ['filter_electrolab' => 2026120303];
+$plugin->release   = '0.4.0';
+$plugin->dependencies = ['filter_electrolab' => 2026120304];
 $plugin->source    = 'https://github.com/blagojevicboban/moodle-qtype_electrolab';
 $plugin->tracker   = 'https://github.com/blagojevicboban/moodle-qtype_electrolab/issues';

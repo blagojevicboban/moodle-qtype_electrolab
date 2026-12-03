@@ -37,7 +37,10 @@ namespace qtype_electrolab\local;
  */
 class verifier {
     /** @var string[] Known check types. */
-    public const CHECK_TYPES = ['dc_measure', 'max_parts', 'allowed_parts', 'forbidden_parts'];
+    public const CHECK_TYPES = ['dc_measure', 'max_parts', 'allowed_parts', 'forbidden_parts', 'tran_measure'];
+
+    /** @var string[] Measurements of a tran_measure expectation. */
+    public const TRAN_MEASURES = ['at', 'min', 'max', 'pp', 'mean', 'rms', 'final', 'rise_time', 'tau'];
 
     /** @var string[] Metrics of a dc_measure expectation. */
     public const METRICS = [
@@ -94,6 +97,8 @@ class verifier {
             case 'allowed_parts':
             case 'forbidden_parts':
                 return self::is_id_list($check['types'] ?? null) ? null : $bad;
+            case 'tran_measure':
+                return self::validate_tran_check($check, $ids, $label);
             default:
                 $exps = $check['expectations'] ?? null;
                 if (!is_array($exps) || !array_is_list($exps) || !$exps || count($exps) > 64) {
@@ -114,6 +119,42 @@ class verifier {
                 }
                 return self::unknown_node($nodes, $ids, $label);
         }
+    }
+
+    /**
+     * Validate a tran_measure check: the run settings and the measurements of its expectations.
+     *
+     * @param array $check the check
+     * @param array $ids node types by id of the template (empty when unknown)
+     * @param string $label name of the check in messages
+     * @return array|null error or null
+     */
+    private static function validate_tran_check(array $check, array $ids, string $label): ?array {
+        $bad = ['key' => 'error_check_params', 'a' => $label];
+        $run = $check['run'] ?? null;
+        $exps = $check['expectations'] ?? null;
+        if (!is_array($run) || tran_simulator::validate_options($run) !== null) {
+            return $bad;
+        }
+        if (!is_array($exps) || !array_is_list($exps) || !$exps || count($exps) > 64) {
+            return $bad;
+        }
+        $nodes = [];
+        foreach ($exps as $exp) {
+            $spec = is_array($exp) ? ($exp['signal'] ?? null) : null;
+            $parts = is_string($spec) ? explode(':', $spec) : [];
+            if (
+                count($parts) < 2 || !in_array($parts[0], ['v', 'i', 'p', 'n'], true)
+                    || !in_array($exp['measure'] ?? '', self::TRAN_MEASURES, true)
+                    || !is_numeric($exp['expected'] ?? null)
+                    || !self::valid_tolerances($exp)
+                    || (($exp['measure'] ?? '') === 'at' && !is_numeric($exp['time'] ?? null))
+            ) {
+                return $bad;
+            }
+            $nodes[] = $parts[1];
+        }
+        return self::unknown_node($nodes, $ids, $label);
     }
 
     /**
@@ -281,6 +322,39 @@ class verifier {
     }
 
     /**
+     * Run a tran_measure check: one transient run, then every expectation is measured on its signal.
+     *
+     * @param array $check check definition
+     * @param array $circuit validated circuit
+     * @return array ['score' => float, 'detail' => array]
+     */
+    private static function run_tran_check(array $check, array $circuit): array {
+        $run = tran_simulator::run($circuit, $check['run']);
+        if ($run['status'] !== 'ok') {
+            return ['score' => 0.0, 'detail' => ['key' => 'detail_' . $run['status'], 'a' => '']];
+        }
+        $passed = 0;
+        foreach ($check['expectations'] as $exp) {
+            $y = tran_simulator::signal($run, $exp['signal']);
+            $value = null;
+            if ($y !== null && $exp['measure'] === 'at') {
+                $value = tran_simulator::value_at($run['t'], $y, (float) $exp['time']);
+            } else if ($y !== null) {
+                $m = tran_simulator::measure($run['t'], $y);
+                $value = $m[['rise_time' => 'riseTime'][$exp['measure']] ?? $exp['measure']] ?? null;
+            }
+            $expected = (float) $exp['expected'];
+            // Without an explicit tolerance a transient value may be off by 5 percent of the expected value.
+            $hastol = isset($exp['tolerance']) || isset($exp['tolerancePct']);
+            $allowed = $hastol ? $exp : ['tolerancePct' => 5];
+            $passed += $value !== null && self::within((float) $value, $expected, $allowed, 0.0) ? 1 : 0;
+        }
+        $total = count($check['expectations']);
+        $score = $passed === $total ? 1.0 : (!empty($check['partial']) ? $passed / $total : 0.0);
+        return ['score' => $score, 'detail' => ['key' => 'detail_measures', 'a' => $passed . '/' . $total]];
+    }
+
+    /**
      * Run one check on a solved circuit.
      *
      * @param array $check check definition
@@ -310,6 +384,9 @@ class verifier {
                 'score' => $used ? 0.0 : 1.0,
                 'detail' => $used ? ['key' => 'detail_types_bad', 'a' => $bad] : ['key' => 'detail_types_ok', 'a' => ''],
             ];
+        }
+        if ($check['type'] === 'tran_measure') {
+            return self::run_tran_check($check, $circuit);
         }
         if ($solved['status'] !== 'ok') {
             return ['score' => 0.0, 'detail' => ['key' => 'detail_' . $solved['status'], 'a' => '']];

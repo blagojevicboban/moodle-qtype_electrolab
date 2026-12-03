@@ -1,0 +1,133 @@
+{
+  "name": "rl-rise",
+  "description": "RL current rise: tau 1 ms, final current 50 mA",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "RL"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 5
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 100
+        }
+      },
+      {
+        "id": "l1",
+        "type": "INDUCTOR",
+        "label": "L1",
+        "props": {
+          "inductance": 0.1
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "l1:a"
+      },
+      {
+        "id": "w3",
+        "from": "l1:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "tran",
+    "tstop": 0.005,
+    "dt": 0.00001,
+    "method": "trap",
+    "ic": "zero",
+    "at": [
+      0,
+      0.001,
+      0.002,
+      0.005
+    ]
+  },
+  "expected": {
+    "status": "ok",
+    "steps": 501,
+    "samples": [
+      {
+        "t": 0,
+        "voltages": {
+          "v1": 5,
+          "r1": 0,
+          "l1": 5
+        },
+        "currents": {
+          "v1": 0,
+          "r1": 0,
+          "l1": 0
+        }
+      },
+      {
+        "t": 0.001,
+        "voltages": {
+          "v1": 5,
+          "r1": 3.160618,
+          "l1": 1.839382
+        },
+        "currents": {
+          "v1": 0.031606,
+          "r1": 0.031606,
+          "l1": 0.03160618
+        }
+      },
+      {
+        "t": 0.002,
+        "voltages": {
+          "v1": 5,
+          "r1": 4.323335,
+          "l1": 0.676665
+        },
+        "currents": {
+          "v1": 0.043233,
+          "r1": 0.043233,
+          "l1": 0.043233349
+        }
+      },
+      {
+        "t": 0.005,
+        "voltages": {
+          "v1": 5,
+          "r1": 4.966312,
+          "l1": 0.033688
+        },
+        "currents": {
+          "v1": 0.049663,
+          "r1": 0.049663,
+          "l1": 0.049663118
+        }
+      }
+    ]
+  }
+}

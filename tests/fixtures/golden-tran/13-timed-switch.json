@@ -1,0 +1,163 @@
+{
+  "name": "timed-switch",
+  "description": "A switch that closes at 1 ms and opens at 3 ms",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Sw"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 5
+        }
+      },
+      {
+        "id": "s1",
+        "type": "SWITCH_TIMED",
+        "label": "S1",
+        "props": {
+          "closed": 0,
+          "t1": 0.001,
+          "t2": 0.003
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "s1:a"
+      },
+      {
+        "id": "w2",
+        "from": "s1:b",
+        "to": "r1:a"
+      },
+      {
+        "id": "w3",
+        "from": "r1:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "tran",
+    "tstop": 0.005,
+    "dt": 0.0001,
+    "method": "be",
+    "ic": "dc",
+    "at": [
+      0,
+      0.0009,
+      0.001,
+      0.002,
+      0.003,
+      0.004
+    ]
+  },
+  "expected": {
+    "status": "ok",
+    "steps": 51,
+    "samples": [
+      {
+        "t": 0,
+        "voltages": {
+          "v1": 5,
+          "s1": 5,
+          "r1": 0
+        },
+        "currents": {
+          "v1": 0,
+          "s1": 0,
+          "r1": 0
+        }
+      },
+      {
+        "t": 0.0009,
+        "voltages": {
+          "v1": 5,
+          "s1": 5,
+          "r1": 0
+        },
+        "currents": {
+          "v1": 0,
+          "s1": 0,
+          "r1": 0
+        }
+      },
+      {
+        "t": 0.001,
+        "voltages": {
+          "v1": 5,
+          "s1": 5,
+          "r1": 0
+        },
+        "currents": {
+          "v1": 0,
+          "s1": 0,
+          "r1": 0
+        }
+      },
+      {
+        "t": 0.002,
+        "voltages": {
+          "v1": 5,
+          "s1": 0.000005,
+          "r1": 4.999995
+        },
+        "currents": {
+          "v1": 0.005,
+          "s1": 0.005,
+          "r1": 0.005
+        }
+      },
+      {
+        "t": 0.003,
+        "voltages": {
+          "v1": 5,
+          "s1": 0.000005,
+          "r1": 4.999995
+        },
+        "currents": {
+          "v1": 0.005,
+          "s1": 0.005,
+          "r1": 0.005
+        }
+      },
+      {
+        "t": 0.004,
+        "voltages": {
+          "v1": 5,
+          "s1": 5,
+          "r1": 0
+        },
+        "currents": {
+          "v1": 0,
+          "s1": 0,
+          "r1": 0
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,135 @@
+{
+  "name": "rc-sine",
+  "description": "RC low pass driven by a 159 Hz sine wave",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "RC"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "WAVE_SOURCE",
+        "label": "V1",
+        "props": {
+          "shape": 0,
+          "amplitude": 5,
+          "frequency": 159.155
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "c1",
+        "type": "CAPACITOR",
+        "label": "C1",
+        "props": {
+          "capacitance": 0.000001
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "c1:a"
+      },
+      {
+        "id": "w3",
+        "from": "c1:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "tran",
+    "tstop": 0.02,
+    "dt": 0.00002,
+    "method": "trap",
+    "ic": "zero",
+    "at": [
+      0.002,
+      0.005,
+      0.01,
+      0.02
+    ]
+  },
+  "expected": {
+    "status": "ok",
+    "steps": 1001,
+    "samples": [
+      {
+        "t": 0.002,
+        "voltages": {
+          "v1": 4.546486,
+          "r1": 0.894634,
+          "c1": 3.651852
+        },
+        "currents": {
+          "v1": 0.000895,
+          "r1": 0.000895,
+          "c1": 0.000894634
+        }
+      },
+      {
+        "t": 0.005,
+        "voltages": {
+          "v1": -4.794619,
+          "r1": -1.705074,
+          "c1": -3.089545
+        },
+        "currents": {
+          "v1": -0.001705,
+          "r1": -0.001705,
+          "c1": -0.001705074
+        }
+      },
+      {
+        "t": 0.01,
+        "voltages": {
+          "v1": -2.720121,
+          "r1": -3.457894,
+          "c1": 0.737774
+        },
+        "currents": {
+          "v1": -0.003458,
+          "r1": -0.003458,
+          "c1": -0.003457894
+        }
+      },
+      {
+        "t": 0.02,
+        "voltages": {
+          "v1": 4.564741,
+          "r1": 3.302638,
+          "c1": 1.262103
+        },
+        "currents": {
+          "v1": 0.003303,
+          "r1": 0.003303,
+          "c1": 0.003302638
+        }
+      }
+    ]
+  }
+}

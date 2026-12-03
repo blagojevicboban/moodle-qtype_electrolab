@@ -28,6 +28,8 @@ import {get_strings as getStrings} from 'core/str';
 import {Workspace} from 'filter_electrolab/ui/workspace';
 import {load} from 'filter_electrolab/ui/langload';
 import {validateCircuit, solveCircuit, TYPES} from 'filter_electrolab/engine/dc';
+import {runTransient, signal, measure} from 'filter_electrolab/engine/tran';
+import {isDynamic, settingsOf, isMonotone} from 'filter_electrolab/ui/scope';
 
 // Operating-point values the builder records for each semiconductor (currents are small, so a percent tolerance is forced).
 const SEMI_KEYS = {NPN: ['ic', 'vce'], PNP: ['ic', 'vce'], NMOS: ['id', 'vds'], PMOS: ['id', 'vds']};
@@ -37,8 +39,8 @@ const STRUCTURAL = [
     {value: 'allowed_parts', number: false},
     {value: 'forbidden_parts', number: false},
 ];
-const KEYS = ['check_dc_measure', 'check_max_parts', 'check_allowed_parts', 'check_forbidden_parts', 'builder_error_measure',
-    'builder_error_number'];
+const KEYS = ['check_dc_measure', 'check_tran_measure', 'check_max_parts', 'check_allowed_parts', 'check_forbidden_parts',
+    'builder_error_measure', 'builder_error_number', 'builder_error_tran'];
 
 /**
  * Place the components that have no position yet on a grid.
@@ -69,6 +71,47 @@ function parseOr(text, fallback) {
     } catch (e) {
         return fallback;
     }
+}
+
+/**
+ * Round to six significant digits.
+ *
+ * @param {number} x value
+ * @returns {number}
+ */
+function sig6(x) {
+    return Number(x.toPrecision(6));
+}
+
+/**
+ * Expectations that describe the waveforms of the oscilloscope probes: extremes and final value, plus rise time and
+ * time constant for rising or falling signals and the RMS value for the others.
+ *
+ * @param {object} run result of runTransient
+ * @param {string[]} probes signal specifications
+ * @param {number} pct tolerance in percent
+ * @returns {object[]}
+ */
+function waveExpectations(run, probes, pct) {
+    const out = [];
+    probes.forEach((spec) => {
+        const y = signal(run, spec);
+        if (!y) {
+            return;
+        }
+        const m = measure(run.t, y);
+        const add = (name, value) => out.push({signal: spec, measure: name, expected: sig6(value), tolerancePct: pct});
+        add('max', m.max);
+        add('min', m.min);
+        add('final', m.final);
+        if (isMonotone(y) && m.riseTime !== null && m.tau !== null) {
+            add('rise_time', m.riseTime);
+            add('tau', m.tau);
+        } else if (m.rms > 0) {
+            add('rms', m.rms);
+        }
+    });
+    return out;
 }
 
 /**
@@ -191,6 +234,19 @@ export async function init() {
             checks.push({
                 ...common(), type: 'dc_measure', label: expectations.map((x) => x.node).join(', '),
                 ...(tolerance > 0 ? {tolerance} : {}), expectations,
+            });
+        } else if (button.dataset.action === 'add-tran') {
+            const pct = Number(q('[data-field="tolerancepct"]').value);
+            const settings = isDynamic(circuit) ? settingsOf(circuit) : null;
+            const run = settings ? runTransient(circuit, settings) : null;
+            const expectations = run && run.status === 'ok' ? waveExpectations(run, settings.probes, pct > 0 ? pct : 5) : [];
+            if (!expectations.length) {
+                showError(texts.builder_error_tran);
+                return;
+            }
+            checks.push({
+                ...common(), type: 'tran_measure', label: [...new Set(expectations.map((x) => x.signal))].join(', '),
+                run: {tstop: settings.tstop, dt: settings.dt, method: settings.method, ic: settings.ic}, expectations,
             });
         } else if (button.dataset.action === 'add-structural') {
             const type = q('[data-field="structural"]').value;

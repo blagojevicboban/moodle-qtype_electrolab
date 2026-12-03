@@ -1,0 +1,172 @@
+{
+  "name": "switched-rc",
+  "description": "A capacitor charged through a switch that closes at 1 ms",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "SwRC"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 9
+        }
+      },
+      {
+        "id": "s1",
+        "type": "SWITCH_TIMED",
+        "label": "S1",
+        "props": {
+          "closed": 0,
+          "t1": 0.001,
+          "t2": -1
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 2000
+        }
+      },
+      {
+        "id": "c1",
+        "type": "CAPACITOR",
+        "label": "C1",
+        "props": {
+          "capacitance": 0.000001
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "s1:a"
+      },
+      {
+        "id": "w2",
+        "from": "s1:b",
+        "to": "r1:a"
+      },
+      {
+        "id": "w3",
+        "from": "r1:b",
+        "to": "c1:a"
+      },
+      {
+        "id": "w4",
+        "from": "c1:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "tran",
+    "tstop": 0.008,
+    "dt": 0.00002,
+    "method": "trap",
+    "ic": "zero",
+    "at": [
+      0.0005,
+      0.001,
+      0.003,
+      0.005,
+      0.008
+    ]
+  },
+  "expected": {
+    "status": "ok",
+    "steps": 401,
+    "samples": [
+      {
+        "t": 0.0005,
+        "voltages": {
+          "v1": 9,
+          "s1": 9,
+          "r1": 0,
+          "c1": 0
+        },
+        "currents": {
+          "v1": 0,
+          "s1": 0,
+          "r1": 0,
+          "c1": 0
+        }
+      },
+      {
+        "t": 0.001,
+        "voltages": {
+          "v1": 9,
+          "s1": 9,
+          "r1": 0,
+          "c1": 0
+        },
+        "currents": {
+          "v1": 0,
+          "s1": 0,
+          "r1": 0,
+          "c1": 0
+        }
+      },
+      {
+        "t": 0.003,
+        "voltages": {
+          "v1": 9,
+          "s1": 0.000002,
+          "r1": 3.327522,
+          "c1": 5.672476
+        },
+        "currents": {
+          "v1": 0.001664,
+          "s1": 0.001664,
+          "r1": 0.001664,
+          "c1": 0.001663761
+        }
+      },
+      {
+        "t": 0.005,
+        "voltages": {
+          "v1": 9,
+          "s1": 0.000001,
+          "r1": 1.224118,
+          "c1": 7.775882
+        },
+        "currents": {
+          "v1": 0.000612,
+          "s1": 0.000612,
+          "r1": 0.000612,
+          "c1": 0.000612059
+        }
+      },
+      {
+        "t": 0.008,
+        "voltages": {
+          "v1": 9,
+          "s1": 0,
+          "r1": 0.273133,
+          "c1": 8.726867
+        },
+        "currents": {
+          "v1": 0.000137,
+          "s1": 0.000137,
+          "r1": 0.000137,
+          "c1": 0.000136566
+        }
+      }
+    ]
+  }
+}

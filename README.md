@@ -1,8 +1,8 @@
 # moodle-qtype_electrolab
 
 qtype_electrolab: question type where students build a DC circuit and it is graded by measurements. ElectroLab is the analog electronics and electrical engineering family (`filter_electrolab`, `tiny_electrolab`,
-`qtype_electrolab`). Version 0.3.0 is an alpha: DC networks with voltage and current sources, resistors, potentiometers, switches, lamps, fuses, LEDs
-and voltmeters, ammeters, wattmeters and ohmmeters, plus diodes, Zener diodes, bipolar and MOS transistors. Transients, AC and amplifiers follow in later phases.
+`qtype_electrolab`). Version 0.4.0 is an alpha: DC networks with voltage and current sources, resistors, potentiometers, switches, lamps, fuses, LEDs
+and voltmeters, ammeters, wattmeters and ohmmeters, plus diodes, Zener diodes, bipolar and MOS transistors, and transients with capacitors, inductors, wave generators and an oscilloscope. AC, three-phase and amplifiers follow in later phases.
 
 Embed a circuit in any text that the filter processes:
 

@@ -1,0 +1,139 @@
+{
+  "name": "wave-triangle",
+  "description": "A triangle wave across a resistor",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Tri"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "WAVE_SOURCE",
+        "label": "V1",
+        "props": {
+          "shape": 2,
+          "amplitude": 4,
+          "offset": 1,
+          "frequency": 100
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 500
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w3",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "tran",
+    "tstop": 0.02,
+    "dt": 0.0001,
+    "method": "be",
+    "ic": "zero",
+    "at": [
+      0,
+      0.0025,
+      0.005,
+      0.0075,
+      0.01,
+      0.0125
+    ]
+  },
+  "expected": {
+    "status": "ok",
+    "steps": 201,
+    "samples": [
+      {
+        "t": 0,
+        "voltages": {
+          "v1": -3,
+          "r1": -3
+        },
+        "currents": {
+          "v1": -0.006,
+          "r1": -0.006
+        }
+      },
+      {
+        "t": 0.0025,
+        "voltages": {
+          "v1": 1,
+          "r1": 1
+        },
+        "currents": {
+          "v1": 0.002,
+          "r1": 0.002
+        }
+      },
+      {
+        "t": 0.005,
+        "voltages": {
+          "v1": 5,
+          "r1": 5
+        },
+        "currents": {
+          "v1": 0.01,
+          "r1": 0.01
+        }
+      },
+      {
+        "t": 0.0075,
+        "voltages": {
+          "v1": 1.0000000000000013,
+          "r1": 1.0000000000000013
+        },
+        "currents": {
+          "v1": 0.0020000000000000026,
+          "r1": 0.0020000000000000026
+        }
+      },
+      {
+        "t": 0.01,
+        "voltages": {
+          "v1": -3,
+          "r1": -3
+        },
+        "currents": {
+          "v1": -0.006,
+          "r1": -0.006
+        }
+      },
+      {
+        "t": 0.0125,
+        "voltages": {
+          "v1": 1,
+          "r1": 1
+        },
+        "currents": {
+          "v1": 0.002,
+          "r1": 0.002
+        }
+      }
+    ]
+  }
+}

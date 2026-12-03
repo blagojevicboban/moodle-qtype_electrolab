@@ -358,4 +358,55 @@ final class verifier_test extends \basic_testcase {
         $checks[0]['expectations'][0]['expected'] = 'reverse';
         $this->assertEquals(0.0, verifier::grade($template, $checks, json_encode($answer))['fraction']);
     }
+
+    /**
+     * Phase B checks: the student chooses the resistor of an RC circuit; the check measures the waveform.
+     */
+    public function test_transient_measures(): void {
+        $template = [
+            'schema' => 'electrolab-v1',
+            'nodes' => [
+                ['id' => 'v1', 'type' => 'VOLTAGE_SOURCE', 'locked' => true, 'props' => ['voltage' => 5]],
+                ['id' => 'c1', 'type' => 'CAPACITOR', 'locked' => true, 'props' => ['capacitance' => 1e-6]],
+                ['id' => 'gnd', 'type' => 'GROUND', 'locked' => true],
+            ],
+            'wires' => [],
+        ];
+        $answer = $template;
+        $answer['nodes'][] = ['id' => 'r1', 'type' => 'RESISTOR', 'props' => ['resistance' => 1000]];
+        $answer['wires'] = [
+            ['id' => 'w1', 'from' => 'v1:p', 'to' => 'r1:a'],
+            ['id' => 'w2', 'from' => 'r1:b', 'to' => 'c1:a'],
+            ['id' => 'w3', 'from' => 'c1:b', 'to' => 'v1:n'],
+            ['id' => 'w4', 'from' => 'v1:n', 'to' => 'gnd:gnd'],
+        ];
+        $checks = [[
+            'type' => 'tran_measure',
+            'run' => ['tstop' => 0.01, 'dt' => 1e-5, 'method' => 'trap', 'ic' => 'zero'],
+            'expectations' => [
+                ['signal' => 'v:c1', 'measure' => 'at', 'time' => 0.001, 'expected' => 3.16, 'tolerance' => 0.05],
+                ['signal' => 'v:c1', 'measure' => 'tau', 'expected' => 0.001, 'tolerancePct' => 5],
+                ['signal' => 'i:c1', 'measure' => 'max', 'expected' => 0.005, 'tolerancePct' => 5],
+            ],
+        ]];
+        $this->assertNull(verifier::validate_checks($checks, $template));
+        $rep = verifier::grade($template, $checks, json_encode($answer));
+        $this->assertNull($rep['error']);
+        $this->assertEquals(1.0, $rep['fraction']);
+
+        // A 10 kOhm resistor is ten times too slow.
+        $answer['nodes'][3]['props']['resistance'] = 10000;
+        $this->assertEquals(0.0, verifier::grade($template, $checks, json_encode($answer))['fraction']);
+
+        $bad = $checks;
+        $bad[0]['run']['dt'] = 0;
+        $this->assertSame('error_check_params', verifier::validate_checks($bad, $template)['key']);
+        $bad = $checks;
+        $bad[0]['expectations'][0]['signal'] = 'v:zz';
+        $this->assertSame('error_check_node', verifier::validate_checks($bad, $template)['key']);
+        $bad = $checks;
+        $bad[0]['expectations'][0]['measure'] = 'at';
+        unset($bad[0]['expectations'][0]['time']);
+        $this->assertSame('error_check_params', verifier::validate_checks($bad, $template)['key']);
+    }
 }

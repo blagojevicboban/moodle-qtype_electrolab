@@ -1,0 +1,119 @@
+{
+  "name": "rc-dc-start",
+  "description": "Starting from the DC operating point the capacitor is already charged",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "RC"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 5
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "c1",
+        "type": "CAPACITOR",
+        "label": "C1",
+        "props": {
+          "capacitance": 0.000001
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "c1:a"
+      },
+      {
+        "id": "w3",
+        "from": "c1:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "tran",
+    "tstop": 0.002,
+    "dt": 0.00001,
+    "method": "be",
+    "ic": "dc",
+    "at": [
+      0,
+      0.001,
+      0.002
+    ]
+  },
+  "expected": {
+    "status": "ok",
+    "steps": 201,
+    "samples": [
+      {
+        "t": 0,
+        "voltages": {
+          "v1": 5,
+          "r1": 0,
+          "c1": 5
+        },
+        "currents": {
+          "v1": 0,
+          "r1": 0,
+          "c1": 0
+        }
+      },
+      {
+        "t": 0.001,
+        "voltages": {
+          "v1": 5,
+          "r1": 0,
+          "c1": 5
+        },
+        "currents": {
+          "v1": 0,
+          "r1": 0,
+          "c1": 0
+        }
+      },
+      {
+        "t": 0.002,
+        "voltages": {
+          "v1": 5,
+          "r1": 0,
+          "c1": 5
+        },
+        "currents": {
+          "v1": 0,
+          "r1": 0,
+          "c1": 0
+        }
+      }
+    ]
+  }
+}

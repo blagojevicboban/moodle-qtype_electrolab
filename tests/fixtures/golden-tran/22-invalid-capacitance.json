@@ -1,0 +1,36 @@
+{
+  "name": "invalid-capacitance",
+  "description": "A capacitance above 1 F is rejected",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Bad"
+    },
+    "nodes": [
+      {
+        "id": "c1",
+        "type": "CAPACITOR",
+        "label": "C1",
+        "props": {
+          "capacitance": 5
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": []
+  },
+  "run": {
+    "type": "validate",
+    "tstop": 0.001,
+    "dt": 0.00001,
+    "method": "be",
+    "ic": "zero"
+  },
+  "expected": {
+    "valid": false,
+    "error": "bad_prop"
+  }
+}

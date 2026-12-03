@@ -1,0 +1,149 @@
+{
+  "name": "rc-square",
+  "description": "RC low pass driven by a 500 Hz square wave",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "RC"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "WAVE_SOURCE",
+        "label": "V1",
+        "props": {
+          "shape": 1,
+          "amplitude": 5,
+          "frequency": 500
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "c1",
+        "type": "CAPACITOR",
+        "label": "C1",
+        "props": {
+          "capacitance": 0.000001
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "c1:a"
+      },
+      {
+        "id": "w3",
+        "from": "c1:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "tran",
+    "tstop": 0.006,
+    "dt": 0.00001,
+    "method": "be",
+    "ic": "zero",
+    "at": [
+      0.0005,
+      0.001,
+      0.0015,
+      0.003,
+      0.006
+    ]
+  },
+  "expected": {
+    "status": "ok",
+    "steps": 601,
+    "samples": [
+      {
+        "t": 0.0005,
+        "voltages": {
+          "v1": 5,
+          "r1": 3.040196,
+          "c1": 1.959804
+        },
+        "currents": {
+          "v1": 0.00304,
+          "r1": 0.00304,
+          "c1": 0.003040196
+        }
+      },
+      {
+        "t": 0.001,
+        "voltages": {
+          "v1": -5,
+          "r1": -8.052434,
+          "c1": 3.052434
+        },
+        "currents": {
+          "v1": -0.008052,
+          "r1": -0.008052,
+          "c1": -0.008052434
+        }
+      },
+      {
+        "t": 0.0015,
+        "voltages": {
+          "v1": -5,
+          "r1": -4.896191,
+          "c1": -0.103809
+        },
+        "currents": {
+          "v1": -0.004896,
+          "r1": -0.004896,
+          "c1": -0.004896191
+        }
+      },
+      {
+        "t": 0.003,
+        "voltages": {
+          "v1": -5,
+          "r1": -7.34114,
+          "c1": 2.34114
+        },
+        "currents": {
+          "v1": -0.007341,
+          "r1": -0.007341,
+          "c1": -0.00734114
+        }
+      },
+      {
+        "t": 0.006,
+        "voltages": {
+          "v1": 5,
+          "r1": 7.222833,
+          "c1": -2.222833
+        },
+        "currents": {
+          "v1": 0.007223,
+          "r1": 0.007223,
+          "c1": 0.007222833
+        }
+      }
+    ]
+  }
+}

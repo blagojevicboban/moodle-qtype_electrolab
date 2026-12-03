@@ -1,0 +1,113 @@
+{
+  "name": "rc-discharge",
+  "description": "A capacitor charged to 5 V discharges through 1 kOhm",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "RCd"
+    },
+    "nodes": [
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "c1",
+        "type": "CAPACITOR",
+        "label": "C1",
+        "props": {
+          "capacitance": 0.000001,
+          "v0": 5
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "r1:a",
+        "to": "c1:a"
+      },
+      {
+        "id": "w2",
+        "from": "c1:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w3",
+        "from": "r1:b",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "tran",
+    "tstop": 0.004,
+    "dt": 0.00001,
+    "method": "trap",
+    "ic": "explicit",
+    "at": [
+      0,
+      0.001,
+      0.002,
+      0.004
+    ]
+  },
+  "expected": {
+    "status": "ok",
+    "steps": 401,
+    "samples": [
+      {
+        "t": 0,
+        "voltages": {
+          "r1": 5,
+          "c1": 5
+        },
+        "currents": {
+          "r1": 0.005,
+          "c1": -0.005
+        }
+      },
+      {
+        "t": 0.001,
+        "voltages": {
+          "r1": 1.839382,
+          "c1": 1.839382
+        },
+        "currents": {
+          "r1": 0.001839,
+          "c1": -0.001839382
+        }
+      },
+      {
+        "t": 0.002,
+        "voltages": {
+          "r1": 0.676665,
+          "c1": 0.676665
+        },
+        "currents": {
+          "r1": 0.000677,
+          "c1": -0.000676665
+        }
+      },
+      {
+        "t": 0.004,
+        "voltages": {
+          "r1": 0.091579,
+          "c1": 0.091579
+        },
+        "currents": {
+          "r1": 0.000092,
+          "c1": -0.000091579
+        }
+      }
+    ]
+  }
+}

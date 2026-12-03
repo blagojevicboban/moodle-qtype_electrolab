@@ -27,6 +27,7 @@
 
 require_once(__DIR__ . '/../classes/local/semi_models.php');
 require_once(__DIR__ . '/../classes/local/dc_simulator.php');
+require_once(__DIR__ . '/../classes/local/tran_simulator.php');
 
 $dir = $argv[1] ?? __DIR__ . '/../../moodle-filter_electrolab/tests/fixtures/golden-dc';
 $files = glob($dir . '/*.json');
@@ -111,5 +112,17 @@ foreach (array_diff($files, $semifiles) as $file) {
             "\n  actual   " . electrolab_dc_canon($actual) . "\n";
     }
 }
+$tranfiles = glob(dirname($dir) . '/golden-tran/*.json');
+sort($tranfiles);
+foreach ($tranfiles as $file) {
+    $case = json_decode(file_get_contents($file), true);
+    $actual = \qtype_electrolab\local\tran_simulator::run_case($case);
+    if (!electrolab_dc_near($actual, $case['expected'])) {
+        $failed++;
+        echo 'FAIL ' . basename($file) . "\n  expected " . electrolab_dc_canon($case['expected']) .
+            "\n  actual   " . electrolab_dc_canon($actual) . "\n";
+    }
+}
+$files = array_merge($files, $tranfiles);
 echo (count($files) - $failed) . '/' . count($files) . " DC cases passed\n";
 exit($failed ? 1 : 0);

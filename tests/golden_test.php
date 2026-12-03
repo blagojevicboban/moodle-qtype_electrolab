@@ -17,6 +17,7 @@
 namespace qtype_electrolab;
 
 use qtype_electrolab\local\dc_simulator;
+use qtype_electrolab\local\tran_simulator;
 
 /**
  * Runs the golden corpus of filter_electrolab through the PHP solver, so that JS and PHP agree (docs/SEMANTICS.md).
@@ -25,6 +26,7 @@ use qtype_electrolab\local\dc_simulator;
  * @copyright  2026 Boban Blagojević
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \qtype_electrolab\local\dc_simulator
+ * @covers     \qtype_electrolab\local\tran_simulator
  */
 final class golden_test extends \basic_testcase {
     /**
@@ -48,6 +50,18 @@ final class golden_test extends \basic_testcase {
         foreach ($files as $file) {
             $case = json_decode(file_get_contents($file), true);
             $this->assert_near($case['expected'], dc_simulator::run_case($case), basename($file));
+        }
+    }
+
+    /**
+     * Every transient case gives the expected samples within 1e-9 absolute plus 1e-5 relative.
+     */
+    public function test_golden_transients(): void {
+        $files = glob(__DIR__ . '/fixtures/golden-tran/*.json');
+        $this->assertGreaterThan(20, count($files));
+        foreach ($files as $file) {
+            $case = json_decode(file_get_contents($file), true);
+            $this->assert_near($case['expected'], tran_simulator::run_case($case), basename($file));
         }
     }
 

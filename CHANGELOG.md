@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 (2026-12-03)
+
+- New check type `tran_measure`: the server runs a transient analysis with the settings of the question and compares the value at
+  a time, the minimum, maximum, peak to peak, mean, RMS, final value, rise time or time constant of any signal. Without an
+  explicit tolerance 5 percent is allowed.
+- The builder adds a waveform check from the oscilloscope probes of the circuit on the board.
+- PHP mirror of the transient solver, checked against the same 23 golden cases as the JavaScript engine.
+
 ## 0.3.0 (2026-12-03)
 
 - New measurements for semiconductors: operating region and operating-point values (Ic, Vce, Id, Vds). The builder records them for every transistor on the board with a percent tolerance (5 by default).

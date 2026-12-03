@@ -81,6 +81,10 @@ class dc_simulator {
         'AMMETER' => ['p', 'n'],
         'WATTMETER' => ['vp', 'vn', 'ip', 'in'],
         'OHMMETER' => ['p', 'n'],
+        'CAPACITOR' => ['a', 'b'],
+        'INDUCTOR' => ['a', 'b'],
+        'WAVE_SOURCE' => ['p', 'n'],
+        'SWITCH_TIMED' => ['a', 'b'],
         ...semi_models::PINS,
     ];
 
@@ -89,11 +93,17 @@ class dc_simulator {
         'VOLTAGE_SOURCE' => ['p', 'n'],
         'AMMETER' => ['p', 'n'],
         'WATTMETER' => ['ip', 'in'],
+        'WAVE_SOURCE' => ['p', 'n'],
+        'INDUCTOR' => ['a', 'b'],
     ];
+
+    /** @var string[] Names of the wave source shapes, indexed by the shape property. */
+    private const WAVE_SHAPES = ['sine', 'square', 'triangle', 'pulse'];
 
     /** @var string[] Parts whose power is the product of their voltage and current readings. */
     private const POWER_TYPES = [
         'VOLTAGE_SOURCE', 'CURRENT_SOURCE', 'RESISTOR', 'SWITCH', 'SWITCH_SPDT', 'LAMP', 'FUSE', 'LED', 'WATTMETER',
+        'CAPACITOR', 'INDUCTOR', 'WAVE_SOURCE', 'SWITCH_TIMED',
     ];
 
     /**
@@ -141,6 +151,19 @@ class dc_simulator {
                 'rOn' => array_key_exists('rOn', $p) ? $p['rOn'] : 20,
                 'maxCurrent' => array_key_exists('maxCurrent', $p) ? $p['maxCurrent'] : 0.03,
             ];
+        }
+        $reactive = [
+            'CAPACITOR' => ['capacitance' => 1e-6, 'v0' => 0],
+            'INDUCTOR' => ['inductance' => 1e-3, 'i0' => 0],
+            'WAVE_SOURCE' => ['shape' => 0, 'amplitude' => 5, 'offset' => 0, 'frequency' => 1000, 'duty' => 0.5, 'phase' => 0],
+            'SWITCH_TIMED' => ['closed' => 0, 't1' => 0.001, 't2' => -1],
+        ];
+        if (isset($reactive[$type])) {
+            $out = [];
+            foreach ($reactive[$type] as $key => $default) {
+                $out[$key] = array_key_exists($key, $p) ? $p[$key] : $default;
+            }
+            return $out;
         }
         if (isset(semi_models::DEFAULTS[$type])) {
             $out = [];
@@ -209,6 +232,28 @@ class dc_simulator {
                 && self::in_range($p['maxCurrent'], 0.001, 1.0);
             return $ok ? null : 'bad_prop';
         }
+        $ranges = [
+            'CAPACITOR' => ['capacitance' => [1e-12, 1.0], 'v0' => [-1000.0, 1000.0]],
+            'INDUCTOR' => ['inductance' => [1e-9, 100.0], 'i0' => [-100.0, 100.0]],
+            'WAVE_SOURCE' => [
+                'shape' => [0.0, 3.0], 'amplitude' => [0.0, 100.0], 'offset' => [-100.0, 100.0],
+                'frequency' => [0.001, 1e8], 'duty' => [0.0, 1.0], 'phase' => [-360.0, 360.0],
+            ],
+            'SWITCH_TIMED' => ['t1' => [-1.0, 1e6], 't2' => [-1.0, 1e6]],
+        ];
+        if ($type === 'WAVE_SOURCE' && self::in_range($p['shape'], 0.0, 3.0) && floor((float) $p['shape']) != (float) $p['shape']) {
+            return 'bad_prop';
+        }
+        if ($type === 'SWITCH_TIMED' && $p['closed'] !== 0 && $p['closed'] !== 1) {
+            return 'bad_prop';
+        }
+        if (isset($ranges[$type])) {
+            foreach ($ranges[$type] as $key => $range) {
+                if (!self::in_range($p[$key], (float) $range[0], (float) $range[1])) {
+                    return 'bad_prop';
+                }
+            }
+        }
         if (isset(semi_models::RANGES[$type])) {
             foreach (semi_models::RANGES[$type] as $key => $range) {
                 if (!self::in_range($p[$key], (float) $range[0], (float) $range[1])) {
@@ -276,6 +321,73 @@ class dc_simulator {
             }
         }
         return null;
+    }
+
+    /**
+     * Instantaneous value of a wave source.
+     *
+     * @param array $p wave source properties
+     * @param float $t time in seconds
+     * @return float volts
+     */
+    public static function wave_value(array $p, float $t): float {
+        $x = $p['frequency'] * $t + $p['phase'] / 360;
+        $frac = $x - floor($x);
+        switch (self::WAVE_SHAPES[(int) $p['shape']]) {
+            case 'square':
+                return $p['offset'] + ($frac < $p['duty'] ? $p['amplitude'] : -$p['amplitude']);
+            case 'triangle':
+                return $p['offset'] + $p['amplitude'] * ($frac < 0.5 ? 4 * $frac - 1 : 3 - 4 * $frac);
+            case 'pulse':
+                return $p['offset'] + ($frac < $p['duty'] ? $p['amplitude'] : 0);
+            default:
+                return $p['offset'] + $p['amplitude'] * sin(2 * M_PI * $x);
+        }
+    }
+
+    /**
+     * Whether a switch conducts: a plain switch by its property, a timed one by its schedule at the start of the step.
+     *
+     * @param array $node SWITCH or SWITCH_TIMED node
+     * @param array|null $tran transient context or null
+     * @return bool
+     */
+    private static function switch_closed(array $node, ?array $tran): bool {
+        $p = self::props($node);
+        $closed = $p['closed'] === 1;
+        if ($node['type'] === 'SWITCH_TIMED') {
+            $t = $tran === null ? 0.0 : $tran['ts'];
+            $closed = ($p['t1'] >= 0 && $t >= $p['t1']) ? !$closed : $closed;
+            $closed = ($p['t2'] >= 0 && $t >= $p['t2']) ? !$closed : $closed;
+        }
+        return $closed;
+    }
+
+    /**
+     * Companion conductance of a capacitor or inductor for the present time step.
+     *
+     * @param array $tran transient context
+     * @param array $p part properties
+     * @param bool $iscap true for a capacitor
+     * @return float conductance in Siemens
+     */
+    private static function companion_g(array $tran, array $p, bool $iscap): float {
+        $k = $tran['trap'] ? 2.0 : 1.0;
+        return $iscap ? $k * $p['capacitance'] / $tran['dt'] : $tran['dt'] / ($k * $p['inductance']);
+    }
+
+    /**
+     * Voltage a branch row part forces: battery value, generator waveform, 0 for meters and inductors.
+     *
+     * @param array $node branch part
+     * @param array|null $tran transient context
+     * @return float
+     */
+    private static function source_voltage(array $node, ?array $tran): float {
+        if ($node['type'] === 'VOLTAGE_SOURCE') {
+            return (float) self::props($node)['voltage'];
+        }
+        return $node['type'] === 'WAVE_SOURCE' ? self::wave_value(self::props($node), $tran === null ? 0.0 : $tran['t']) : 0.0;
     }
 
     /**
@@ -555,6 +667,7 @@ class dc_simulator {
      * @param array $fuses blown fuse state by id
      * @param bool $zero true to leave the independent current sources out (resistance probe)
      * @param array|null $nl junction voltages of the nonlinear parts by id, or null
+     * @param array|null $tran transient context (t, dt, trap, cap, ind) or null for DC
      */
     private static function stamp_node(
         array &$a,
@@ -564,7 +677,8 @@ class dc_simulator {
         array $leds,
         array $fuses,
         bool $zero = false,
-        ?array $nl = null
+        ?array $nl = null,
+        ?array $tran = null
     ): void {
         $id = $node['id'];
         $net = static fn(string $pin): int => $pinnet[$id . ':' . $pin];
@@ -582,8 +696,25 @@ class dc_simulator {
                 self::stamp_conductance($a, $net('w'), $net('b'), 1.0 / $rwb);
                 break;
             case 'SWITCH':
-                if ($p['closed'] === 1) {
+            case 'SWITCH_TIMED':
+                if (self::switch_closed($node, $tran)) {
                     self::stamp_conductance($a, $net('a'), $net('b'), $gclosed);
+                }
+                break;
+            case 'CAPACITOR':
+                if ($tran !== null) {
+                    $st = $tran['cap'][$id];
+                    $g = self::companion_g($tran, $p, true);
+                    self::stamp_conductance($a, $net('a'), $net('b'), $g);
+                    self::stamp_current($b, $net('a'), $net('b'), $g * $st['v'] + ($tran['trap'] ? $st['i'] : 0.0));
+                }
+                break;
+            case 'INDUCTOR':
+                if ($tran !== null) {
+                    $st = $tran['ind'][$id];
+                    $g = self::companion_g($tran, $p, false);
+                    self::stamp_conductance($a, $net('a'), $net('b'), $g);
+                    self::stamp_current($b, $net('a'), $net('b'), -($st['i'] + ($tran['trap'] ? $g * $st['v'] : 0.0)));
                 }
                 break;
             case 'SWITCH_SPDT':
@@ -625,6 +756,7 @@ class dc_simulator {
      * @param array|null $probe ['p' => net, 'n' => net] to drive a 1 A test current into with all sources zeroed
      * @param array|null $nl junction voltages of the nonlinear parts by id, or null when there are none
      * @param float $shunt extra conductance from every net to ground (Gmin stepping)
+     * @param array|null $tran transient context (t, dt, trap, cap, ind) or null for a DC solution
      * @return array|null solution vector or null
      */
     private static function solve_step(
@@ -636,7 +768,8 @@ class dc_simulator {
         array $fuses,
         ?array $probe = null,
         ?array $nl = null,
-        float $shunt = 0.0
+        float $shunt = 0.0,
+        ?array $tran = null
     ): ?array {
         $size = $netcount + count($branches);
         $a = array_fill(0, $size, array_fill(0, $size, 0.0));
@@ -645,7 +778,7 @@ class dc_simulator {
             $a[$i][$i] += self::GMIN + $shunt;
         }
         foreach ($circuit['nodes'] as $node) {
-            self::stamp_node($a, $b, $node, $pinnet, $leds, $fuses, $probe !== null, $nl);
+            self::stamp_node($a, $b, $node, $pinnet, $leds, $fuses, $probe !== null, $nl, $tran);
         }
         foreach ($branches as $idx => $node) {
             $row = $netcount + $idx;
@@ -660,7 +793,7 @@ class dc_simulator {
                 $a[$nn - 1][$row] -= 1.0;
                 $a[$row][$nn - 1] -= 1.0;
             }
-            $b[$row] = $node['type'] === 'VOLTAGE_SOURCE' && $probe === null ? (float) self::props($node)['voltage'] : 0.0;
+            $b[$row] = $probe === null ? self::source_voltage($node, $tran) : 0.0;
         }
         if ($probe !== null) {
             self::stamp_current($b, $probe['p'], $probe['n'], 1.0);
@@ -762,9 +895,18 @@ class dc_simulator {
      * @param array $branchidx branch row by node id
      * @param array $leds LED conducting state by id
      * @param array $fuses blown fuse state by id
+     * @param array|null $tran transient context or null for DC
      * @return array|null ['v' => , 'i' => , optional 'power' => ] or null for parts without readings
      */
-    private static function read_part(array $node, array $pinnet, array $sol, array $branchidx, array $leds, array $fuses): ?array {
+    private static function read_part(
+        array $node,
+        array $pinnet,
+        array $sol,
+        array $branchidx,
+        array $leds,
+        array $fuses,
+        ?array $tran = null
+    ): ?array {
         $id = $node['id'];
         $netv = static fn(int $net): float => $net === 0 ? 0.0 : $sol[$net - 1];
         $vof = static fn(string $pa, string $pb): float => $netv($pinnet[$id . ':' . $pa]) - $netv($pinnet[$id . ':' . $pb]);
@@ -772,7 +914,22 @@ class dc_simulator {
         $r6 = static fn(float $x) => self::round6($x);
         switch ($node['type']) {
             case 'VOLTAGE_SOURCE':
+            case 'WAVE_SOURCE':
                 return ['v' => $r6($vof('p', 'n')), 'i' => $r6(-$sol[$branchidx[$id]])];
+            case 'CAPACITOR':
+            case 'INDUCTOR':
+                $cap = $node['type'] === 'CAPACITOR';
+                $v = $vof('a', 'b');
+                if ($tran === null) {
+                    $cur = $cap ? 0.0 : $sol[$branchidx[$id]];
+                } else {
+                    $g = self::companion_g($tran, $p, $cap);
+                    $st = $cap ? $tran['cap'][$id] : $tran['ind'][$id];
+                    $cur = $cap
+                        ? $g * ($v - $st['v']) - ($tran['trap'] ? $st['i'] : 0.0)
+                        : $st['i'] + $g * ($v + ($tran['trap'] ? $st['v'] : 0.0));
+                }
+                return ['v' => $r6($v), 'i' => self::round9($cur)];
             case 'AMMETER':
                 return ['v' => $r6($vof('p', 'n')), 'i' => $r6($sol[$branchidx[$id]])];
             case 'VOLTMETER':
@@ -795,9 +952,10 @@ class dc_simulator {
                     'power' => $r6($r6($vaw * $iaw) + $r6($vwb * $iwb)),
                 ];
             case 'SWITCH':
+            case 'SWITCH_TIMED':
                 return [
                     'v' => $r6($vof('a', 'b')),
-                    'i' => $p['closed'] === 1 ? $r6($vof('a', 'b') / self::R_SWITCH_CLOSED) : 0,
+                    'i' => self::switch_closed($node, $tran) ? $r6($vof('a', 'b') / self::R_SWITCH_CLOSED) : 0,
                 ];
             case 'SWITCH_SPDT':
                 $to = $p['pos'] === 0 ? 'a' : 'b';
@@ -915,7 +1073,8 @@ class dc_simulator {
                 $states['fuses'],
                 null,
                 $states['nl'],
-                $shunt
+                $shunt,
+                $states['tran'] ?? null
             );
             if ($sol === null) {
                 return ['sol' => null, 'noconv' => false, 'problem' => ''];
@@ -975,87 +1134,138 @@ class dc_simulator {
     }
 
     /**
-     * Solve a validated DC circuit.
+     * Net structure and branch rows of a circuit. A transient run has no branch row for inductors (companion model).
      *
-     * @param array $circuit validated DC circuit
-     * @return array status, voltages, currents, powers, pinVoltages, leds, lamps, fuses, resistances, semis and problem
+     * @param array $circuit validated circuit
+     * @param bool $transient true when the inductors use the companion model
+     * @return array|null pinnet, netcount, branches, branchidx, or null without a ground
      */
-    public static function solve(array $circuit): array {
-        $empty = static fn(string $status): array => [
-            'status' => $status, 'voltages' => [], 'currents' => [], 'powers' => [], 'pinVoltages' => [],
-            'leds' => [], 'lamps' => [], 'fuses' => [], 'resistances' => [], 'semis' => [], 'problem' => '',
-        ];
+    public static function prepare(array $circuit, bool $transient = false): ?array {
         $nets = self::build_nets($circuit);
         if (!$nets['hasGround']) {
-            return $empty('no_ground');
+            return null;
         }
-        $pinnet = $nets['pinNet'];
-        $netcount = $nets['netCount'];
         $branches = [];
-        $leds = [];
-        $fuses = [];
         foreach ($circuit['nodes'] as $node) {
-            if (isset(self::BRANCH_PINS[$node['type']])) {
+            if (isset(self::BRANCH_PINS[$node['type']]) && !($transient && $node['type'] === 'INDUCTOR')) {
                 $branches[] = $node;
-            } else if ($node['type'] === 'LED') {
-                $leds[$node['id']] = false;
-            } else if ($node['type'] === 'FUSE') {
-                $fuses[$node['id']] = false;
             }
         }
-        $nl = [];
+        $branchidx = [];
+        foreach ($branches as $i => $node) {
+            $branchidx[$node['id']] = $nets['netCount'] + $i;
+        }
+        return [
+            'pinnet' => $nets['pinNet'], 'netcount' => $nets['netCount'], 'branches' => $branches, 'branchidx' => $branchidx,
+        ];
+    }
+
+    /**
+     * Initial LED, fuse and semiconductor states of a circuit.
+     *
+     * @param array $circuit validated circuit
+     * @return array leds, fuses and nl
+     */
+    public static function new_states(array $circuit): array {
+        $states = ['leds' => [], 'fuses' => [], 'nl' => []];
         foreach ($circuit['nodes'] as $node) {
-            if (isset(semi_models::PINS[$node['type']])) {
+            if ($node['type'] === 'LED') {
+                $states['leds'][$node['id']] = false;
+            } else if ($node['type'] === 'FUSE') {
+                $states['fuses'][$node['id']] = false;
+            } else if (isset(semi_models::PINS[$node['type']])) {
                 $two = in_array($node['type'], ['NPN', 'PNP', 'NMOS', 'PMOS'], true);
-                $nl[$node['id']] = $two ? [0.0, 0.0] : [0.0];
+                $states['nl'][$node['id']] = $two ? [0.0, 0.0] : [0.0];
             }
         }
-        $maxiter = max(20, 2 * (count($leds) + count($fuses)) + 4);
+        return $states;
+    }
+
+    /**
+     * Find the state-consistent solution of one solve (DC, or one transient time point).
+     *
+     * @param array $circuit validated circuit
+     * @param array $setup result of prepare()
+     * @param array $states leds, fuses, nl and optional tran (by reference, updated in place)
+     * @return array status (ok, short_circuit, no_convergence, open_circuit), sol and problem
+     */
+    public static function settle(array $circuit, array $setup, array &$states): array {
+        $pinnet = $setup['pinnet'];
+        $netcount = $setup['netcount'];
+        $branches = $setup['branches'];
+        $maxiter = max(20, 2 * (count($states['leds']) + count($states['fuses'])) + 4);
         $sol = null;
         for ($iter = 0; $iter < $maxiter; $iter++) {
-            if ($nl) {
-                $states = ['leds' => $leds, 'fuses' => $fuses, 'nl' => $nl];
+            if ($states['nl']) {
                 $ctx = ['pinnet' => $pinnet, 'netcount' => $netcount, 'branches' => $branches];
                 $r = self::solve_nonlinear($circuit, $ctx, $states);
-                $nl = $states['nl'];
                 if ($r['noconv']) {
-                    $res = $empty('no_convergence');
-                    $res['problem'] = $r['problem'];
-                    return $res;
+                    return ['status' => 'no_convergence', 'sol' => null, 'problem' => $r['problem']];
                 }
                 $sol = $r['sol'];
             } else {
-                $sol = self::solve_step($circuit, $pinnet, $netcount, $branches, $leds, $fuses);
+                $sol = self::solve_step(
+                    $circuit,
+                    $pinnet,
+                    $netcount,
+                    $branches,
+                    $states['leds'],
+                    $states['fuses'],
+                    null,
+                    null,
+                    0.0,
+                    $states['tran'] ?? null
+                );
             }
             if ($sol === null) {
-                return $empty('short_circuit');
+                return ['status' => 'short_circuit', 'sol' => null, 'problem' => ''];
             }
-            if (!self::update_states($circuit, $pinnet, $sol, $leds, $fuses)) {
+            if (!self::update_states($circuit, $pinnet, $sol, $states['leds'], $states['fuses'])) {
                 break;
             }
         }
         for ($i = 0; $i < $netcount; $i++) {
             if (abs($sol[$i]) > self::OPEN_VOLTAGE) {
-                return $empty('open_circuit');
+                return ['status' => 'open_circuit', 'sol' => null, 'problem' => ''];
             }
         }
-        $branchidx = [];
-        foreach ($branches as $i => $node) {
-            $branchidx[$node['id']] = $netcount + $i;
-        }
+        return ['status' => 'ok', 'sol' => $sol, 'problem' => ''];
+    }
+
+    /**
+     * Voltages, currents, powers and states of every part from a solution of settle().
+     *
+     * @param array $circuit validated circuit
+     * @param array $setup result of prepare()
+     * @param array $states leds, fuses and optional tran
+     * @param array $sol solution vector
+     * @return array result with status ok
+     */
+    public static function collect(array $circuit, array $setup, array $states, array $sol): array {
+        $pinnet = $setup['pinnet'];
+        $tran = $states['tran'] ?? null;
+        $leds = $states['leds'];
+        $fuses = $states['fuses'];
         $pinvoltages = [];
         foreach ($pinnet as $key => $net) {
             $pinvoltages[$key] = self::round6($net === 0 ? 0.0 : $sol[$net - 1]);
         }
-        $out = $empty('ok');
-        $out['pinVoltages'] = $pinvoltages;
-        $rctx = ['pinnet' => $pinnet, 'netcount' => $netcount, 'branches' => $branches, 'leds' => $leds, 'fuses' => $fuses];
+        $out = [
+            'status' => 'ok', 'voltages' => [], 'currents' => [], 'powers' => [], 'pinVoltages' => $pinvoltages,
+            'leds' => [], 'lamps' => [], 'fuses' => [], 'resistances' => [], 'semis' => [], 'problem' => '',
+        ];
+        $rctx = [
+            'pinnet' => $pinnet, 'netcount' => $setup['netcount'], 'branches' => $setup['branches'], 'leds' => $leds,
+            'fuses' => $fuses,
+        ];
         foreach ($circuit['nodes'] as $node) {
             if ($node['type'] === 'OHMMETER') {
-                $out['resistances'][$node['id']] = self::measure_resistance($circuit, $node, $rctx);
+                if ($tran === null) {
+                    $out['resistances'][$node['id']] = self::measure_resistance($circuit, $node, $rctx);
+                }
                 continue;
             }
-            $r = self::read_part($node, $pinnet, $sol, $branchidx, $leds, $fuses);
+            $r = self::read_part($node, $pinnet, $sol, $setup['branchidx'], $leds, $fuses, $tran);
             if ($r === null) {
                 continue;
             }
@@ -1083,6 +1293,31 @@ class dc_simulator {
             }
         }
         return $out;
+    }
+
+    /**
+     * Solve a validated DC circuit.
+     *
+     * @param array $circuit validated DC circuit
+     * @return array status, voltages, currents, powers, pinVoltages, leds, lamps, fuses, resistances, semis and problem
+     */
+    public static function solve(array $circuit): array {
+        $empty = static fn(string $status): array => [
+            'status' => $status, 'voltages' => [], 'currents' => [], 'powers' => [], 'pinVoltages' => [],
+            'leds' => [], 'lamps' => [], 'fuses' => [], 'resistances' => [], 'semis' => [], 'problem' => '',
+        ];
+        $setup = self::prepare($circuit);
+        if ($setup === null) {
+            return $empty('no_ground');
+        }
+        $states = self::new_states($circuit);
+        $r = self::settle($circuit, $setup, $states);
+        if ($r['status'] !== 'ok') {
+            $res = $empty($r['status']);
+            $res['problem'] = $r['problem'];
+            return $res;
+        }
+        return self::collect($circuit, $setup, $states, $r['sol']);
     }
 
     /**
