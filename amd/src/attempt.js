@@ -51,7 +51,7 @@ function parseCircuit(text) {
 /**
  * Mount the workspace of one question.
  *
- * @param {{containerId: string, inputId: string, startCircuit: string, readOnly: boolean, analyzer: boolean}} config
+ * @param {{containerId: string, inputId: string, readOnly: boolean, analyzer: boolean}} config
  */
 export async function init(config) {
     const container = document.getElementById(config.containerId);
@@ -60,7 +60,7 @@ export async function init(config) {
         return;
     }
     await load();
-    const circuit = parseCircuit(input.value) || parseCircuit(config.startCircuit) ||
+    const circuit = parseCircuit(input.value) || parseCircuit(container.dataset.startcircuit) ||
         {schema: 'electrolab-v1', nodes: [], wires: []};
     // The starting circuit decides what is locked and which components are allowed; keep them in an answer that
     // was saved earlier, the server restores them anyway.

@@ -49,11 +49,14 @@ class qtype_electrolab_renderer extends qtype_with_combined_feedback_renderer {
             'id' => $containerid . '-input',
             'value' => $current,
         ]);
-        $output .= html_writer::tag('div', '', ['id' => $containerid, 'class' => 'qtype-electrolab-mount']);
+        $output .= html_writer::tag('div', '', [
+            'id' => $containerid,
+            'class' => 'qtype-electrolab-mount',
+            'data-startcircuit' => $question->startcircuit,
+        ]);
         $this->page->requires->js_call_amd('qtype_electrolab/attempt', 'init', [[
             'containerId' => $containerid,
             'inputId' => $containerid . '-input',
-            'startCircuit' => $question->startcircuit,
             'readOnly' => !empty($options->readonly),
             'analyzer' => !empty($question->showanalyzer),
         ]]);
