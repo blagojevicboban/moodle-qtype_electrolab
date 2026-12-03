@@ -1,0 +1,144 @@
+{
+  "name": "darlington",
+  "description": "Darlington pair: two base-emitter drops and a very high current gain",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Dar"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 10
+        }
+      },
+      {
+        "id": "rb",
+        "type": "RESISTOR",
+        "label": "RB",
+        "props": {
+          "resistance": 1000000
+        }
+      },
+      {
+        "id": "rc",
+        "type": "RESISTOR",
+        "label": "RC",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "q1",
+        "type": "NPN",
+        "label": "Q1",
+        "props": {}
+      },
+      {
+        "id": "q2",
+        "type": "NPN",
+        "label": "Q2",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "rb:a"
+      },
+      {
+        "id": "w2",
+        "from": "rb:b",
+        "to": "q1:b"
+      },
+      {
+        "id": "w3",
+        "from": "q1:c",
+        "to": "q2:c"
+      },
+      {
+        "id": "w4",
+        "from": "q1:e",
+        "to": "q2:b"
+      },
+      {
+        "id": "w5",
+        "from": "q2:e",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w6",
+        "from": "v1:p",
+        "to": "rc:a"
+      },
+      {
+        "id": "w7",
+        "from": "rc:b",
+        "to": "q1:c"
+      },
+      {
+        "id": "w8",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 10,
+      "rb": 8.692582,
+      "rc": 9.221866,
+      "q1": 0.065788,
+      "q2": 0.778134
+    },
+    "currents": {
+      "v1": 0.009231,
+      "rb": 0.000009,
+      "rc": 0.009222,
+      "q1": 0.000082699,
+      "q2": 0.009139167
+    },
+    "powers": {
+      "v1": 0.09231,
+      "rb": 0.000078,
+      "rc": 0.085044,
+      "q1": 0.000010613,
+      "q2": 0.007176598
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "semis": {
+      "q1": {
+        "ib": 0.000008693,
+        "ic": 0.000082699,
+        "ie": 0.000091392,
+        "vbe": 0.595072,
+        "vce": 0.065788,
+        "beta": 9.514,
+        "region": "saturation"
+      },
+      "q2": {
+        "ib": 0.000091392,
+        "ic": 0.009139167,
+        "ie": 0.009230559,
+        "vbe": 0.712346,
+        "vce": 0.778134,
+        "beta": 100,
+        "region": "active"
+      }
+    }
+  }
+}

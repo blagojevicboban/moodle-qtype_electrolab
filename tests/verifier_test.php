@@ -323,4 +323,39 @@ final class verifier_test extends \basic_testcase {
         ]]];
         $this->assertSame('error_check_params', verifier::validate_checks($bad)['key']);
     }
+
+    /**
+     * Phase S metrics: operating region and a semiconductor operating-point value.
+     */
+    public function test_semiconductor_metrics(): void {
+        $template = [
+            'schema' => 'electrolab-v1',
+            'nodes' => [
+                ['id' => 'v1', 'type' => 'VOLTAGE_SOURCE', 'locked' => true, 'props' => ['voltage' => 5]],
+                ['id' => 'r1', 'type' => 'RESISTOR', 'locked' => true, 'props' => ['resistance' => 330]],
+                ['id' => 'd1', 'type' => 'DIODE', 'locked' => true,
+                    'props' => ['is' => 2.52e-9, 'n' => 1.752, 'maxCurrent' => 0.2, 'temp' => 27]],
+                ['id' => 'gnd', 'type' => 'GROUND', 'locked' => true],
+            ],
+            'wires' => [],
+        ];
+        $answer = $template;
+        $answer['wires'] = [
+            ['id' => 'w1', 'from' => 'v1:p', 'to' => 'r1:a'],
+            ['id' => 'w2', 'from' => 'r1:b', 'to' => 'd1:a'],
+            ['id' => 'w3', 'from' => 'd1:k', 'to' => 'v1:n'],
+            ['id' => 'w4', 'from' => 'v1:n', 'to' => 'gnd:gnd'],
+        ];
+        $checks = [[
+            'type' => 'dc_measure',
+            'expectations' => [
+                ['node' => 'd1', 'metric' => 'region', 'expected' => 'forward'],
+                ['node' => 'd1', 'metric' => 'voltage', 'expected' => 0.7, 'tolerance' => 0.05],
+            ],
+        ]];
+        $this->assertNull(verifier::validate_checks($checks, $template));
+        $this->assertEquals(1.0, verifier::grade($template, $checks, json_encode($answer))['fraction']);
+        $checks[0]['expectations'][0]['expected'] = 'reverse';
+        $this->assertEquals(0.0, verifier::grade($template, $checks, json_encode($answer))['fraction']);
+    }
 }

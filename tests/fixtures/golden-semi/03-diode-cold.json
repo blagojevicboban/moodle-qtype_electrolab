@@ -1,0 +1,92 @@
+{
+  "name": "diode-cold",
+  "description": "The same diode at -40 C has a higher forward voltage",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "D"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 5
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 330
+        }
+      },
+      {
+        "id": "d1",
+        "type": "DIODE",
+        "label": "D1",
+        "props": {
+          "temp": -40
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "d1:a"
+      },
+      {
+        "id": "w3",
+        "from": "d1:k",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 5,
+      "r1": 4.19374,
+      "d1": 0.80626
+    },
+    "currents": {
+      "v1": 0.012708,
+      "r1": 0.012708,
+      "d1": 0.012708302
+    },
+    "powers": {
+      "v1": 0.06354,
+      "r1": 0.053294,
+      "d1": 0.010246201
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "semis": {
+      "d1": {
+        "region": "forward",
+        "overload": false
+      }
+    }
+  }
+}

@@ -42,6 +42,7 @@ class verifier {
     /** @var string[] Metrics of a dc_measure expectation. */
     public const METRICS = [
         'voltage', 'current', 'power', 'resistance', 'pin_voltage', 'led_lit', 'led_safe', 'fuse_blown', 'lamp_lit', 'lamp_safe',
+        'region', 'semi_value',
     ];
 
     /**
@@ -337,6 +338,12 @@ class verifier {
                 $ok = ($solved['lamps'][$id]['brightness'] > 0.01) === (bool) $exp['expected'];
             } else if ($metric === 'lamp_safe' && isset($solved['lamps'][$id])) {
                 $ok = (!$solved['lamps'][$id]['overload']) === (bool) $exp['expected'];
+            } else if ($metric === 'region' && isset($solved['semis'][$id]['region'])) {
+                $ok = $solved['semis'][$id]['region'] === (string) $exp['expected'];
+            } else if ($metric === 'semi_value') {
+                [$part, $key] = array_pad(explode(':', $id, 2), 2, '');
+                $value = $solved['semis'][$part][$key] ?? null;
+                $ok = is_numeric($value) && self::within((float) $value, (float) $exp['expected'], $exp, $defaulttol);
             }
             $passed += $ok ? 1 : 0;
         }

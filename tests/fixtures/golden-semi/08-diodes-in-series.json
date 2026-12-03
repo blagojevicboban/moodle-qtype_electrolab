@@ -1,0 +1,108 @@
+{
+  "name": "diodes-in-series",
+  "description": "Two diodes in series drop about 1.4 V",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "D2"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 5
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 330
+        }
+      },
+      {
+        "id": "d1",
+        "type": "DIODE",
+        "label": "D1",
+        "props": {}
+      },
+      {
+        "id": "d2",
+        "type": "DIODE",
+        "label": "D2",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "d1:a"
+      },
+      {
+        "id": "w3",
+        "from": "d1:k",
+        "to": "d2:a"
+      },
+      {
+        "id": "w4",
+        "from": "d2:k",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 5,
+      "r1": 3.614716,
+      "d1": 0.692642,
+      "d2": 0.692642
+    },
+    "currents": {
+      "v1": 0.010954,
+      "r1": 0.010954,
+      "d1": 0.010953686,
+      "d2": 0.010953686
+    },
+    "powers": {
+      "v1": 0.05477,
+      "r1": 0.039596,
+      "d1": 0.007586981,
+      "d2": 0.007586981
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "semis": {
+      "d1": {
+        "region": "forward",
+        "overload": false
+      },
+      "d2": {
+        "region": "forward",
+        "overload": false
+      }
+    }
+  }
+}

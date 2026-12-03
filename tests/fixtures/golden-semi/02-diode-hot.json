@@ -1,0 +1,92 @@
+{
+  "name": "diode-hot",
+  "description": "The same diode at 100 C has a lower forward voltage",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "D"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 5
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 330
+        }
+      },
+      {
+        "id": "d1",
+        "type": "DIODE",
+        "label": "D1",
+        "props": {
+          "temp": 100
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "d1:a"
+      },
+      {
+        "id": "w3",
+        "from": "d1:k",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 5,
+      "r1": 4.418551,
+      "d1": 0.581449
+    },
+    "currents": {
+      "v1": 0.01339,
+      "r1": 0.01339,
+      "d1": 0.013389549
+    },
+    "powers": {
+      "v1": 0.06695,
+      "r1": 0.059164,
+      "d1": 0.007785339
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "semis": {
+      "d1": {
+        "region": "forward",
+        "overload": false
+      }
+    }
+  }
+}

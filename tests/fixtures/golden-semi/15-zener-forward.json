@@ -1,0 +1,90 @@
+{
+  "name": "zener-forward",
+  "description": "A Zener connected the other way is an ordinary forward diode",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Zf"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 5
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 330
+        }
+      },
+      {
+        "id": "z1",
+        "type": "ZENER",
+        "label": "Z1",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "z1:a"
+      },
+      {
+        "id": "w3",
+        "from": "z1:k",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 5,
+      "r1": 4.299497,
+      "z1": 0.700503
+    },
+    "currents": {
+      "v1": 0.013029,
+      "r1": 0.013029,
+      "z1": 0.013028778
+    },
+    "powers": {
+      "v1": 0.065145,
+      "r1": 0.056018,
+      "z1": 0.009126703
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "semis": {
+      "z1": {
+        "region": "forward",
+        "overload": false
+      }
+    }
+  }
+}

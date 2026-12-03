@@ -1,0 +1,32 @@
+{
+  "name": "invalid-bjt-beta",
+  "description": "A current gain below 5 is rejected with bad_prop",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Bad"
+    },
+    "nodes": [
+      {
+        "id": "q1",
+        "type": "NPN",
+        "label": "Q1",
+        "props": {
+          "bf": 1
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": []
+  },
+  "run": {
+    "type": "validate"
+  },
+  "expected": {
+    "valid": false,
+    "error": "bad_prop"
+  }
+}

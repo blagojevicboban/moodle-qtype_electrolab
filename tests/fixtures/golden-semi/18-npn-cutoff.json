@@ -1,0 +1,116 @@
+{
+  "name": "npn-cutoff",
+  "description": "Without base drive the transistor is cut off",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Qc"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 10
+        }
+      },
+      {
+        "id": "rb",
+        "type": "RESISTOR",
+        "label": "RB",
+        "props": {
+          "resistance": 10000
+        }
+      },
+      {
+        "id": "rc",
+        "type": "RESISTOR",
+        "label": "RC",
+        "props": {
+          "resistance": 4700
+        }
+      },
+      {
+        "id": "q1",
+        "type": "NPN",
+        "label": "Q1",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "rb:b",
+        "to": "q1:b"
+      },
+      {
+        "id": "w2",
+        "from": "rb:a",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w3",
+        "from": "q1:e",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "v1:p",
+        "to": "rc:a"
+      },
+      {
+        "id": "w5",
+        "from": "rc:b",
+        "to": "q1:c"
+      },
+      {
+        "id": "w6",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 10,
+      "rb": 0,
+      "rc": 0,
+      "q1": 10
+    },
+    "currents": {
+      "v1": 0,
+      "rb": 0,
+      "rc": 0,
+      "q1": 0
+    },
+    "powers": {
+      "v1": 0,
+      "rb": 0,
+      "rc": 0,
+      "q1": 0
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "semis": {
+      "q1": {
+        "ib": 0,
+        "ic": 0,
+        "ie": 0,
+        "vbe": 0,
+        "vce": 10,
+        "beta": null,
+        "region": "cutoff"
+      }
+    }
+  }
+}

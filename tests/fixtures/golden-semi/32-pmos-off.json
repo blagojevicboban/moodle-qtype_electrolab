@@ -1,0 +1,113 @@
+{
+  "name": "pmos-off",
+  "description": "PMOS with its gate at the source voltage is off",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "M"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 10
+        }
+      },
+      {
+        "id": "vg",
+        "type": "VOLTAGE_SOURCE",
+        "label": "VG",
+        "props": {
+          "voltage": 10
+        }
+      },
+      {
+        "id": "rd",
+        "type": "RESISTOR",
+        "label": "RD",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "m1",
+        "type": "PMOS",
+        "label": "M1",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "m1:s"
+      },
+      {
+        "id": "w2",
+        "from": "m1:d",
+        "to": "rd:a"
+      },
+      {
+        "id": "w3",
+        "from": "rd:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "m1:g",
+        "to": "vg:p"
+      },
+      {
+        "id": "w5",
+        "from": "vg:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w6",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 10,
+      "vg": 10,
+      "rd": 0,
+      "m1": 10
+    },
+    "currents": {
+      "v1": 0,
+      "vg": 0,
+      "rd": 0,
+      "m1": 0
+    },
+    "powers": {
+      "v1": 0,
+      "vg": 0,
+      "rd": 0,
+      "m1": 0
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "semis": {
+      "m1": {
+        "id": 0,
+        "vgs": 0,
+        "vds": 10,
+        "region": "cutoff"
+      }
+    }
+  }
+}

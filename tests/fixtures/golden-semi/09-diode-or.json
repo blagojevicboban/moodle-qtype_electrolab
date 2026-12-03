@@ -1,0 +1,129 @@
+{
+  "name": "diode-or",
+  "description": "Diode OR gate: the higher input wins minus one diode drop",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Dor"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 5
+        }
+      },
+      {
+        "id": "v2",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V2",
+        "props": {
+          "voltage": 3
+        }
+      },
+      {
+        "id": "d1",
+        "type": "DIODE",
+        "label": "D1",
+        "props": {}
+      },
+      {
+        "id": "d2",
+        "type": "DIODE",
+        "label": "D2",
+        "props": {}
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "d1:a"
+      },
+      {
+        "id": "w2",
+        "from": "v2:p",
+        "to": "d2:a"
+      },
+      {
+        "id": "w3",
+        "from": "d1:k",
+        "to": "r1:a"
+      },
+      {
+        "id": "w4",
+        "from": "d2:k",
+        "to": "r1:a"
+      },
+      {
+        "id": "w5",
+        "from": "r1:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w6",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w7",
+        "from": "v2:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 5,
+      "v2": 3,
+      "d1": 0.650785,
+      "d2": -1.349215,
+      "r1": 4.349215
+    },
+    "currents": {
+      "v1": 0.004349,
+      "v2": 0,
+      "d1": 0.004349218,
+      "d2": -3e-9,
+      "r1": 0.004349
+    },
+    "powers": {
+      "v1": 0.021745,
+      "v2": 0,
+      "d1": 0.002830405,
+      "d2": 3e-9,
+      "r1": 0.018915
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "semis": {
+      "d1": {
+        "region": "forward",
+        "overload": false
+      },
+      "d2": {
+        "region": "reverse",
+        "overload": false
+      }
+    }
+  }
+}

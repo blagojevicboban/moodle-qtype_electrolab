@@ -56,6 +56,14 @@ class dc_simulator {
     private const OPEN_VOLTAGE = 1e6;
     /** @var float An ohmmeter reading above this many ohms means its pins are not connected. */
     private const OHM_OPEN = 1e9;
+    /** @var int Newton iteration limit per solve. */
+    private const MAX_NEWTON = 100;
+    /** @var float Absolute junction voltage tolerance of the Newton loop. */
+    private const VNTOL = 1e-9;
+    /** @var float Relative junction voltage tolerance of the Newton loop. */
+    private const RELTOL = 1e-9;
+    /** @var float Diode current above which it is reported as forward biased. */
+    private const FORWARD_CURRENT = 1e-5;
 
     /** @var array<string, string[]> Pins of every DC component type. */
     public const DC_PINS = [
@@ -73,6 +81,7 @@ class dc_simulator {
         'AMMETER' => ['p', 'n'],
         'WATTMETER' => ['vp', 'vn', 'ip', 'in'],
         'OHMMETER' => ['p', 'n'],
+        ...semi_models::PINS,
     ];
 
     /** @var array<string, string[]> Parts that need a branch current row in the MNA matrix. */
@@ -133,6 +142,13 @@ class dc_simulator {
                 'maxCurrent' => array_key_exists('maxCurrent', $p) ? $p['maxCurrent'] : 0.03,
             ];
         }
+        if (isset(semi_models::DEFAULTS[$type])) {
+            $out = [];
+            foreach (semi_models::DEFAULTS[$type] as $key => $default) {
+                $out[$key] = array_key_exists($key, $p) ? $p[$key] : $default;
+            }
+            return $out;
+        }
         return [];
     }
 
@@ -192,6 +208,13 @@ class dc_simulator {
                 && self::in_range($p['rOn'], 1.0, 10000.0)
                 && self::in_range($p['maxCurrent'], 0.001, 1.0);
             return $ok ? null : 'bad_prop';
+        }
+        if (isset(semi_models::RANGES[$type])) {
+            foreach (semi_models::RANGES[$type] as $key => $range) {
+                if (!self::in_range($p[$key], (float) $range[0], (float) $range[1])) {
+                    return 'bad_prop';
+                }
+            }
         }
         return null;
     }
@@ -263,6 +286,20 @@ class dc_simulator {
      */
     private static function round6(float $v) {
         $r = round($v, 6);
+        if ($r == 0.0) {
+            return 0;
+        }
+        return $r == (int) $r ? (int) $r : $r;
+    }
+
+    /**
+     * Round to 9 decimal places (currents of semiconductors) and normalise -0.0 to 0.
+     *
+     * @param float $v value
+     * @return float|int
+     */
+    private static function round9(float $v) {
+        $r = round($v, 9);
         if ($r == 0.0) {
             return 0;
         }
@@ -425,6 +462,89 @@ class dc_simulator {
     }
 
     /**
+     * Stamp one row of a nonlinear device: current into the terminal at net row = ieq + sum g * (V_p - V_n).
+     *
+     * @param array $a MNA matrix (by reference)
+     * @param array $b right-hand side (by reference)
+     * @param int $row net index of the terminal (0 = ground, nothing to stamp)
+     * @param array $terms list of ['p' => net, 'n' => net, 'g' => conductance]
+     * @param float $ieq constant part of the linearised current
+     */
+    private static function stamp_terminal(array &$a, array &$b, int $row, array $terms, float $ieq): void {
+        if ($row <= 0) {
+            return;
+        }
+        foreach ($terms as $t) {
+            if ($t['p'] > 0) {
+                $a[$row - 1][$t['p'] - 1] += $t['g'];
+            }
+            if ($t['n'] > 0) {
+                $a[$row - 1][$t['n'] - 1] -= $t['g'];
+            }
+        }
+        $b[$row - 1] -= $ieq;
+    }
+
+    /**
+     * Polarity of a transistor: +1 for NPN and NMOS, -1 for PNP and PMOS.
+     *
+     * @param string $type part type
+     * @return int
+     */
+    private static function polarity(string $type): int {
+        return ($type === 'PNP' || $type === 'PMOS') ? -1 : 1;
+    }
+
+    /**
+     * Stamp the Newton companion model of a diode, bipolar or field-effect transistor.
+     *
+     * @param array $a MNA matrix (by reference)
+     * @param array $b right-hand side (by reference)
+     * @param array $node circuit node
+     * @param callable $net pin name to net index
+     * @param array $v junction voltages the model is linearised at
+     */
+    private static function stamp_semi(array &$a, array &$b, array $node, callable $net, array $v): void {
+        $p = self::props($node);
+        $type = $node['type'];
+        $s = self::polarity($type);
+        if ($type === 'DIODE' || $type === 'SCHOTTKY' || $type === 'ZENER') {
+            [$i, $g] = semi_models::diode_eval($type, $p, $v[0]);
+            self::stamp_conductance($a, $net('a'), $net('k'), $g);
+            self::stamp_current($b, $net('a'), $net('k'), -($i - $g * $v[0]));
+        } else if ($type === 'NPN' || $type === 'PNP') {
+            $ev = semi_models::bjt_eval($p, $v[0], $v[1]);
+            $nb = $net('b');
+            $nc = $net('c');
+            $ne = $net('e');
+            $ieqc = $s * ($ev['ic'] - $ev['dIcBe'] * $v[0] - $ev['dIcBc'] * $v[1]);
+            $ieqb = $s * ($ev['ib'] - $ev['dIbBe'] * $v[0] - $ev['dIbBc'] * $v[1]);
+            self::stamp_terminal($a, $b, $nc, [
+                ['p' => $nb, 'n' => $ne, 'g' => $ev['dIcBe']], ['p' => $nb, 'n' => $nc, 'g' => $ev['dIcBc']],
+            ], $ieqc);
+            self::stamp_terminal($a, $b, $nb, [
+                ['p' => $nb, 'n' => $ne, 'g' => $ev['dIbBe']], ['p' => $nb, 'n' => $nc, 'g' => $ev['dIbBc']],
+            ], $ieqb);
+            self::stamp_terminal($a, $b, $ne, [
+                ['p' => $nb, 'n' => $ne, 'g' => -($ev['dIcBe'] + $ev['dIbBe'])],
+                ['p' => $nb, 'n' => $nc, 'g' => -($ev['dIcBc'] + $ev['dIbBc'])],
+            ], -($ieqc + $ieqb));
+        } else {
+            $ev = semi_models::mos_eval($p, $v[0], $v[1]);
+            $ng = $net('g');
+            $nd = $net('d');
+            $ns = $net('s');
+            $ieq = $s * ($ev['ids'] - $ev['gm'] * $v[0] - $ev['gds'] * $v[1]);
+            self::stamp_terminal($a, $b, $nd, [
+                ['p' => $ng, 'n' => $ns, 'g' => $ev['gm']], ['p' => $nd, 'n' => $ns, 'g' => $ev['gds']],
+            ], $ieq);
+            self::stamp_terminal($a, $b, $ns, [
+                ['p' => $ng, 'n' => $ns, 'g' => -$ev['gm']], ['p' => $nd, 'n' => $ns, 'g' => -$ev['gds']],
+            ], -$ieq);
+        }
+    }
+
+    /**
      * Stamp the conductances and sources of one non-branch part.
      *
      * @param array $a MNA matrix (by reference)
@@ -434,6 +554,7 @@ class dc_simulator {
      * @param array $leds LED conducting state by id
      * @param array $fuses blown fuse state by id
      * @param bool $zero true to leave the independent current sources out (resistance probe)
+     * @param array|null $nl junction voltages of the nonlinear parts by id, or null
      */
     private static function stamp_node(
         array &$a,
@@ -442,7 +563,8 @@ class dc_simulator {
         array $pinnet,
         array $leds,
         array $fuses,
-        bool $zero = false
+        bool $zero = false,
+        ?array $nl = null
     ): void {
         $id = $node['id'];
         $net = static fn(string $pin): int => $pinnet[$id . ':' . $pin];
@@ -484,6 +606,9 @@ class dc_simulator {
                 }
                 break;
             default:
+                if ($nl !== null && !$zero && isset(semi_models::PINS[$node['type']])) {
+                    self::stamp_semi($a, $b, $node, $net, $nl[$id]);
+                }
                 break;
         }
     }
@@ -498,6 +623,8 @@ class dc_simulator {
      * @param array $leds LED conducting state by id
      * @param array $fuses blown fuse state by id
      * @param array|null $probe ['p' => net, 'n' => net] to drive a 1 A test current into with all sources zeroed
+     * @param array|null $nl junction voltages of the nonlinear parts by id, or null when there are none
+     * @param float $shunt extra conductance from every net to ground (Gmin stepping)
      * @return array|null solution vector or null
      */
     private static function solve_step(
@@ -507,16 +634,18 @@ class dc_simulator {
         array $branches,
         array $leds,
         array $fuses,
-        ?array $probe = null
+        ?array $probe = null,
+        ?array $nl = null,
+        float $shunt = 0.0
     ): ?array {
         $size = $netcount + count($branches);
         $a = array_fill(0, $size, array_fill(0, $size, 0.0));
         $b = array_fill(0, $size, 0.0);
         for ($i = 0; $i < $netcount; $i++) {
-            $a[$i][$i] += self::GMIN;
+            $a[$i][$i] += self::GMIN + $shunt;
         }
         foreach ($circuit['nodes'] as $node) {
-            self::stamp_node($a, $b, $node, $pinnet, $leds, $fuses, $probe !== null);
+            self::stamp_node($a, $b, $node, $pinnet, $leds, $fuses, $probe !== null, $nl);
         }
         foreach ($branches as $idx => $node) {
             $row = $netcount + $idx;
@@ -556,6 +685,72 @@ class dc_simulator {
         $netv = static fn(int $net): float => $net === 0 ? 0.0 : $sol[$net - 1];
         $r = $netv($probe['p']) - $netv($probe['n']);
         return abs($r) > self::OHM_OPEN ? null : round(max(0.0, $r), 3);
+    }
+
+    /**
+     * Readings of a diode, bipolar or field-effect transistor at the solved node voltages.
+     *
+     * @param array $node circuit node
+     * @param callable $vof voltage between two named pins of the node
+     * @return array v, i, power and semi (the part specific readings)
+     */
+    private static function read_semi(array $node, callable $vof): array {
+        $p = self::props($node);
+        $type = $node['type'];
+        $s = self::polarity($type);
+        if ($type === 'NPN' || $type === 'PNP') {
+            $vbe = $s * $vof('b', 'e');
+            $vbc = $s * $vof('b', 'c');
+            $vce = $s * $vof('c', 'e');
+            $ev = semi_models::bjt_eval($p, $vbe, $vbc);
+            $ie = $ev['ic'] + $ev['ib'];
+            return [
+                'v' => self::round6($vce),
+                'i' => self::round9($ev['ic']),
+                'power' => self::round9($vbe * $ev['ib'] + $vce * $ev['ic']),
+                'semi' => [
+                    'ib' => self::round9($ev['ib']),
+                    'ic' => self::round9($ev['ic']),
+                    'ie' => self::round9($ie),
+                    'vbe' => self::round6($vbe),
+                    'vce' => self::round6($vce),
+                    'beta' => $ev['ib'] > 1e-12 ? round($ev['ic'] / $ev['ib'], 3) : null,
+                    'region' => semi_models::bjt_region($vbe, $vbc),
+                ],
+            ];
+        }
+        if ($type === 'NMOS' || $type === 'PMOS') {
+            $vgs = $s * $vof('g', 's');
+            $vds = $s * $vof('d', 's');
+            $ev = semi_models::mos_eval($p, $vgs, $vds);
+            return [
+                'v' => self::round6($vds),
+                'i' => self::round9($ev['ids']),
+                'power' => self::round9($vds * $ev['ids']),
+                'semi' => [
+                    'id' => self::round9($ev['ids']),
+                    'vgs' => self::round6($vgs),
+                    'vds' => self::round6($vds),
+                    'region' => $ev['region'],
+                ],
+            ];
+        }
+        $vd = $vof('a', 'k');
+        [$i] = semi_models::diode_eval($type, $p, $vd);
+        $region = 'reverse';
+        if ($i >= self::FORWARD_CURRENT) {
+            $region = 'forward';
+        } else if ($type === 'ZENER' && $i <= -self::FORWARD_CURRENT) {
+            $region = 'breakdown';
+        }
+        $power = $vd * $i;
+        $overload = $type === 'ZENER' ? $power > $p['maxPower'] : $i > $p['maxCurrent'];
+        return [
+            'v' => self::round6($vd),
+            'i' => self::round9($i),
+            'power' => self::round9($power),
+            'semi' => ['region' => $region, 'overload' => $overload],
+        ];
     }
 
     /**
@@ -617,7 +812,7 @@ class dc_simulator {
                 $cur = !empty($leds[$id]) ? max(0.0, ($v - $p['vf']) / $p['rOn']) : 0.0;
                 return ['v' => $r6($v), 'i' => $r6($cur)];
             default:
-                return null;
+                return isset(semi_models::PINS[$node['type']]) ? self::read_semi($node, $vof) : null;
         }
     }
 
@@ -659,15 +854,136 @@ class dc_simulator {
     }
 
     /**
+     * Junction voltages of a nonlinear part, normalised to NPN / NMOS polarity, from a solution vector.
+     *
+     * @param array $node circuit node
+     * @param array $pinnet net index by pin key
+     * @param array $sol solution vector
+     * @return float[]
+     */
+    private static function junction_voltages(array $node, array $pinnet, array $sol): array {
+        $id = $node['id'];
+        $netv = static fn(int $net): float => $net === 0 ? 0.0 : $sol[$net - 1];
+        $vof = static fn(string $pa, string $pb): float => $netv($pinnet[$id . ':' . $pa]) - $netv($pinnet[$id . ':' . $pb]);
+        $s = self::polarity($node['type']);
+        if ($node['type'] === 'NPN' || $node['type'] === 'PNP') {
+            return [$s * $vof('b', 'e'), $s * $vof('b', 'c')];
+        }
+        if ($node['type'] === 'NMOS' || $node['type'] === 'PMOS') {
+            return [$s * $vof('g', 's'), $s * $vof('d', 's')];
+        }
+        return [$vof('a', 'k')];
+    }
+
+    /**
+     * Limit the change of the junction voltages of one part between two Newton iterations.
+     *
+     * @param array $node circuit node
+     * @param float[] $vnew voltages from the latest solution
+     * @param float[] $vold voltages the latest solution was linearised at
+     * @return float[]
+     */
+    private static function limit_junctions(array $node, array $vnew, array $vold): array {
+        $p = self::props($node);
+        if ($node['type'] === 'NPN' || $node['type'] === 'PNP') {
+            return semi_models::bjt_limit($p, $vnew, $vold);
+        }
+        if ($node['type'] === 'NMOS' || $node['type'] === 'PMOS') {
+            return [semi_models::steplim($vnew[0], $vold[0]), semi_models::steplim($vnew[1], $vold[1])];
+        }
+        return [semi_models::diode_limit($node['type'], $p, $vnew[0], $vold[0])];
+    }
+
+    /**
+     * Newton-Raphson iteration of the nonlinear parts for fixed LED and fuse states.
+     *
+     * @param array $circuit validated DC circuit
+     * @param array $base pinnet, netcount, branches
+     * @param array $states leds, fuses and nl (junction voltages by id, updated in place)
+     * @param float $shunt extra conductance from every net to ground
+     * @return array sol (or null), noconv, problem
+     */
+    private static function newton_solve(array $circuit, array $base, array &$states, float $shunt): array {
+        $problem = '';
+        for ($iter = 0; $iter < self::MAX_NEWTON; $iter++) {
+            $sol = self::solve_step(
+                $circuit,
+                $base['pinnet'],
+                $base['netcount'],
+                $base['branches'],
+                $states['leds'],
+                $states['fuses'],
+                null,
+                $states['nl'],
+                $shunt
+            );
+            if ($sol === null) {
+                return ['sol' => null, 'noconv' => false, 'problem' => ''];
+            }
+            $done = true;
+            $worst = 0.0;
+            foreach ($circuit['nodes'] as $node) {
+                if (!isset($states['nl'][$node['id']])) {
+                    continue;
+                }
+                $vold = $states['nl'][$node['id']];
+                $vnew = self::junction_voltages($node, $base['pinnet'], $sol);
+                $vlim = self::limit_junctions($node, $vnew, $vold);
+                foreach ($vnew as $k => $unused) {
+                    $change = abs($vnew[$k] - $vold[$k]);
+                    $tol = self::VNTOL + self::RELTOL * max(abs($vnew[$k]), abs($vold[$k]));
+                    if ($vlim[$k] !== $vnew[$k] || $change > $tol) {
+                        $done = false;
+                        if ($change > $worst) {
+                            $worst = $change;
+                            $problem = $node['id'];
+                        }
+                    }
+                }
+                $states['nl'][$node['id']] = $vlim;
+            }
+            if ($done) {
+                return ['sol' => $sol, 'noconv' => false, 'problem' => ''];
+            }
+        }
+        return ['sol' => null, 'noconv' => true, 'problem' => $problem];
+    }
+
+    /**
+     * Newton solve with Gmin stepping as the fallback when the direct start does not settle.
+     *
+     * @param array $circuit validated DC circuit
+     * @param array $base pinnet, netcount, branches
+     * @param array $states leds, fuses and nl (by reference)
+     * @return array sol (or null), noconv, problem
+     */
+    private static function solve_nonlinear(array $circuit, array $base, array &$states): array {
+        $r = self::newton_solve($circuit, $base, $states, 0.0);
+        if ($r['sol'] !== null || !$r['noconv']) {
+            return $r;
+        }
+        foreach ($states['nl'] as $id => $v) {
+            $states['nl'][$id] = array_fill(0, count($v), 0.0);
+        }
+        for ($e = -2; $e >= -11; $e--) {
+            $r = self::newton_solve($circuit, $base, $states, pow(10, $e));
+            if ($r['sol'] === null) {
+                return $r;
+            }
+        }
+        return self::newton_solve($circuit, $base, $states, 0.0);
+    }
+
+    /**
      * Solve a validated DC circuit.
      *
      * @param array $circuit validated DC circuit
-     * @return array status, voltages, currents, powers, pinVoltages, leds, lamps and fuses
+     * @return array status, voltages, currents, powers, pinVoltages, leds, lamps, fuses, resistances, semis and problem
      */
     public static function solve(array $circuit): array {
         $empty = static fn(string $status): array => [
             'status' => $status, 'voltages' => [], 'currents' => [], 'powers' => [], 'pinVoltages' => [],
-            'leds' => [], 'lamps' => [], 'fuses' => [], 'resistances' => [],
+            'leds' => [], 'lamps' => [], 'fuses' => [], 'resistances' => [], 'semis' => [], 'problem' => '',
         ];
         $nets = self::build_nets($circuit);
         if (!$nets['hasGround']) {
@@ -687,10 +1003,30 @@ class dc_simulator {
                 $fuses[$node['id']] = false;
             }
         }
+        $nl = [];
+        foreach ($circuit['nodes'] as $node) {
+            if (isset(semi_models::PINS[$node['type']])) {
+                $two = in_array($node['type'], ['NPN', 'PNP', 'NMOS', 'PMOS'], true);
+                $nl[$node['id']] = $two ? [0.0, 0.0] : [0.0];
+            }
+        }
         $maxiter = max(20, 2 * (count($leds) + count($fuses)) + 4);
         $sol = null;
         for ($iter = 0; $iter < $maxiter; $iter++) {
-            $sol = self::solve_step($circuit, $pinnet, $netcount, $branches, $leds, $fuses);
+            if ($nl) {
+                $states = ['leds' => $leds, 'fuses' => $fuses, 'nl' => $nl];
+                $ctx = ['pinnet' => $pinnet, 'netcount' => $netcount, 'branches' => $branches];
+                $r = self::solve_nonlinear($circuit, $ctx, $states);
+                $nl = $states['nl'];
+                if ($r['noconv']) {
+                    $res = $empty('no_convergence');
+                    $res['problem'] = $r['problem'];
+                    return $res;
+                }
+                $sol = $r['sol'];
+            } else {
+                $sol = self::solve_step($circuit, $pinnet, $netcount, $branches, $leds, $fuses);
+            }
             if ($sol === null) {
                 return $empty('short_circuit');
             }
@@ -727,6 +1063,9 @@ class dc_simulator {
             $p = self::props($node);
             $out['voltages'][$id] = $r['v'];
             $out['currents'][$id] = $r['i'];
+            if (isset($r['semi'])) {
+                $out['semis'][$id] = $r['semi'];
+            }
             if (isset($r['power'])) {
                 $out['powers'][$id] = $r['power'];
             } else if (in_array($node['type'], self::POWER_TYPES, true)) {
@@ -772,6 +1111,9 @@ class dc_simulator {
         ];
         if (!empty($res['resistances'])) {
             $out['resistances'] = $res['resistances'];
+        }
+        if (!empty($res['semis'])) {
+            $out['semis'] = $res['semis'];
         }
         return $out;
     }

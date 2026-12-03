@@ -1,0 +1,116 @@
+{
+  "name": "pnp-active",
+  "description": "PNP with the emitter on the positive rail behaves like the NPN circuit",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Q"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 10
+        }
+      },
+      {
+        "id": "rb",
+        "type": "RESISTOR",
+        "label": "RB",
+        "props": {
+          "resistance": 1000000
+        }
+      },
+      {
+        "id": "rc",
+        "type": "RESISTOR",
+        "label": "RC",
+        "props": {
+          "resistance": 4700
+        }
+      },
+      {
+        "id": "q1",
+        "type": "PNP",
+        "label": "Q1",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "q1:e"
+      },
+      {
+        "id": "w2",
+        "from": "q1:b",
+        "to": "rb:a"
+      },
+      {
+        "id": "w3",
+        "from": "rb:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "q1:c",
+        "to": "rc:a"
+      },
+      {
+        "id": "w5",
+        "from": "rc:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w6",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 10,
+      "rb": 9.34663,
+      "rc": 4.39292,
+      "q1": 5.60708
+    },
+    "currents": {
+      "v1": 0.000944,
+      "rb": 0.000009,
+      "rc": 0.000935,
+      "q1": 0.000934664
+    },
+    "powers": {
+      "v1": 0.00944,
+      "rb": 0.000084,
+      "rc": 0.004107,
+      "q1": 0.005246842
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "semis": {
+      "q1": {
+        "ib": 0.000009347,
+        "ic": 0.000934664,
+        "ie": 0.000944011,
+        "vbe": 0.65337,
+        "vce": 5.60708,
+        "beta": 100,
+        "region": "active"
+      }
+    }
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "name": "source-follower",
+  "description": "NMOS source follower: the output sits one threshold plus overdrive below the gate",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Sf"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 12
+        }
+      },
+      {
+        "id": "vg",
+        "type": "VOLTAGE_SOURCE",
+        "label": "VG",
+        "props": {
+          "voltage": 8
+        }
+      },
+      {
+        "id": "rs",
+        "type": "RESISTOR",
+        "label": "RS",
+        "props": {
+          "resistance": 2000
+        }
+      },
+      {
+        "id": "m1",
+        "type": "NMOS",
+        "label": "M1",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "m1:d"
+      },
+      {
+        "id": "w2",
+        "from": "vg:p",
+        "to": "m1:g"
+      },
+      {
+        "id": "w3",
+        "from": "m1:s",
+        "to": "rs:a"
+      },
+      {
+        "id": "w4",
+        "from": "rs:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "vg:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w6",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 12,
+      "vg": 8,
+      "rs": 5.492228,
+      "m1": 6.507772
+    },
+    "currents": {
+      "v1": 0.002746,
+      "vg": 0,
+      "rs": 0.002746,
+      "m1": 0.002746114
+    },
+    "powers": {
+      "v1": 0.032952,
+      "vg": 0,
+      "rs": 0.015082,
+      "m1": 0.017871084
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "semis": {
+      "m1": {
+        "id": 0.002746114,
+        "vgs": 2.507772,
+        "vds": 6.507772,
+        "region": "saturation"
+      }
+    }
+  }
+}

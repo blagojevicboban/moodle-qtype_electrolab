@@ -1,0 +1,143 @@
+{
+  "name": "cmos-inverter-high",
+  "description": "CMOS inverter with a high input gives a low output",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Inv"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 5
+        }
+      },
+      {
+        "id": "vin",
+        "type": "VOLTAGE_SOURCE",
+        "label": "VIN",
+        "props": {
+          "voltage": 5
+        }
+      },
+      {
+        "id": "mp",
+        "type": "PMOS",
+        "label": "MP",
+        "props": {}
+      },
+      {
+        "id": "mn",
+        "type": "NMOS",
+        "label": "MN",
+        "props": {}
+      },
+      {
+        "id": "rl",
+        "type": "RESISTOR",
+        "label": "RL",
+        "props": {
+          "resistance": 100000
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "mp:s"
+      },
+      {
+        "id": "w2",
+        "from": "vin:p",
+        "to": "mp:g"
+      },
+      {
+        "id": "w3",
+        "from": "vin:p",
+        "to": "mn:g"
+      },
+      {
+        "id": "w4",
+        "from": "mp:d",
+        "to": "mn:d"
+      },
+      {
+        "id": "w5",
+        "from": "mn:s",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w6",
+        "from": "mp:d",
+        "to": "rl:a"
+      },
+      {
+        "id": "w7",
+        "from": "rl:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w8",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w9",
+        "from": "vin:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 5,
+      "vin": 5,
+      "mp": 5,
+      "mn": 0,
+      "rl": 0
+    },
+    "currents": {
+      "v1": 0,
+      "vin": 0,
+      "mp": 0,
+      "mn": 0,
+      "rl": 0
+    },
+    "powers": {
+      "v1": 0,
+      "vin": 0,
+      "mp": 0,
+      "mn": 0,
+      "rl": 0
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "semis": {
+      "mp": {
+        "id": 0,
+        "vgs": 0,
+        "vds": 5,
+        "region": "cutoff"
+      },
+      "mn": {
+        "id": 0,
+        "vgs": 5,
+        "vds": 0,
+        "region": "triode"
+      }
+    }
+  }
+}

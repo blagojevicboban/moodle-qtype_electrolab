@@ -1,0 +1,94 @@
+{
+  "name": "diode-1n4007",
+  "description": "A 1N4007 style diode at 1 A drops about 0.9 V",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "D"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 5
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 4
+        }
+      },
+      {
+        "id": "d1",
+        "type": "DIODE",
+        "label": "D1",
+        "props": {
+          "is": 7.02e-9,
+          "n": 1.8,
+          "maxCurrent": 1
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "d1:a"
+      },
+      {
+        "id": "w3",
+        "from": "d1:k",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 5,
+      "r1": 4.124491,
+      "d1": 0.875509
+    },
+    "currents": {
+      "v1": 1.031123,
+      "r1": 1.031123,
+      "d1": 1.031122775
+    },
+    "powers": {
+      "v1": 5.155615,
+      "r1": 4.252858,
+      "d1": 0.902757165
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "semis": {
+      "d1": {
+        "region": "forward",
+        "overload": true
+      }
+    }
+  }
+}

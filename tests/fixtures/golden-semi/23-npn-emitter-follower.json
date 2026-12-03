@@ -1,0 +1,116 @@
+{
+  "name": "npn-emitter-follower",
+  "description": "Emitter follower: output about 0.65 V below the base",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Ef"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 12
+        }
+      },
+      {
+        "id": "vin",
+        "type": "VOLTAGE_SOURCE",
+        "label": "VIN",
+        "props": {
+          "voltage": 5
+        }
+      },
+      {
+        "id": "re",
+        "type": "RESISTOR",
+        "label": "RE",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "q1",
+        "type": "NPN",
+        "label": "Q1",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "q1:c"
+      },
+      {
+        "id": "w2",
+        "from": "vin:p",
+        "to": "q1:b"
+      },
+      {
+        "id": "w3",
+        "from": "q1:e",
+        "to": "re:a"
+      },
+      {
+        "id": "w4",
+        "from": "re:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "vin:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w6",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 12,
+      "vin": 5,
+      "re": 4.307368,
+      "q1": 7.692632
+    },
+    "currents": {
+      "v1": 0.004265,
+      "vin": 0.000043,
+      "re": 0.004307,
+      "q1": 0.004264721
+    },
+    "powers": {
+      "v1": 0.05118,
+      "vin": 0.000215,
+      "re": 0.018552,
+      "q1": 0.032836466
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "semis": {
+      "q1": {
+        "ib": 0.000042647,
+        "ic": 0.004264721,
+        "ie": 0.004307368,
+        "vbe": 0.692632,
+        "vce": 7.692632,
+        "beta": 100,
+        "region": "active"
+      }
+    }
+  }
+}

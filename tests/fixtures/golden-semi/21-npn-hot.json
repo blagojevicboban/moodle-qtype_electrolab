@@ -1,0 +1,118 @@
+{
+  "name": "npn-hot",
+  "description": "Higher temperature raises Ic for the same base resistor",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Q"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 10
+        }
+      },
+      {
+        "id": "rb",
+        "type": "RESISTOR",
+        "label": "RB",
+        "props": {
+          "resistance": 1000000
+        }
+      },
+      {
+        "id": "rc",
+        "type": "RESISTOR",
+        "label": "RC",
+        "props": {
+          "resistance": 4700
+        }
+      },
+      {
+        "id": "q1",
+        "type": "NPN",
+        "label": "Q1",
+        "props": {
+          "temp": 80
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "rb:a"
+      },
+      {
+        "id": "w2",
+        "from": "rb:b",
+        "to": "q1:b"
+      },
+      {
+        "id": "w3",
+        "from": "q1:e",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "v1:p",
+        "to": "rc:a"
+      },
+      {
+        "id": "w5",
+        "from": "rc:b",
+        "to": "q1:c"
+      },
+      {
+        "id": "w6",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 10,
+      "rb": 9.441798,
+      "rc": 4.43765,
+      "q1": 5.56235
+    },
+    "currents": {
+      "v1": 0.000954,
+      "rb": 0.000009,
+      "rc": 0.000944,
+      "q1": 0.000944181
+    },
+    "powers": {
+      "v1": 0.00954,
+      "rb": 0.000085,
+      "rc": 0.004189,
+      "q1": 0.005257135
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "semis": {
+      "q1": {
+        "ib": 0.000009442,
+        "ic": 0.000944181,
+        "ie": 0.000953623,
+        "vbe": 0.558202,
+        "vce": 5.56235,
+        "beta": 100,
+        "region": "active"
+      }
+    }
+  }
+}

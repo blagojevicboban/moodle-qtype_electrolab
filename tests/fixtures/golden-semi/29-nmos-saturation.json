@@ -1,0 +1,113 @@
+{
+  "name": "nmos-saturation",
+  "description": "Gate at 2.5 V: the NMOS stays in saturation and follows the square law (2.5 mA)",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "M"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 10
+        }
+      },
+      {
+        "id": "vg",
+        "type": "VOLTAGE_SOURCE",
+        "label": "VG",
+        "props": {
+          "voltage": 2.5
+        }
+      },
+      {
+        "id": "rd",
+        "type": "RESISTOR",
+        "label": "RD",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "m1",
+        "type": "NMOS",
+        "label": "M1",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "rd:a"
+      },
+      {
+        "id": "w2",
+        "from": "rd:b",
+        "to": "m1:d"
+      },
+      {
+        "id": "w3",
+        "from": "m1:s",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "vg:p",
+        "to": "m1:g"
+      },
+      {
+        "id": "w5",
+        "from": "vg:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w6",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 10,
+      "vg": 2.5,
+      "rd": 2.682927,
+      "m1": 7.317073
+    },
+    "currents": {
+      "v1": 0.002683,
+      "vg": 0,
+      "rd": 0.002683,
+      "m1": 0.002682927
+    },
+    "powers": {
+      "v1": 0.02683,
+      "vg": 0,
+      "rd": 0.007198,
+      "m1": 0.019631172
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "semis": {
+      "m1": {
+        "id": 0.002682927,
+        "vgs": 2.5,
+        "vds": 7.317073,
+        "region": "saturation"
+      }
+    }
+  }
+}

@@ -25,6 +25,7 @@
 // Moodle code-checker: this script is a CLI tool outside Moodle.
 // phpcs:disable moodle.Files.MoodleInternal.MoodleInternalGlobalState
 
+require_once(__DIR__ . '/../classes/local/semi_models.php');
 require_once(__DIR__ . '/../classes/local/dc_simulator.php');
 
 $dir = $argv[1] ?? __DIR__ . '/../../moodle-filter_electrolab/tests/fixtures/golden-dc';
@@ -54,8 +55,54 @@ function electrolab_dc_canon($value): string {
     return json_encode($sort($value));
 }
 
+/**
+ * Deep comparison where numbers may differ by 1e-9 absolute plus 1e-5 relative (semiconductor cases).
+ *
+ * @param mixed $actual value
+ * @param mixed $expected value
+ * @return bool
+ */
+function electrolab_dc_near($actual, $expected): bool {
+    if (is_array($expected)) {
+        if (!is_array($actual) || array_keys($actual) != array_keys($expected)) {
+            $a = is_array($actual) ? array_keys($actual) : [];
+            $e = array_keys($expected);
+            sort($a);
+            sort($e);
+            if ($a != $e) {
+                return false;
+            }
+        }
+        foreach ($expected as $k => $v) {
+            if (!electrolab_dc_near($actual[$k], $v)) {
+                return false;
+            }
+        }
+        return true;
+    }
+    if ((is_int($expected) || is_float($expected)) && (is_int($actual) || is_float($actual))) {
+        return abs($actual - $expected) <= 1e-9 + 1e-5 * abs($expected);
+    }
+    return $actual === $expected;
+}
+
 $failed = 0;
-foreach ($files as $file) {
+$semifiles = glob(dirname($dir) . '/golden-semi/*.json');
+sort($semifiles);
+foreach ($semifiles as $file) {
+    $case = json_decode(file_get_contents($file), true);
+    $actual = \qtype_electrolab\local\dc_simulator::run_case($case);
+    if (!electrolab_dc_near($actual, $case['expected'])) {
+        $failed++;
+        echo 'FAIL ' . basename($file) . "
+  expected " . electrolab_dc_canon($case['expected']) .
+            "
+  actual   " . electrolab_dc_canon($actual) . "
+";
+    }
+}
+$files = array_merge($files, $semifiles);
+foreach (array_diff($files, $semifiles) as $file) {
     $case = json_decode(file_get_contents($file), true);
     $actual = \qtype_electrolab\local\dc_simulator::run_case($case);
     if (electrolab_dc_canon($actual) !== electrolab_dc_canon($case['expected'])) {

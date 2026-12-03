@@ -1,0 +1,90 @@
+{
+  "name": "zener-regulator",
+  "description": "12 V through 470 Ohm into a 5.1 V Zener holds the output near 5.15 V",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Z"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 12
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 470
+        }
+      },
+      {
+        "id": "z1",
+        "type": "ZENER",
+        "label": "Z1",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "z1:k"
+      },
+      {
+        "id": "w3",
+        "from": "z1:a",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 12,
+      "r1": 6.844698,
+      "z1": -5.155302
+    },
+    "currents": {
+      "v1": 0.014563,
+      "r1": 0.014563,
+      "z1": -0.014563187
+    },
+    "powers": {
+      "v1": 0.174756,
+      "r1": 0.099679,
+      "z1": 0.075077629
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "semis": {
+      "z1": {
+        "region": "breakdown",
+        "overload": false
+      }
+    }
+  }
+}

@@ -29,6 +29,9 @@ import {Workspace} from 'filter_electrolab/ui/workspace';
 import {load} from 'filter_electrolab/ui/langload';
 import {validateCircuit, solveCircuit, TYPES} from 'filter_electrolab/engine/dc';
 
+// Operating-point values the builder records for each semiconductor (currents are small, so a percent tolerance is forced).
+const SEMI_KEYS = {NPN: ['ic', 'vce'], PNP: ['ic', 'vce'], NMOS: ['id', 'vds'], PMOS: ['id', 'vds']};
+
 const STRUCTURAL = [
     {value: 'max_parts', number: true},
     {value: 'allowed_parts', number: false},
@@ -170,6 +173,14 @@ export async function init() {
                         expectations.push({node: n.id, metric: 'lamp_lit', expected: solved.lamps[n.id].brightness > 0.01});
                     } else if (n.type === 'LED') {
                         expectations.push({node: n.id, metric: 'led_lit', expected: solved.leds[n.id].lit});
+                    } else if (solved.semis[n.id]) {
+                        const semi = solved.semis[n.id];
+                        expectations.push({node: n.id, metric: 'region', expected: semi.region});
+                        (SEMI_KEYS[n.type] || []).forEach((key) => {
+                            expectations.push({
+                                node: n.id + ':' + key, metric: 'semi_value', expected: semi[key], tolerancePct: pct > 0 ? pct : 5,
+                            });
+                        });
                     }
                 });
             }

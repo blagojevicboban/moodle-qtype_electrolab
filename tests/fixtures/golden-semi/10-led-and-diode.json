@@ -1,0 +1,109 @@
+{
+  "name": "led-and-diode",
+  "description": "A piecewise-linear LED in series with a Shockley diode",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "LedD"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 5
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 220
+        }
+      },
+      {
+        "id": "led1",
+        "type": "LED",
+        "props": {}
+      },
+      {
+        "id": "d1",
+        "type": "DIODE",
+        "label": "D1",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "led1:a"
+      },
+      {
+        "id": "w3",
+        "from": "led1:k",
+        "to": "d1:a"
+      },
+      {
+        "id": "w4",
+        "from": "d1:k",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 5,
+      "r1": 2.120393,
+      "led1": 2.192763,
+      "d1": 0.686844
+    },
+    "currents": {
+      "v1": 0.009638,
+      "r1": 0.009638,
+      "led1": 0.009638,
+      "d1": 0.00963815
+    },
+    "powers": {
+      "v1": 0.04819,
+      "r1": 0.020436,
+      "led1": 0.021134,
+      "d1": 0.006619905
+    },
+    "leds": {
+      "led1": {
+        "on": true,
+        "lit": true,
+        "overcurrent": false
+      }
+    },
+    "lamps": {},
+    "fuses": {},
+    "semis": {
+      "d1": {
+        "region": "forward",
+        "overload": false
+      }
+    }
+  }
+}

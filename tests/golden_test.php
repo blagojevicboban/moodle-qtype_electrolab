@@ -40,6 +40,39 @@ final class golden_test extends \basic_testcase {
     }
 
     /**
+     * Every semiconductor case gives the expected result within 1e-9 absolute plus 1e-5 relative.
+     */
+    public function test_golden_semiconductors(): void {
+        $files = glob(__DIR__ . '/fixtures/golden-semi/*.json');
+        $this->assertGreaterThan(30, count($files));
+        foreach ($files as $file) {
+            $case = json_decode(file_get_contents($file), true);
+            $this->assert_near($case['expected'], dc_simulator::run_case($case), basename($file));
+        }
+    }
+
+    /**
+     * Compare decoded JSON, allowing numbers a small tolerance.
+     *
+     * @param mixed $expected expected value
+     * @param mixed $actual actual value
+     * @param string $where path for the failure message
+     */
+    private function assert_near($expected, $actual, string $where): void {
+        if (is_array($expected)) {
+            $this->assertIsArray($actual, $where);
+            $this->assertEqualsCanonicalizing(array_keys($expected), array_keys($actual), $where);
+            foreach ($expected as $key => $value) {
+                $this->assert_near($value, $actual[$key], $where . '.' . $key);
+            }
+        } else if (is_int($expected) || is_float($expected)) {
+            $this->assertEqualsWithDelta($expected, $actual, 1e-9 + 1e-5 * abs($expected), $where);
+        } else {
+            $this->assertSame($expected, $actual, $where);
+        }
+    }
+
+    /**
      * Sort object keys so that their order never matters.
      *
      * @param mixed $value decoded JSON

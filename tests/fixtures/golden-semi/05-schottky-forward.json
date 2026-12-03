@@ -1,0 +1,90 @@
+{
+  "name": "schottky-forward",
+  "description": "A Schottky diode drops about 0.35 V",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "D"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 5
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 330
+        }
+      },
+      {
+        "id": "d1",
+        "type": "SCHOTTKY",
+        "label": "D1",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "d1:a"
+      },
+      {
+        "id": "w3",
+        "from": "d1:k",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 5,
+      "r1": 4.677854,
+      "d1": 0.322146
+    },
+    "currents": {
+      "v1": 0.014175,
+      "r1": 0.014175,
+      "d1": 0.014175315
+    },
+    "powers": {
+      "v1": 0.070875,
+      "r1": 0.066309,
+      "d1": 0.004566523
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "semis": {
+      "d1": {
+        "region": "forward",
+        "overload": false
+      }
+    }
+  }
+}

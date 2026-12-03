@@ -1,0 +1,90 @@
+{
+  "name": "zener-overload",
+  "description": "A 1 W Zener supply into a 0.5 W Zener exceeds the power rating",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Z"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 24
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 100
+        }
+      },
+      {
+        "id": "z1",
+        "type": "ZENER",
+        "label": "Z1",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "z1:k"
+      },
+      {
+        "id": "w3",
+        "from": "z1:a",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 24,
+      "r1": 18.712617,
+      "z1": -5.287383
+    },
+    "currents": {
+      "v1": 0.187126,
+      "r1": 0.187126,
+      "z1": -0.187126166
+    },
+    "powers": {
+      "v1": 4.491024,
+      "r1": 3.501617,
+      "z1": 0.989407781
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "semis": {
+      "z1": {
+        "region": "breakdown",
+        "overload": true
+      }
+    }
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "name": "npn-early",
+  "description": "The Early voltage raises Ic with Vce",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Q"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 10
+        }
+      },
+      {
+        "id": "rb",
+        "type": "RESISTOR",
+        "label": "RB",
+        "props": {
+          "resistance": 1000000
+        }
+      },
+      {
+        "id": "rc",
+        "type": "RESISTOR",
+        "label": "RC",
+        "props": {
+          "resistance": 4700
+        }
+      },
+      {
+        "id": "q1",
+        "type": "NPN",
+        "label": "Q1",
+        "props": {
+          "va": 100
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "rb:a"
+      },
+      {
+        "id": "w2",
+        "from": "rb:b",
+        "to": "q1:b"
+      },
+      {
+        "id": "w3",
+        "from": "q1:e",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "v1:p",
+        "to": "rc:a"
+      },
+      {
+        "id": "w5",
+        "from": "rc:b",
+        "to": "q1:c"
+      },
+      {
+        "id": "w6",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 10,
+      "rb": 9.34663,
+      "rc": 4.601371,
+      "q1": 5.398629
+    },
+    "currents": {
+      "v1": 0.000988,
+      "rb": 0.000009,
+      "rc": 0.000979,
+      "q1": 0.000979015
+    },
+    "powers": {
+      "v1": 0.00988,
+      "rb": 0.000084,
+      "rc": 0.004505,
+      "q1": 0.005291446
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "semis": {
+      "q1": {
+        "ib": 0.000009347,
+        "ic": 0.000979015,
+        "ie": 0.000988362,
+        "vbe": 0.65337,
+        "vce": 5.398629,
+        "beta": 104.745,
+        "region": "active"
+      }
+    }
+  }
+}

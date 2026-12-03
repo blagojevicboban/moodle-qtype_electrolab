@@ -29,6 +29,7 @@
 // phpcs:disable moodle.NamingConventions.ValidFunctionName.LowercaseMethod
 
 namespace {
+    require_once(__DIR__ . '/../classes/local/semi_models.php');
     require_once(__DIR__ . '/../classes/local/dc_simulator.php');
     require_once(__DIR__ . '/../classes/local/verifier.php');
 

@@ -1,0 +1,32 @@
+{
+  "name": "invalid-diode-n",
+  "description": "An emission coefficient above 3 is rejected with bad_prop",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Bad"
+    },
+    "nodes": [
+      {
+        "id": "d1",
+        "type": "DIODE",
+        "label": "D1",
+        "props": {
+          "n": 5
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": []
+  },
+  "run": {
+    "type": "validate"
+  },
+  "expected": {
+    "valid": false,
+    "error": "bad_prop"
+  }
+}

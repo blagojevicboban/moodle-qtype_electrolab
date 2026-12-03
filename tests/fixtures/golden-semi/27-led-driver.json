@@ -1,0 +1,151 @@
+{
+  "name": "led-driver",
+  "description": "NPN switch driving an LED through a series resistor",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Led"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 5
+        }
+      },
+      {
+        "id": "vin",
+        "type": "VOLTAGE_SOURCE",
+        "label": "VIN",
+        "props": {
+          "voltage": 5
+        }
+      },
+      {
+        "id": "rb",
+        "type": "RESISTOR",
+        "label": "RB",
+        "props": {
+          "resistance": 4700
+        }
+      },
+      {
+        "id": "rc",
+        "type": "RESISTOR",
+        "label": "RC",
+        "props": {
+          "resistance": 330
+        }
+      },
+      {
+        "id": "q1",
+        "type": "NPN",
+        "label": "Q1",
+        "props": {}
+      },
+      {
+        "id": "led1",
+        "type": "LED",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "vin:p",
+        "to": "rb:a"
+      },
+      {
+        "id": "w2",
+        "from": "rb:b",
+        "to": "q1:b"
+      },
+      {
+        "id": "w3",
+        "from": "q1:e",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "v1:p",
+        "to": "rc:a"
+      },
+      {
+        "id": "w5",
+        "from": "rc:b",
+        "to": "led1:a"
+      },
+      {
+        "id": "w6",
+        "from": "led1:k",
+        "to": "q1:c"
+      },
+      {
+        "id": "w7",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w8",
+        "from": "vin:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 5,
+      "vin": 5,
+      "rb": 4.285302,
+      "rc": 2.767308,
+      "q1": 0.064977,
+      "led1": 2.167716
+    },
+    "currents": {
+      "v1": 0.008386,
+      "vin": 0.000912,
+      "rb": 0.000912,
+      "rc": 0.008386,
+      "q1": 0.008385781,
+      "led1": 0.008386
+    },
+    "powers": {
+      "v1": 0.04193,
+      "vin": 0.00456,
+      "rb": 0.003908,
+      "rc": 0.023207,
+      "q1": 0.001196518,
+      "led1": 0.018178
+    },
+    "leds": {
+      "led1": {
+        "on": true,
+        "lit": true,
+        "overcurrent": false
+      }
+    },
+    "lamps": {},
+    "fuses": {},
+    "semis": {
+      "q1": {
+        "ib": 0.000911766,
+        "ic": 0.008385781,
+        "ie": 0.009297547,
+        "vbe": 0.714698,
+        "vce": 0.064977,
+        "beta": 9.197,
+        "region": "saturation"
+      }
+    }
+  }
+}

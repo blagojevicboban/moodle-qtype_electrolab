@@ -1,0 +1,90 @@
+{
+  "name": "zener-below-knee",
+  "description": "With only 3 V the Zener does not conduct and the output follows the input",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Z"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 3
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 470
+        }
+      },
+      {
+        "id": "z1",
+        "type": "ZENER",
+        "label": "Z1",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "z1:k"
+      },
+      {
+        "id": "w3",
+        "from": "z1:a",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 3,
+      "r1": 0.000001,
+      "z1": -2.999999
+    },
+    "currents": {
+      "v1": 0,
+      "r1": 0,
+      "z1": -3e-9
+    },
+    "powers": {
+      "v1": 0,
+      "r1": 0,
+      "z1": 8e-9
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "semis": {
+      "z1": {
+        "region": "reverse",
+        "overload": false
+      }
+    }
+  }
+}

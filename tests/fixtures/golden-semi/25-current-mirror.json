@@ -1,0 +1,149 @@
+{
+  "name": "current-mirror",
+  "description": "Current mirror: the output transistor copies the reference current",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Cm"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 10
+        }
+      },
+      {
+        "id": "rref",
+        "type": "RESISTOR",
+        "label": "RREF",
+        "props": {
+          "resistance": 9300
+        }
+      },
+      {
+        "id": "rl",
+        "type": "RESISTOR",
+        "label": "RL",
+        "props": {
+          "resistance": 2000
+        }
+      },
+      {
+        "id": "q1",
+        "type": "NPN",
+        "label": "Q1",
+        "props": {}
+      },
+      {
+        "id": "q2",
+        "type": "NPN",
+        "label": "Q2",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "rref:a"
+      },
+      {
+        "id": "w2",
+        "from": "rref:b",
+        "to": "q1:c"
+      },
+      {
+        "id": "w3",
+        "from": "rref:b",
+        "to": "q1:b"
+      },
+      {
+        "id": "w4",
+        "from": "q1:b",
+        "to": "q2:b"
+      },
+      {
+        "id": "w5",
+        "from": "q1:e",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w6",
+        "from": "q2:e",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w7",
+        "from": "v1:p",
+        "to": "rl:a"
+      },
+      {
+        "id": "w8",
+        "from": "rl:b",
+        "to": "q2:c"
+      },
+      {
+        "id": "w9",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 10,
+      "rref": 9.345268,
+      "rl": 1.970329,
+      "q1": 0.654732,
+      "q2": 8.029671
+    },
+    "currents": {
+      "v1": 0.00199,
+      "rref": 0.001005,
+      "rl": 0.000985,
+      "q1": 0.000985164,
+      "q2": 0.000985164
+    },
+    "powers": {
+      "v1": 0.0199,
+      "rref": 0.009392,
+      "rl": 0.001941,
+      "q1": 0.000651468,
+      "q2": 0.007916996
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "semis": {
+      "q1": {
+        "ib": 0.000009852,
+        "ic": 0.000985164,
+        "ie": 0.000995016,
+        "vbe": 0.654732,
+        "vce": 0.654732,
+        "beta": 100,
+        "region": "active"
+      },
+      "q2": {
+        "ib": 0.000009852,
+        "ic": 0.000985164,
+        "ie": 0.000995016,
+        "vbe": 0.654732,
+        "vce": 8.029671,
+        "beta": 100,
+        "region": "active"
+      }
+    }
+  }
+}

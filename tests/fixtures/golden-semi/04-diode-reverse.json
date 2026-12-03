@@ -1,0 +1,90 @@
+{
+  "name": "diode-reverse",
+  "description": "A reverse biased diode passes only its saturation current",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Dr"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 5
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 330
+        }
+      },
+      {
+        "id": "d1",
+        "type": "DIODE",
+        "label": "D1",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "d1:k"
+      },
+      {
+        "id": "w3",
+        "from": "d1:a",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 5,
+      "r1": 0.000001,
+      "d1": -4.999999
+    },
+    "currents": {
+      "v1": 0,
+      "r1": 0,
+      "d1": -3e-9
+    },
+    "powers": {
+      "v1": 0,
+      "r1": 0,
+      "d1": 1.3e-8
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "semis": {
+      "d1": {
+        "region": "reverse",
+        "overload": false
+      }
+    }
+  }
+}

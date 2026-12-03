@@ -1,0 +1,111 @@
+{
+  "name": "zener-loaded",
+  "description": "The same regulator with a 1 kOhm load",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Z"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 12
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 470
+        }
+      },
+      {
+        "id": "z1",
+        "type": "ZENER",
+        "label": "Z1",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      },
+      {
+        "id": "rl",
+        "type": "RESISTOR",
+        "label": "RL",
+        "props": {
+          "resistance": 1000
+        }
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "z1:k"
+      },
+      {
+        "id": "w3",
+        "from": "z1:a",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "r1:b",
+        "to": "rl:a"
+      },
+      {
+        "id": "w6",
+        "from": "rl:b",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 12,
+      "r1": 6.86692,
+      "z1": -5.13308,
+      "rl": 5.13308
+    },
+    "currents": {
+      "v1": 0.01461,
+      "r1": 0.01461,
+      "z1": -0.009477389,
+      "rl": 0.005133
+    },
+    "powers": {
+      "v1": 0.17532,
+      "r1": 0.100326,
+      "z1": 0.048648193,
+      "rl": 0.026348
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "semis": {
+      "z1": {
+        "region": "breakdown",
+        "overload": false
+      }
+    }
+  }
+}

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0 (2026-12-03)
+
+- New measurements for semiconductors: operating region and operating-point values (Ic, Vce, Id, Vds). The builder records them for every transistor on the board with a percent tolerance (5 by default).
+- PHP mirror of the Newton solver, checked against the same 39 golden cases as the JavaScript engine.
+
 ## 0.2.0 (2026-12-03)
 
 - New measurements: power, pin voltage, resistance (ohmmeter), fuse blown, lamp lit and lamp safe, with an optional tolerance in

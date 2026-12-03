@@ -1,0 +1,153 @@
+{
+  "name": "npn-voltage-divider-bias",
+  "description": "Voltage divider bias fixes the emitter current almost independently of beta",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "Vdb"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 12
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 47000
+        }
+      },
+      {
+        "id": "r2",
+        "type": "RESISTOR",
+        "label": "R2",
+        "props": {
+          "resistance": 10000
+        }
+      },
+      {
+        "id": "rc",
+        "type": "RESISTOR",
+        "label": "RC",
+        "props": {
+          "resistance": 2200
+        }
+      },
+      {
+        "id": "re",
+        "type": "RESISTOR",
+        "label": "RE",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "q1",
+        "type": "NPN",
+        "label": "Q1",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "q1:b"
+      },
+      {
+        "id": "w3",
+        "from": "r2:a",
+        "to": "q1:b"
+      },
+      {
+        "id": "w4",
+        "from": "r2:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "v1:p",
+        "to": "rc:a"
+      },
+      {
+        "id": "w6",
+        "from": "rc:b",
+        "to": "q1:c"
+      },
+      {
+        "id": "w7",
+        "from": "q1:e",
+        "to": "re:a"
+      },
+      {
+        "id": "w8",
+        "from": "re:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w9",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 12,
+      "r1": 10.003647,
+      "r2": 1.996353,
+      "rc": 2.905824,
+      "re": 1.334037,
+      "q1": 7.760139
+    },
+    "currents": {
+      "v1": 0.001534,
+      "r1": 0.000213,
+      "r2": 0.0002,
+      "rc": 0.001321,
+      "re": 0.001334,
+      "q1": 0.001320829
+    },
+    "powers": {
+      "v1": 0.018408,
+      "r1": 0.002131,
+      "r2": 0.000399,
+      "rc": 0.003839,
+      "re": 0.00178,
+      "q1": 0.010258565
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "semis": {
+      "q1": {
+        "ib": 0.000013208,
+        "ic": 0.001320829,
+        "ie": 0.001334037,
+        "vbe": 0.662315,
+        "vce": 7.760139,
+        "beta": 100,
+        "region": "active"
+      }
+    }
+  }
+}

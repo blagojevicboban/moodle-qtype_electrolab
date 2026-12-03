@@ -1,0 +1,113 @@
+{
+  "name": "nmos-cutoff",
+  "description": "Gate below the threshold: no drain current",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "title": "M"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 10
+        }
+      },
+      {
+        "id": "vg",
+        "type": "VOLTAGE_SOURCE",
+        "label": "VG",
+        "props": {
+          "voltage": 1
+        }
+      },
+      {
+        "id": "rd",
+        "type": "RESISTOR",
+        "label": "RD",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "m1",
+        "type": "NMOS",
+        "label": "M1",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "rd:a"
+      },
+      {
+        "id": "w2",
+        "from": "rd:b",
+        "to": "m1:d"
+      },
+      {
+        "id": "w3",
+        "from": "m1:s",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "vg:p",
+        "to": "m1:g"
+      },
+      {
+        "id": "w5",
+        "from": "vg:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w6",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 10,
+      "vg": 1,
+      "rd": 0,
+      "m1": 10
+    },
+    "currents": {
+      "v1": 0,
+      "vg": 0,
+      "rd": 0,
+      "m1": 0
+    },
+    "powers": {
+      "v1": 0,
+      "vg": 0,
+      "rd": 0,
+      "m1": 0
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "semis": {
+      "m1": {
+        "id": 0,
+        "vgs": 1,
+        "vds": 10,
+        "region": "cutoff"
+      }
+    }
+  }
+}
