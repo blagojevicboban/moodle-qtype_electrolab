@@ -1,0 +1,200 @@
+{
+  "name": "junction-tran",
+  "description": "Wires branching at junctions in a transient",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "WAVE_SOURCE",
+        "label": "V1",
+        "props": {
+          "amplitude": 10,
+          "frequency": 100
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 100
+        }
+      },
+      {
+        "id": "l1",
+        "type": "INDUCTOR",
+        "label": "L1",
+        "props": {
+          "inductance": 0.1
+        }
+      },
+      {
+        "id": "r2",
+        "type": "RESISTOR",
+        "label": "R2",
+        "props": {
+          "resistance": 220
+        }
+      },
+      {
+        "id": "j1",
+        "type": "JUNCTION",
+        "label": "J1",
+        "props": {}
+      },
+      {
+        "id": "j2",
+        "type": "JUNCTION",
+        "label": "J2",
+        "props": {}
+      },
+      {
+        "id": "j3",
+        "type": "JUNCTION",
+        "label": "J3",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "j1:n"
+      },
+      {
+        "id": "w2",
+        "from": "j1:n",
+        "to": "r1:a"
+      },
+      {
+        "id": "w3",
+        "from": "j1:n",
+        "to": "r2:a"
+      },
+      {
+        "id": "w4",
+        "from": "r1:b",
+        "to": "l1:a"
+      },
+      {
+        "id": "w5",
+        "from": "l1:b",
+        "to": "j2:n"
+      },
+      {
+        "id": "w6",
+        "from": "r2:b",
+        "to": "j2:n"
+      },
+      {
+        "id": "w7",
+        "from": "j2:n",
+        "to": "v1:n"
+      },
+      {
+        "id": "w8",
+        "from": "j2:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "tstop": 0.04,
+    "dt": 0.0001,
+    "method": "trap",
+    "at": [
+      0,
+      0.005,
+      0.01,
+      0.025,
+      0.04
+    ]
+  },
+  "expected": {
+    "status": "ok",
+    "steps": 401,
+    "samples": [
+      {
+        "t": 0,
+        "voltages": {
+          "v1": 0,
+          "r1": 0,
+          "l1": 0,
+          "r2": 0
+        },
+        "currents": {
+          "v1": 0,
+          "r1": 0,
+          "l1": 0,
+          "r2": 0
+        }
+      },
+      {
+        "t": 0.005,
+        "voltages": {
+          "v1": 0,
+          "r1": 4.535646,
+          "l1": -4.535646,
+          "r2": 0
+        },
+        "currents": {
+          "v1": 0.045356,
+          "r1": 0.045356,
+          "l1": 0.045356464,
+          "r2": 0
+        }
+      },
+      {
+        "t": 0.01,
+        "voltages": {
+          "v1": 0,
+          "r1": -4.505213,
+          "l1": 4.505213,
+          "r2": 0
+        },
+        "currents": {
+          "v1": -0.045052,
+          "r1": -0.045052,
+          "l1": -0.045052126,
+          "r2": 0
+        }
+      },
+      {
+        "t": 0.025,
+        "voltages": {
+          "v1": 0,
+          "r1": 4.505416,
+          "l1": -4.505416,
+          "r2": 0
+        },
+        "currents": {
+          "v1": 0.045054,
+          "r1": 0.045054,
+          "l1": 0.045054156,
+          "r2": 0
+        }
+      },
+      {
+        "t": 0.04,
+        "voltages": {
+          "v1": 0,
+          "r1": -4.505416,
+          "l1": 4.505416,
+          "r2": 0
+        },
+        "currents": {
+          "v1": -0.045054,
+          "r1": -0.045054,
+          "l1": -0.045054156,
+          "r2": 0
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,212 @@
+{
+  "name": "junction-ac",
+  "description": "Wires branching at junctions in AC analysis",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "WAVE_SOURCE",
+        "label": "V1",
+        "props": {
+          "amplitude": 10,
+          "frequency": 100
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 100
+        }
+      },
+      {
+        "id": "l1",
+        "type": "INDUCTOR",
+        "label": "L1",
+        "props": {
+          "inductance": 0.1
+        }
+      },
+      {
+        "id": "r2",
+        "type": "RESISTOR",
+        "label": "R2",
+        "props": {
+          "resistance": 220
+        }
+      },
+      {
+        "id": "j1",
+        "type": "JUNCTION",
+        "label": "J1",
+        "props": {}
+      },
+      {
+        "id": "j2",
+        "type": "JUNCTION",
+        "label": "J2",
+        "props": {}
+      },
+      {
+        "id": "j3",
+        "type": "JUNCTION",
+        "label": "J3",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "j1:n"
+      },
+      {
+        "id": "w2",
+        "from": "j1:n",
+        "to": "r1:a"
+      },
+      {
+        "id": "w3",
+        "from": "j1:n",
+        "to": "r2:a"
+      },
+      {
+        "id": "w4",
+        "from": "r1:b",
+        "to": "l1:a"
+      },
+      {
+        "id": "w5",
+        "from": "l1:b",
+        "to": "j2:n"
+      },
+      {
+        "id": "w6",
+        "from": "r2:b",
+        "to": "j2:n"
+      },
+      {
+        "id": "w7",
+        "from": "j2:n",
+        "to": "v1:n"
+      },
+      {
+        "id": "w8",
+        "from": "j2:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "point",
+    "frequency": 100
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": {
+        "re": 10,
+        "im": 0,
+        "mag": 10,
+        "deg": 0
+      },
+      "r1": {
+        "re": 7.169568,
+        "im": -4.50477243,
+        "mag": 8.46733016,
+        "deg": -32.141907634
+      },
+      "l1": {
+        "re": 2.830432,
+        "im": 4.50477243,
+        "mag": 5.32018044,
+        "deg": 57.858092362
+      },
+      "r2": {
+        "re": 10,
+        "im": 0,
+        "mag": 10,
+        "deg": 0
+      }
+    },
+    "currents": {
+      "v1": {
+        "re": 0.117150225,
+        "im": -0.0450477243,
+        "mag": 0.125512839,
+        "deg": -21.033227058
+      },
+      "r1": {
+        "re": 0.07169568,
+        "im": -0.0450477243,
+        "mag": 0.0846733016,
+        "deg": -32.141907634
+      },
+      "l1": {
+        "re": 0.07169568,
+        "im": -0.0450477243,
+        "mag": 0.0846733016,
+        "deg": -32.141907638
+      },
+      "r2": {
+        "re": 0.0454545455,
+        "im": 0,
+        "mag": 0.0454545455,
+        "deg": 0
+      }
+    },
+    "impedances": {
+      "r1": {
+        "re": 100,
+        "im": 0,
+        "mag": 100,
+        "deg": 0
+      },
+      "l1": {
+        "re": 3.87130377e-15,
+        "im": 62.8318531,
+        "mag": 62.8318531,
+        "deg": 90
+      },
+      "r2": {
+        "re": 220,
+        "im": 0,
+        "mag": 220,
+        "deg": 0
+      }
+    },
+    "powers": {
+      "v1": {
+        "p": 0.585751127,
+        "q": 0.225238622,
+        "s": 0.627564196,
+        "pf": 0.933372444
+      },
+      "r1": {
+        "p": 0.3584784,
+        "q": 0,
+        "s": 0.3584784,
+        "pf": 1
+      },
+      "l1": {
+        "p": 1.38777878e-17,
+        "q": 0.225238622,
+        "s": 0.225238622,
+        "pf": 0
+      },
+      "r2": {
+        "p": 0.227272727,
+        "q": 0,
+        "s": 0.227272727,
+        "pf": 1
+      }
+    }
+  }
+}

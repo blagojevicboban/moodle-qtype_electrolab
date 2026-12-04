@@ -1,0 +1,133 @@
+{
+  "name": "junction-dc",
+  "description": "Wires branching at junctions in DC, one junction without wires",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 12
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 100
+        }
+      },
+      {
+        "id": "l1",
+        "type": "INDUCTOR",
+        "label": "L1",
+        "props": {
+          "inductance": 0.1
+        }
+      },
+      {
+        "id": "r2",
+        "type": "RESISTOR",
+        "label": "R2",
+        "props": {
+          "resistance": 220
+        }
+      },
+      {
+        "id": "j1",
+        "type": "JUNCTION",
+        "label": "J1",
+        "props": {}
+      },
+      {
+        "id": "j2",
+        "type": "JUNCTION",
+        "label": "J2",
+        "props": {}
+      },
+      {
+        "id": "j3",
+        "type": "JUNCTION",
+        "label": "J3",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "j1:n"
+      },
+      {
+        "id": "w2",
+        "from": "j1:n",
+        "to": "r1:a"
+      },
+      {
+        "id": "w3",
+        "from": "j1:n",
+        "to": "r2:a"
+      },
+      {
+        "id": "w4",
+        "from": "r1:b",
+        "to": "l1:a"
+      },
+      {
+        "id": "w5",
+        "from": "l1:b",
+        "to": "j2:n"
+      },
+      {
+        "id": "w6",
+        "from": "r2:b",
+        "to": "j2:n"
+      },
+      {
+        "id": "w7",
+        "from": "j2:n",
+        "to": "v1:n"
+      },
+      {
+        "id": "w8",
+        "from": "j2:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 12,
+      "r1": 12,
+      "l1": 0,
+      "r2": 12
+    },
+    "currents": {
+      "v1": 0.174545,
+      "r1": 0.12,
+      "l1": 0.12,
+      "r2": 0.054545
+    },
+    "powers": {
+      "v1": 2.09454,
+      "r1": 1.44,
+      "l1": 0,
+      "r2": 0.65454
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {}
+  }
+}

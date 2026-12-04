@@ -74,6 +74,8 @@ class dc_simulator {
         'VOLTAGE_SOURCE' => ['p', 'n'],
         'CURRENT_SOURCE' => ['p', 'n'],
         'GROUND' => ['gnd'],
+        // A branching point of wires: it has no equations, the wires on its pin are one net.
+        'JUNCTION' => ['n'],
         'RESISTOR' => ['a', 'b'],
         'POTENTIOMETER' => ['a', 'w', 'b'],
         'SWITCH' => ['a', 'b'],
