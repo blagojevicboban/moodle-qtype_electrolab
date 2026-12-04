@@ -1,0 +1,140 @@
+{
+  "name": "diac-fires-scr",
+  "description": "A diac in the gate lead fires the thyristor above its breakover voltage",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 60
+        }
+      },
+      {
+        "id": "rl",
+        "type": "RESISTOR",
+        "label": "RL",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "rg",
+        "type": "RESISTOR",
+        "label": "RG",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "di",
+        "type": "DIAC",
+        "label": "DI",
+        "props": {}
+      },
+      {
+        "id": "t1",
+        "type": "SCR",
+        "label": "T1",
+        "props": {
+          "model": "C106D",
+          "igt": 0.0002,
+          "ih": 0.003,
+          "vbo": 400,
+          "vt": 1.2,
+          "ron": 0.1,
+          "vgt": 0.7,
+          "rg": 50
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "rl:a"
+      },
+      {
+        "id": "w2",
+        "from": "rl:b",
+        "to": "t1:a"
+      },
+      {
+        "id": "w3",
+        "from": "t1:k",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "rg:a",
+        "to": "v1:p"
+      },
+      {
+        "id": "w5",
+        "from": "rg:b",
+        "to": "di:a"
+      },
+      {
+        "id": "w6",
+        "from": "di:b",
+        "to": "t1:g"
+      },
+      {
+        "id": "w7",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 60,
+      "rl": 58.794121,
+      "rg": 30.471698,
+      "di": 27.304717,
+      "t1": 1.205879
+    },
+    "currents": {
+      "v1": 0.089266,
+      "rl": 0.058794,
+      "rg": 0.030472,
+      "di": 0.030471698,
+      "t1": 0.058794121
+    },
+    "powers": {
+      "v1": 5.35596,
+      "rl": 3.456742,
+      "rg": 0.928534,
+      "di": 0.832021092,
+      "t1": 0.138655027
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "thyristors": {
+      "di": {
+        "state": "on",
+        "ia": 0.030471698,
+        "ig": 0,
+        "vak": 27.304717
+      },
+      "t1": {
+        "state": "on",
+        "ia": 0.058794121,
+        "ig": 0.030471698,
+        "vak": 1.205879
+      }
+    }
+  }
+}

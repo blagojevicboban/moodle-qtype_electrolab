@@ -99,6 +99,7 @@ class dc_simulator {
         ...regulator_model::PINS,
         ...semi_models::PINS,
         ...three_phase::PINS,
+        ...thyristor_model::PINS,
     ];
 
     /** @var array<string, string[]> Parts that need a branch current row in the MNA matrix. */
@@ -147,7 +148,7 @@ class dc_simulator {
             }
             return $out;
         }
-        $added = part_models::DEFAULTS + dependent_sources::DEFAULTS;
+        $added = part_models::DEFAULTS + dependent_sources::DEFAULTS + thyristor_model::DEFAULTS;
         if (isset($added[$type])) {
             $out = [];
             foreach ($added[$type] as $key => $default) {
@@ -281,6 +282,9 @@ class dc_simulator {
         }
         if (isset(dependent_sources::RANGES[$type])) {
             return self::ranges_ok($p, dependent_sources::RANGES[$type]) ? null : 'bad_prop';
+        }
+        if (isset(thyristor_model::RANGES[$type])) {
+            return self::ranges_ok($p, thyristor_model::RANGES[$type]) ? null : 'bad_prop';
         }
         if (isset(part_models::RANGES[$type])) {
             if (isset($p['ideal']) && $p['ideal'] !== 0 && $p['ideal'] !== 1) {
@@ -994,6 +998,23 @@ class dc_simulator {
     }
 
     /**
+     * Stamp the branches of a thyristor, triac or diac in its present state.
+     *
+     * @param array $a MNA matrix (by reference)
+     * @param array $b right-hand side (by reference)
+     * @param array $node circuit node
+     * @param callable $net pin name to net index
+     * @param array|null $st state of the part, or null for blocking
+     */
+    private static function stamp_thyristor(array &$a, array &$b, array $node, callable $net, ?array $st): void {
+        $branches = thyristor_model::branches($node['type'], self::props($node), $st ?? thyristor_model::new_state());
+        foreach ($branches as $branch) {
+            self::stamp_conductance($a, $net($branch['from']), $net($branch['to']), $branch['g']);
+            self::stamp_current($b, $net($branch['from']), $net($branch['to']), $branch['g'] * $branch['offset']);
+        }
+    }
+
+    /**
      * Stamp the conductances and sources of one non-branch part.
      *
      * @param array $a MNA matrix (by reference)
@@ -1005,6 +1026,7 @@ class dc_simulator {
      * @param bool $zero true to leave the independent current sources out (resistance probe)
      * @param array|null $nl junction voltages of the nonlinear parts by id, or null
      * @param array|null $tran transient context (t, dt, trap, cap, ind) or null for DC
+     * @param array|null $thy state of each thyristor, triac and diac by id
      */
     private static function stamp_node(
         array &$a,
@@ -1015,7 +1037,8 @@ class dc_simulator {
         array $fuses,
         bool $zero = false,
         ?array $nl = null,
-        ?array $tran = null
+        ?array $tran = null,
+        ?array $thy = null
     ): void {
         $id = $node['id'];
         $net = static fn(string $pin): int => $pinnet[$id . ':' . $pin];
@@ -1077,6 +1100,11 @@ class dc_simulator {
                     self::stamp_current($b, $net('a'), $net('k'), $p['vf'] / $p['rOn']);
                 }
                 break;
+            case 'SCR':
+            case 'TRIAC':
+            case 'DIAC':
+                self::stamp_thyristor($a, $b, $node, $net, $thy[$id] ?? null);
+                break;
             default:
                 if ($nl !== null && !$zero && isset(semi_models::PINS[$node['type']])) {
                     self::stamp_semi($a, $b, $node, $net, $nl[$id]);
@@ -1101,6 +1129,7 @@ class dc_simulator {
      * @param array|null $ops op-amp state by id (0 linear, 1 saturated high, -1 saturated low)
      * @param int $unit when not negative, solve for a unit right-hand side in this row only (stability test of an op-amp)
      * @param array|null $regs state of each voltage regulator by id
+     * @param array|null $thy state of each thyristor, triac and diac by id
      * @return array|null solution vector or null
      */
     private static function solve_step(
@@ -1116,7 +1145,8 @@ class dc_simulator {
         ?array $tran = null,
         ?array $ops = null,
         int $unit = -1,
-        ?array $regs = null
+        ?array $regs = null,
+        ?array $thy = null
     ): ?array {
         $size = $netcount + count($branches);
         $a = array_fill(0, $size, array_fill(0, $size, 0.0));
@@ -1125,7 +1155,7 @@ class dc_simulator {
             $a[$i][$i] += self::GMIN + $shunt;
         }
         foreach ($circuit['nodes'] as $node) {
-            self::stamp_node($a, $b, $node, $pinnet, $leds, $fuses, $probe !== null, $nl, $tran);
+            self::stamp_node($a, $b, $node, $pinnet, $leds, $fuses, $probe !== null, $nl, $tran, $thy);
             if ($node['type'] === 'VCCS') {
                 dependent_sources::stamp($a, $pinnet, $node);
             }
@@ -1490,7 +1520,8 @@ class dc_simulator {
             $states['tran'] ?? null,
             $states['ops'],
             $setup['branchidx'][$node['id']],
-            $states['regs']
+            $states['regs'],
+            $states['thy']
         );
         return $sol === null || $sol[$out - 1] > 0;
     }
@@ -1573,7 +1604,52 @@ class dc_simulator {
                 }
             }
         }
+        return self::update_thyristors($circuit, $setup, $sol, $states, $changed);
+    }
+
+    /**
+     * Update the thyristor, triac and diac states: gates and turn-on first, turn-off only when nothing else changed.
+     *
+     * @param array $circuit validated circuit
+     * @param array $setup result of prepare()
+     * @param array $sol solution vector
+     * @param array $states thy and blocked (by reference)
+     * @param bool $before whether another state already changed in this pass
+     * @return bool whether any state changed
+     */
+    private static function update_thyristors(array $circuit, array $setup, array $sol, array &$states, bool $before): bool {
+        $parts = [];
+        foreach ($circuit['nodes'] as $node) {
+            if (isset($states['thy'][$node['id']])) {
+                $parts[] = self::thyristor_part($node, $setup['pinnet'], $sol);
+            }
+        }
+        $changed = $before;
+        foreach ($parts as $part) {
+            $changed = thyristor_model::trigger($part, $states['thy'][$part['id']], $states['blocked']) || $changed;
+        }
+        if ($changed) {
+            return true;
+        }
+        foreach ($parts as $part) {
+            $changed = thyristor_model::release($part, $states['thy'][$part['id']], $states['blocked']) || $changed;
+        }
         return $changed;
+    }
+
+    /**
+     * A thyristor, triac or diac in the form thyristor_model takes.
+     *
+     * @param array $node circuit node
+     * @param array $pinnet net index by pin key
+     * @param array $sol solution vector
+     * @return array id, type, p and vof
+     */
+    private static function thyristor_part(array $node, array $pinnet, array $sol): array {
+        $id = $node['id'];
+        $netv = static fn(int $net): float => $net === 0 ? 0.0 : $sol[$net - 1];
+        $vof = static fn(string $pa, string $pb): float => $netv($pinnet[$id . ':' . $pa]) - $netv($pinnet[$id . ':' . $pb]);
+        return ['id' => $id, 'type' => $node['type'], 'p' => self::props($node), 'vof' => $vof];
     }
 
     /**
@@ -1681,7 +1757,8 @@ class dc_simulator {
                 $states['tran'] ?? null,
                 $states['ops'],
                 -1,
-                $states['regs']
+                $states['regs'],
+                $states['thy']
             );
             if ($sol === null) {
                 return ['sol' => null, 'noconv' => false, 'problem' => ''];
@@ -1778,7 +1855,7 @@ class dc_simulator {
      * @return array leds, fuses, nl and ops
      */
     public static function new_states(array $circuit): array {
-        $states = ['leds' => [], 'fuses' => [], 'nl' => [], 'ops' => [], 'regs' => []];
+        $states = ['leds' => [], 'fuses' => [], 'nl' => [], 'ops' => [], 'regs' => [], 'thy' => [], 'blocked' => []];
         foreach ($circuit['nodes'] as $node) {
             if ($node['type'] === 'OPAMP') {
                 $states['ops'][$node['id']] = 0;
@@ -1788,6 +1865,8 @@ class dc_simulator {
                 $states['leds'][$node['id']] = false;
             } else if ($node['type'] === 'FUSE') {
                 $states['fuses'][$node['id']] = false;
+            } else if (isset(thyristor_model::PINS[$node['type']])) {
+                $states['thy'][$node['id']] = thyristor_model::new_state();
             } else if (isset(semi_models::PINS[$node['type']])) {
                 $two = count(semi_models::PINS[$node['type']]) === 3;
                 $states['nl'][$node['id']] = $two ? [0.0, 0.0] : [0.0];
@@ -1809,7 +1888,8 @@ class dc_simulator {
         $netcount = $setup['netcount'];
         $branches = $setup['branches'];
         $parts = count($states['leds']) + count($states['fuses']) + count($states['ops']) + count($states['regs']);
-        $maxiter = max(20, 2 * $parts + 4);
+        $maxiter = max(20, 2 * $parts + 4 * count($states['thy']) + 4);
+        $states['blocked'] = [];
         $sol = null;
         for ($iter = 0; $iter < $maxiter; $iter++) {
             if ($states['nl']) {
@@ -1833,7 +1913,8 @@ class dc_simulator {
                     $states['tran'] ?? null,
                     $states['ops'],
                     -1,
-                    $states['regs']
+                    $states['regs'],
+                    $states['thy']
                 );
             }
             if ($sol === null) {
@@ -1879,6 +1960,18 @@ class dc_simulator {
             'fuses' => $fuses, 'ops' => $states['ops'],
         ];
         foreach ($circuit['nodes'] as $node) {
+            if (isset(thyristor_model::PINS[$node['type']])) {
+                $id = $node['id'];
+                $r = thyristor_model::read(self::thyristor_part($node, $pinnet, $sol), $states['thy'][$id]);
+                $out['voltages'][$id] = self::round6($r['v']);
+                $out['currents'][$id] = self::round9($r['i']);
+                $out['powers'][$id] = self::round9($r['power']);
+                $out['thyristors'][$id] = [
+                    'state' => $r['on'] ? 'on' : 'off', 'ia' => self::round9($r['i']), 'ig' => self::round9($r['ig']),
+                    'vak' => self::round6($r['v']),
+                ];
+                continue;
+            }
             if ($node['type'] === 'OHMMETER') {
                 if ($tran === null) {
                     // In diode test mode the reading is in volts.
@@ -2088,6 +2181,9 @@ class dc_simulator {
         }
         if (!empty($res['regulators'])) {
             $out['regulators'] = $res['regulators'];
+        }
+        if (!empty($res['thyristors'])) {
+            $out['thyristors'] = $res['thyristors'];
         }
         return $out;
     }

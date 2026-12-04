@@ -39,7 +39,8 @@ class faults {
     /** @var array<string, string[]> Parts that can be opened or shorted, with their pins (open detaches the second pin). */
     public const PINS = [
         'RESISTOR' => ['a', 'b'], 'POTENTIOMETER' => ['a', 'w', 'b'], 'LAMP' => ['a', 'b'], 'FUSE' => ['a', 'b'],
-        'SWITCH' => ['a', 'b'], 'LED' => ['a', 'k'], 'CAPACITOR' => ['a', 'b'], 'INDUCTOR' => ['a', 'b'],
+        'SWITCH' => ['a', 'b'], 'LED' => ['a', 'k'], 'SCR' => ['a', 'k', 'g'], 'TRIAC' => ['mt1', 'mt2', 'g'],
+        'DIAC' => ['a', 'b'], 'CAPACITOR' => ['a', 'b'], 'INDUCTOR' => ['a', 'b'],
         'DIODE' => ['a', 'k'], 'SCHOTTKY' => ['a', 'k'], 'ZENER' => ['a', 'k'], 'NPN' => ['b', 'c', 'e'],
         'PNP' => ['b', 'c', 'e'], 'NMOS' => ['g', 'd', 's'], 'PMOS' => ['g', 'd', 's'],
         'NJFET' => ['g', 'd', 's'], 'PJFET' => ['g', 'd', 's'],
@@ -64,6 +65,7 @@ class faults {
     /** @var string[] Two-terminal parts: an open fault turns them into an open switch. */
     public const TWO_TERMINAL = [
         'RESISTOR', 'LAMP', 'FUSE', 'SWITCH', 'LED', 'CAPACITOR', 'INDUCTOR', 'DIODE', 'SCHOTTKY', 'ZENER',
+        'DIAC',
     ];
 
     /** @var float[] Allowed range of a drift factor. */

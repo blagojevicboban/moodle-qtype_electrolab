@@ -425,6 +425,8 @@ export async function init() {
                     } else if (n.type === 'REGULATOR') {
                         expectations.push(withPct({node: n.id, metric: 'voltage', expected: solved.voltages[n.id]}));
                         expectations.push({node: n.id, metric: 'regulator_state', expected: solved.regulators[n.id].state});
+                    } else if (solved.thyristors && solved.thyristors[n.id]) {
+                        expectations.push({node: n.id, metric: 'thyristor_state', expected: solved.thyristors[n.id].state});
                     } else if (solved.semis[n.id]) {
                         const semi = solved.semis[n.id];
                         expectations.push({node: n.id, metric: 'region', expected: semi.region});

@@ -1,0 +1,99 @@
+{
+  "name": "scr-breakover",
+  "description": "Breakover without gate current",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 60
+        }
+      },
+      {
+        "id": "rl",
+        "type": "RESISTOR",
+        "label": "RL",
+        "props": {
+          "resistance": 120
+        }
+      },
+      {
+        "id": "t1",
+        "type": "SCR",
+        "label": "T1",
+        "props": {
+          "model": "C106D",
+          "igt": 0.0002,
+          "ih": 0.003,
+          "vbo": 50,
+          "vt": 1.2,
+          "ron": 0.1,
+          "vgt": 0.7,
+          "rg": 50
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "rl:a"
+      },
+      {
+        "id": "w2",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w3",
+        "from": "rl:b",
+        "to": "t1:a"
+      },
+      {
+        "id": "w4",
+        "from": "t1:k",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 60,
+      "rl": 58.751041,
+      "t1": 1.248959
+    },
+    "currents": {
+      "v1": 0.489592,
+      "rl": 0.489592,
+      "t1": 0.489592007
+    },
+    "powers": {
+      "v1": 29.37552,
+      "rl": 28.76404,
+      "t1": 0.611480441
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "thyristors": {
+      "t1": {
+        "state": "on",
+        "ia": 0.489592007,
+        "ig": 0,
+        "vak": 1.248959
+      }
+    }
+  }
+}

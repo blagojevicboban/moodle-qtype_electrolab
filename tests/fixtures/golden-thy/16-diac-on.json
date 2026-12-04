@@ -1,0 +1,90 @@
+{
+  "name": "diac-on",
+  "description": "Above the breakover voltage the voltage falls",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 40
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "di",
+        "type": "DIAC",
+        "label": "DI",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w3",
+        "from": "r1:b",
+        "to": "di:a"
+      },
+      {
+        "id": "w4",
+        "from": "di:b",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 40,
+      "r1": 12.871287,
+      "di": 27.128713
+    },
+    "currents": {
+      "v1": 0.012871,
+      "r1": 0.012871,
+      "di": 0.012871287
+    },
+    "powers": {
+      "v1": 0.51484,
+      "r1": 0.165666,
+      "di": 0.349181452
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "thyristors": {
+      "di": {
+        "state": "on",
+        "ia": 0.012871287,
+        "ig": 0,
+        "vak": 27.128713
+      }
+    }
+  }
+}

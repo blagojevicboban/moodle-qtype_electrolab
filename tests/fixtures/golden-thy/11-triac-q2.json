@@ -1,0 +1,127 @@
+{
+  "name": "triac-q2",
+  "description": "Quadrant II: positive voltage, negative gate current",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 24
+        }
+      },
+      {
+        "id": "rl",
+        "type": "RESISTOR",
+        "label": "RL",
+        "props": {
+          "resistance": 120
+        }
+      },
+      {
+        "id": "vg",
+        "type": "VOLTAGE_SOURCE",
+        "label": "VG",
+        "props": {
+          "voltage": 5
+        }
+      },
+      {
+        "id": "rg",
+        "type": "RESISTOR",
+        "label": "RG",
+        "props": {
+          "resistance": 150
+        }
+      },
+      {
+        "id": "t1",
+        "type": "TRIAC",
+        "label": "T1",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "rl:a"
+      },
+      {
+        "id": "w2",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w3",
+        "from": "rl:b",
+        "to": "t1:mt2"
+      },
+      {
+        "id": "w4",
+        "from": "t1:mt1",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "vg:n",
+        "to": "rg:a"
+      },
+      {
+        "id": "w6",
+        "from": "vg:p",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w7",
+        "from": "rg:b",
+        "to": "t1:g"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 24,
+      "rl": 22.890462,
+      "vg": 5,
+      "rg": -3.225,
+      "t1": 1.109538
+    },
+    "currents": {
+      "v1": 0.190754,
+      "rl": 0.190754,
+      "vg": 0.0215,
+      "rg": -0.0215,
+      "t1": 0.190753853
+    },
+    "powers": {
+      "v1": 4.578096,
+      "rl": 4.366447,
+      "vg": 0.1075,
+      "rg": 0.069338,
+      "t1": 0.249811089
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "thyristors": {
+      "t1": {
+        "state": "on",
+        "ia": 0.190753853,
+        "ig": -0.0215,
+        "vak": 1.109538
+      }
+    }
+  }
+}

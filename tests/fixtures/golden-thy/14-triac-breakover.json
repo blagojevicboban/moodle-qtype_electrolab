@@ -1,0 +1,129 @@
+{
+  "name": "triac-breakover",
+  "description": "Negative breakover without gate current",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 60
+        }
+      },
+      {
+        "id": "rl",
+        "type": "RESISTOR",
+        "label": "RL",
+        "props": {
+          "resistance": 120
+        }
+      },
+      {
+        "id": "vg",
+        "type": "VOLTAGE_SOURCE",
+        "label": "VG",
+        "props": {
+          "voltage": 0
+        }
+      },
+      {
+        "id": "rg",
+        "type": "RESISTOR",
+        "label": "RG",
+        "props": {
+          "resistance": 150
+        }
+      },
+      {
+        "id": "t1",
+        "type": "TRIAC",
+        "label": "T1",
+        "props": {
+          "vbo": 50
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:n",
+        "to": "rl:a"
+      },
+      {
+        "id": "w2",
+        "from": "v1:p",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w3",
+        "from": "rl:b",
+        "to": "t1:mt2"
+      },
+      {
+        "id": "w4",
+        "from": "t1:mt1",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "vg:p",
+        "to": "rg:a"
+      },
+      {
+        "id": "w6",
+        "from": "vg:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w7",
+        "from": "rg:b",
+        "to": "t1:g"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 60,
+      "rl": -58.875469,
+      "vg": 0,
+      "rg": 0,
+      "t1": -1.124531
+    },
+    "currents": {
+      "v1": 0.490629,
+      "rl": -0.490629,
+      "vg": 0,
+      "rg": 0,
+      "t1": -0.490628905
+    },
+    "powers": {
+      "v1": 29.43774,
+      "rl": 28.886012,
+      "vg": 0,
+      "rg": 0,
+      "t1": 0.551727631
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "thyristors": {
+      "t1": {
+        "state": "on",
+        "ia": -0.490628905,
+        "ig": 0,
+        "vak": -1.124531
+      }
+    }
+  }
+}

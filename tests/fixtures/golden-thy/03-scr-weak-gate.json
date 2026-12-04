@@ -1,0 +1,120 @@
+{
+  "name": "scr-weak-gate",
+  "description": "A gate current below IGT does not trigger",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 12
+        }
+      },
+      {
+        "id": "rl",
+        "type": "RESISTOR",
+        "label": "RL",
+        "props": {
+          "resistance": 120
+        }
+      },
+      {
+        "id": "rg",
+        "type": "RESISTOR",
+        "label": "RG",
+        "props": {
+          "resistance": 100000
+        }
+      },
+      {
+        "id": "t1",
+        "type": "SCR",
+        "label": "T1",
+        "props": {
+          "model": "C106D",
+          "igt": 0.0002,
+          "ih": 0.003,
+          "vbo": 400,
+          "vt": 1.2,
+          "ron": 0.1,
+          "vgt": 0.7,
+          "rg": 50
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "rl:a"
+      },
+      {
+        "id": "w2",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w3",
+        "from": "rl:b",
+        "to": "t1:a"
+      },
+      {
+        "id": "w4",
+        "from": "t1:k",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "rg:a",
+        "to": "rl:a"
+      },
+      {
+        "id": "w6",
+        "from": "rg:b",
+        "to": "t1:g"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 12,
+      "rl": 0.000014,
+      "rg": 11.294353,
+      "t1": 11.999986
+    },
+    "currents": {
+      "v1": 0.000113,
+      "rl": 0,
+      "rg": 0.000113,
+      "t1": 1.2e-7
+    },
+    "powers": {
+      "v1": 0.001356,
+      "rl": 0,
+      "rg": 0.001276,
+      "t1": 0.000081138
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "thyristors": {
+      "t1": {
+        "state": "off",
+        "ia": 1.2e-7,
+        "ig": 0.000112944,
+        "vak": 11.999986
+      }
+    }
+  }
+}

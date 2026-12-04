@@ -67,6 +67,7 @@ class verifier {
     public const METRICS = [
         'voltage', 'current', 'power', 'resistance', 'pin_voltage', 'led_lit', 'led_safe', 'fuse_blown', 'lamp_lit', 'lamp_safe',
         'region', 'semi_value', 'opamp_state', 'regulator_state', 'diode_test',
+        'thyristor_state',
     ];
 
     /**
@@ -1030,6 +1031,8 @@ class verifier {
                 $ok = $solved['opamps'][$id]['state'] === (string) $exp['expected'];
             } else if ($metric === 'regulator_state' && isset($solved['regulators'][$id]['state'])) {
                 $ok = $solved['regulators'][$id]['state'] === (string) $exp['expected'];
+            } else if ($metric === 'thyristor_state' && isset($solved['thyristors'][$id]['state'])) {
+                $ok = $solved['thyristors'][$id]['state'] === (string) $exp['expected'];
             } else if ($metric === 'semi_value') {
                 [$part, $key] = array_pad(explode(':', $id, 2), 2, '');
                 $value = $solved['semis'][$part][$key] ?? null;
