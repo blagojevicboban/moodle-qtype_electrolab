@@ -1,0 +1,175 @@
+{
+  "name": "meters-ac",
+  "description": "Meter resistances in a phasor analysis",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "w1",
+        "type": "WAVE_SOURCE",
+        "label": "W1",
+        "props": {
+          "shape": 0,
+          "amplitude": 10,
+          "offset": 0,
+          "frequency": 1000,
+          "phase": 0
+        }
+      },
+      {
+        "id": "am",
+        "type": "AMMETER",
+        "label": "AM",
+        "props": {
+          "ri": 50
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "vm",
+        "type": "VOLTMETER",
+        "label": "VM",
+        "props": {
+          "rv": 2000
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "w1:p",
+        "to": "am:p"
+      },
+      {
+        "id": "w2",
+        "from": "am:n",
+        "to": "r1:a"
+      },
+      {
+        "id": "w3",
+        "from": "r1:b",
+        "to": "w1:n"
+      },
+      {
+        "id": "w4",
+        "from": "w1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "r1:a",
+        "to": "vm:p"
+      },
+      {
+        "id": "w6",
+        "from": "vm:n",
+        "to": "w1:n"
+      }
+    ]
+  },
+  "run": {
+    "type": "point",
+    "frequency": 1000
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "w1": {
+        "re": 10,
+        "im": 0,
+        "mag": 10,
+        "deg": 0
+      },
+      "am": {
+        "re": 0.697674419,
+        "im": 0,
+        "mag": 0.697674419,
+        "deg": 0
+      },
+      "r1": {
+        "re": 9.30232558,
+        "im": 0,
+        "mag": 9.30232558,
+        "deg": 0
+      },
+      "vm": {
+        "re": 9.30232558,
+        "im": 0,
+        "mag": 9.30232558,
+        "deg": 0
+      }
+    },
+    "currents": {
+      "w1": {
+        "re": 0.0139534884,
+        "im": 0,
+        "mag": 0.0139534884,
+        "deg": 0
+      },
+      "am": {
+        "re": 0.0139534884,
+        "im": 0,
+        "mag": 0.0139534884,
+        "deg": 0
+      },
+      "r1": {
+        "re": 0.00930232558,
+        "im": 0,
+        "mag": 0.00930232558,
+        "deg": 0
+      },
+      "vm": {
+        "re": 0.00465116279,
+        "im": 0,
+        "mag": 0.00465116279,
+        "deg": 0
+      }
+    },
+    "impedances": {
+      "r1": {
+        "re": 1000,
+        "im": 0,
+        "mag": 1000,
+        "deg": 0
+      }
+    },
+    "powers": {
+      "w1": {
+        "p": 0.069767442,
+        "q": 0,
+        "s": 0.069767442,
+        "pf": 1
+      },
+      "am": {
+        "p": 0.00486749595,
+        "q": 0,
+        "s": 0.00486749595,
+        "pf": 1
+      },
+      "r1": {
+        "p": 0.0432666306,
+        "q": 0,
+        "s": 0.0432666306,
+        "pf": 1
+      },
+      "vm": {
+        "p": 0.0216333153,
+        "q": 0,
+        "s": 0.0216333153,
+        "pf": 1
+      }
+    }
+  }
+}

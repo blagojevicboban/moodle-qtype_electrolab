@@ -187,6 +187,20 @@ final class golden_test extends \basic_testcase {
     }
 
     /**
+     * Golden corpus of the measuring instruments.
+     */
+    public function test_golden_instruments(): void {
+        $files = glob(__DIR__ . '/fixtures/golden-instr/*.json');
+        $this->assertGreaterThan(20, count($files));
+        $runners = ['point' => ac_simulator::class, 'lcr' => ac_simulator::class, 'tran' => tran_simulator::class];
+        foreach ($files as $file) {
+            $case = json_decode(file_get_contents($file), true);
+            $runner = $runners[$case['run']['type'] ?? ''] ?? dc_simulator::class;
+            $this->assert_near($case['expected'], $runner::run_case($case), basename($file));
+        }
+    }
+
+    /**
      * Golden corpus of the logic gate.
      */
     public function test_golden_logic(): void {

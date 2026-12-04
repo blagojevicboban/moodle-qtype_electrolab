@@ -1,0 +1,201 @@
+{
+  "name": "cap-series-tran",
+  "description": "Capacitors in series charged through a resistor",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "preset": "cap_series",
+      "tran": {
+        "tstop": 0.05,
+        "dt": 0.0001,
+        "method": "be",
+        "ic": "zero"
+      },
+      "readings": "tran"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "x": 40,
+        "y": 160,
+        "props": {
+          "voltage": 12
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "x": 140,
+        "y": 40,
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "c1",
+        "type": "CAPACITOR",
+        "label": "C1",
+        "x": 300,
+        "y": 40,
+        "props": {
+          "capacitance": 0.000002
+        }
+      },
+      {
+        "id": "c2",
+        "type": "CAPACITOR",
+        "label": "C2",
+        "x": 460,
+        "y": 40,
+        "props": {
+          "capacitance": 0.000003
+        }
+      },
+      {
+        "id": "vm1",
+        "type": "VOLTMETER",
+        "label": "U1",
+        "x": 300,
+        "y": 140
+      },
+      {
+        "id": "vm2",
+        "type": "VOLTMETER",
+        "label": "U2",
+        "x": 460,
+        "y": 140
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND",
+        "x": 100,
+        "y": 280
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "c1:a"
+      },
+      {
+        "id": "w3",
+        "from": "c1:b",
+        "to": "c2:a"
+      },
+      {
+        "id": "w4",
+        "from": "c2:b",
+        "to": "v1:n"
+      },
+      {
+        "id": "w5",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w6",
+        "from": "c1:a",
+        "to": "vm1:p"
+      },
+      {
+        "id": "w7",
+        "from": "c1:b",
+        "to": "vm1:n"
+      },
+      {
+        "id": "w8",
+        "from": "c2:a",
+        "to": "vm2:p"
+      },
+      {
+        "id": "w9",
+        "from": "c2:b",
+        "to": "vm2:n"
+      }
+    ]
+  },
+  "run": {
+    "type": "tran",
+    "tstop": 0.05,
+    "dt": 0.0001,
+    "method": "be",
+    "ic": "zero",
+    "at": [
+      0.0012,
+      0.006,
+      0.05
+    ]
+  },
+  "expected": {
+    "status": "ok",
+    "steps": 501,
+    "samples": [
+      {
+        "t": 0.0012,
+        "voltages": {
+          "v1": 12,
+          "r1": 4.592360000000001,
+          "c1": 4.444583999999999,
+          "c2": 2.9630559999999995,
+          "vm1": 4.444583999999999,
+          "vm2": 2.9630559999999995
+        },
+        "currents": {
+          "v1": 0.004592000000000001,
+          "r1": 0.004592000000000001,
+          "c1": 0.004592360000000001,
+          "c2": 0.004592360000000001,
+          "vm1": 0,
+          "vm2": 0
+        }
+      },
+      {
+        "t": 0.006,
+        "voltages": {
+          "v1": 12,
+          "r1": 0.098503,
+          "c1": 7.140896,
+          "c2": 4.7606,
+          "vm1": 7.140896,
+          "vm2": 4.7606
+        },
+        "currents": {
+          "v1": 0.000099,
+          "r1": 0.000099,
+          "c1": 0.000098503,
+          "c2": 0.000098503,
+          "vm1": 0,
+          "vm2": 0
+        }
+      },
+      {
+        "t": 0.05,
+        "voltages": {
+          "v1": 12,
+          "r1": 0.000009,
+          "c1": 7.199992,
+          "c2": 4.799998,
+          "vm1": 7.199992,
+          "vm2": 4.799998
+        },
+        "currents": {
+          "v1": 0,
+          "r1": 0,
+          "c1": 9e-9,
+          "c2": 9e-9,
+          "vm1": 0,
+          "vm2": 0
+        }
+      }
+    ]
+  }
+}

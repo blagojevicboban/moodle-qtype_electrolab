@@ -1,0 +1,49 @@
+{
+  "name": "lcr-open",
+  "description": "LCR meter with nothing connected",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "lcr1",
+        "type": "LCR_METER",
+        "label": "LCR1",
+        "props": {
+          "f": 1000
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 100
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "r1:a",
+        "to": "r1:b"
+      },
+      {
+        "id": "w2",
+        "from": "lcr1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "lcr",
+    "id": "lcr1"
+  },
+  "expected": {
+    "status": "open"
+  }
+}

@@ -271,6 +271,9 @@ class ac_simulator {
                 case 'SWITCH_SPDT':
                     $admit($net($node, 'c'), $net($node, $p['pos'] === 0 ? 'a' : 'b'), self::G_CLOSED, 0.0);
                     break;
+                case 'VOLTMETER':
+                    $admit($net($node, 'p'), $net($node, 'n'), instruments::meter_current(1.0, (float) $p['rv']), 0.0);
+                    break;
                 case 'FUSE':
                     $admit($net($node, 'a'), $net($node, 'b'), self::G_CLOSED, 0.0);
                     break;
@@ -362,7 +365,9 @@ class ac_simulator {
             $couple($np, $nn, $row);
             $voltagerow($row, $np, $nn, 1.0);
             dependent_sources::stamp($are, $pinnet, $node, $row);
-            if ($node['type'] === 'BATTERY') {
+            if ($node['type'] === 'AMMETER') {
+                $are[$row][$row] -= $p['ri'];
+            } else if ($node['type'] === 'BATTERY') {
                 // Small signal: the EMF is constant, only the internal resistance remains.
                 $are[$row][$row] -= $p['rint'];
             } else if ($node['type'] === 'INDUCTOR') {
@@ -472,7 +477,8 @@ class ac_simulator {
                     break;
                 case 'VOLTMETER':
                     $v = $vof('p', 'n');
-                    $i = [0.0, 0.0];
+                    $rv = (float) $p['rv'];
+                    $i = [instruments::meter_current($v[0], $rv), instruments::meter_current($v[1], $rv)];
                     break;
                 case 'WATTMETER':
                     $v = $vof('vp', 'vn');
@@ -563,6 +569,75 @@ class ac_simulator {
             }
         }
         return $error;
+    }
+
+    /**
+     * Reading of an LCR meter: every source of the circuit is switched off, a test voltage of the meter frequency is applied
+     * to its pins and the impedance seen there is reported as a series resistance and a capacitance or inductance.
+     *
+     * @param array $input circuit (electrolab-v1)
+     * @param string $id LCR meter node id
+     * @return array status, frequency, r, x, mag, deg, capacitance, inductance; status ok, open or an analysis error
+     */
+    public static function lcr_reading(array $input, string $id): array {
+        $error = dc_simulator::validate($input);
+        $meter = null;
+        foreach ($error === null ? $input['nodes'] : [] as $node) {
+            if (($node['id'] ?? null) === $id && $node['type'] === 'LCR_METER') {
+                $meter = $node;
+            }
+        }
+        if ($meter === null) {
+            return ['status' => 'invalid', 'error' => $error ?? 'bad_ac'];
+        }
+        $f = (float) dc_simulator::props($meter)['f'];
+        $off = [
+            'VOLTAGE_SOURCE' => ['voltage' => 0], 'CURRENT_SOURCE' => ['current' => 0], 'BATTERY' => ['emf' => 0],
+            'WAVE_SOURCE' => ['amplitude' => 0, 'offset' => 0, 'shape' => 0],
+        ];
+        $circuit = dc_simulator::expand_circuit($input);
+        foreach ($circuit['nodes'] as $k => $node) {
+            if (isset($off[$node['type']])) {
+                $circuit['nodes'][$k]['props'] = array_merge($node['props'] ?? [], $off[$node['type']]);
+            }
+        }
+        $test = $id . '.test';
+        $circuit['nodes'][] = ['id' => $test, 'type' => 'WAVE_SOURCE', 'props' => [
+            'shape' => 0, 'amplitude' => 1, 'offset' => 0, 'frequency' => $f, 'phase' => 0,
+        ]];
+        $circuit['wires'][] = ['id' => $test . '.p', 'from' => $test . ':p', 'to' => $id . ':p'];
+        $circuit['wires'][] = ['id' => $test . '.n', 'from' => $test . ':n', 'to' => $id . ':n'];
+        $unsupported = self::unsupported($circuit);
+        if ($unsupported !== null) {
+            return ['status' => 'invalid', 'error' => $unsupported];
+        }
+        $setup = dc_simulator::prepare($circuit, false);
+        if ($setup === null) {
+            return ['status' => 'no_ground'];
+        }
+        $bias = self::operating_point($circuit);
+        if ($bias !== null && $bias['status'] !== 'ok') {
+            return ['status' => $bias['status']];
+        }
+        $sol = self::solve_at($circuit, $setup, $f, $bias);
+        if ($sol === null) {
+            return ['status' => 'short_circuit'];
+        }
+        // The raw branch current: the rounded readings would be too coarse for a few picofarads. The test voltage is 1 V.
+        $i = [-$sol['cur'][$test][0][0], -$sol['cur'][$test][0][1]];
+        if (hypot($i[0], $i[1]) < 1e-10) {
+            return ['status' => 'open'];
+        }
+        [$r, $x] = self::cdiv([1.0, 0.0], $i);
+        $mag = hypot($r, $x);
+        $reactive = abs($x) > 1e-6 * $mag;
+        $w = 2 * M_PI * $f;
+        return [
+            'status' => 'ok', 'frequency' => $f, 'r' => abs($r) > 1e-6 * $mag ? self::sig9($r) : 0.0,
+            'x' => $reactive ? self::sig9($x) : 0.0, 'mag' => self::sig9($mag), 'deg' => self::round9(atan2($x, $r) * 180 / M_PI),
+            'capacitance' => $reactive && $x < 0 ? self::sig9(-1 / ($w * $x)) : null,
+            'inductance' => $reactive && $x > 0 ? self::sig9($x / $w) : null,
+        ];
     }
 
     /**
@@ -888,6 +963,9 @@ class ac_simulator {
      * @return array result (or valid and error)
      */
     public static function run_case(array $case): array {
+        if (($case['run']['type'] ?? '') === 'lcr') {
+            return self::lcr_reading($case['circuit'], (string) $case['run']['id']);
+        }
         $error = dc_simulator::validate($case['circuit']) ?? self::validate_options($case['run']);
         if ($error !== null) {
             return ['valid' => false, 'error' => $error];

@@ -1,0 +1,61 @@
+{
+  "name": "lcr-nonlinear",
+  "description": "No LCR reading next to a logic gate",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "lcr1",
+        "type": "LCR_METER",
+        "label": "LCR1",
+        "props": {
+          "f": 1000
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 100
+        }
+      },
+      {
+        "id": "u1",
+        "type": "LOGIC_GATE",
+        "label": "U1",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "lcr1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "lcr1:n"
+      },
+      {
+        "id": "w3",
+        "from": "lcr1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "lcr",
+    "id": "lcr1"
+  },
+  "expected": {
+    "status": "invalid",
+    "error": "nonlinear_ac"
+  }
+}

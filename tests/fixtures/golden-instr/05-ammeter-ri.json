@@ -1,0 +1,94 @@
+{
+  "name": "ammeter-ri",
+  "description": "An ammeter with an internal resistance",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 5
+        }
+      },
+      {
+        "id": "am",
+        "type": "AMMETER",
+        "label": "AM",
+        "props": {
+          "range": 0.1,
+          "class": 2.5,
+          "ri": 5
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 100
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "am:p"
+      },
+      {
+        "id": "w2",
+        "from": "am:n",
+        "to": "r1:a"
+      },
+      {
+        "id": "w3",
+        "from": "r1:b",
+        "to": "v1:n"
+      },
+      {
+        "id": "w4",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 5,
+      "am": 0.238095,
+      "r1": 4.761905
+    },
+    "currents": {
+      "v1": 0.047619,
+      "am": 0.047619,
+      "r1": 0.047619
+    },
+    "powers": {
+      "v1": 0.238095,
+      "r1": 0.226757
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "meters": {
+      "am": {
+        "range": 0.1,
+        "class": 2.5,
+        "absError": 0.0025,
+        "relError": 5.25000525,
+        "over": false
+      }
+    }
+  }
+}

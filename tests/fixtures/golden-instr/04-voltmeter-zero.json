@@ -1,0 +1,76 @@
+{
+  "name": "voltmeter-zero",
+  "description": "No relative error for a zero reading",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "vm",
+        "type": "VOLTMETER",
+        "label": "VM",
+        "props": {
+          "range": 10
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 100
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "vm:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "vm:n"
+      },
+      {
+        "id": "w3",
+        "from": "vm:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "vm": 0,
+      "r1": 0
+    },
+    "currents": {
+      "vm": 0,
+      "r1": 0
+    },
+    "powers": {
+      "r1": 0
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "meters": {
+      "vm": {
+        "range": 10,
+        "class": 1.5,
+        "absError": 0.15,
+        "relError": null,
+        "over": false
+      }
+    }
+  }
+}

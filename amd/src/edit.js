@@ -30,7 +30,7 @@ import {load} from 'filter_electrolab/ui/langload';
 import {validateCircuit, solveCircuit, TYPES} from 'filter_electrolab/engine/dc';
 import {runTransient, signal, measure} from 'filter_electrolab/engine/tran';
 import {isDynamic, settingsOf, isMonotone} from 'filter_electrolab/ui/scope';
-import {analyzeAc, sweepAc} from 'filter_electrolab/engine/ac';
+import {analyzeAc, sweepAc, lcrReading} from 'filter_electrolab/engine/ac';
 import {isAc, settingsOf as acSettingsOf} from 'filter_electrolab/ui/acpanel';
 import {runSweep, sweepSignal, sweepMeasure} from 'filter_electrolab/engine/dcsweep';
 import {sweepSettings} from 'filter_electrolab/ui/sweeppanel';
@@ -98,6 +98,23 @@ function sig6(x) {
 }
 
 /**
+ * The expectation for an LCR meter: its capacitance or inductance, otherwise the magnitude of the impedance.
+ *
+ * @param {object} circuit circuit
+ * @param {string} id LCR meter node id
+ * @param {number} pct tolerance in percent
+ * @returns {object[]} one expectation, or none without a reading
+ */
+function lcrExpectations(circuit, id, pct) {
+    const reading = lcrReading(circuit, id);
+    if (reading.status !== 'ok') {
+        return [];
+    }
+    const metric = ['capacitance', 'inductance'].find((key) => reading[key]) || 'impedance';
+    return [{node: id, metric, expected: reading[metric === 'impedance' ? 'mag' : metric], tolerancePct: pct}];
+}
+
+/**
  * Expectations that describe the waveforms of the oscilloscope probes: extremes and final value, plus rise time and
  * time constant for rising or falling signals and the RMS value for the others.
  *
@@ -118,6 +135,10 @@ function waveExpectations(run, probes, pct) {
         add('max', m.max);
         add('min', m.min);
         add('final', m.final);
+        const counter = spec.startsWith('v:') && run.counters ? run.counters[spec.slice(2)] : null;
+        if (counter && counter.frequency !== null) {
+            add('counter', counter.frequency);
+        }
         if (isMonotone(y) && m.riseTime !== null && m.tau !== null) {
             add('rise_time', m.riseTime);
             add('tau', m.tau);
@@ -400,6 +421,9 @@ export async function init() {
             const withPct = (exp) => (pct > 0 ? {...exp, tolerancePct: pct} : exp);
             const expectations = [];
             if (solved.status === 'ok') {
+                circuit.nodes.filter((n) => n.type === 'LCR_METER').forEach((n) => {
+                    expectations.push(...lcrExpectations(circuit, n.id, pct > 0 ? pct : 2));
+                });
                 circuit.nodes.filter((n) => TYPES.includes(n.type)).forEach((n) => {
                     if (n.type === 'VOLTMETER') {
                         expectations.push(withPct({node: n.id, metric: 'voltage', expected: solved.voltages[n.id]}));

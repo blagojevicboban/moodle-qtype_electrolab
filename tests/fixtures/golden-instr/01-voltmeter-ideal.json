@@ -1,0 +1,114 @@
+{
+  "name": "voltmeter-ideal",
+  "description": "An ideal voltmeter with a range and a class",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 10
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 100000
+        }
+      },
+      {
+        "id": "r2",
+        "type": "RESISTOR",
+        "label": "R2",
+        "props": {
+          "resistance": 100000
+        }
+      },
+      {
+        "id": "vm",
+        "type": "VOLTMETER",
+        "label": "VM",
+        "props": {
+          "range": 10,
+          "class": 1.5
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "r2:a"
+      },
+      {
+        "id": "w3",
+        "from": "r2:b",
+        "to": "v1:n"
+      },
+      {
+        "id": "w4",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "r1:b",
+        "to": "vm:p"
+      },
+      {
+        "id": "w6",
+        "from": "vm:n",
+        "to": "v1:n"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 10,
+      "r1": 5,
+      "r2": 5,
+      "vm": 5
+    },
+    "currents": {
+      "v1": 0.00005,
+      "r1": 0.00005,
+      "r2": 0.00005,
+      "vm": 0
+    },
+    "powers": {
+      "v1": 0.0005,
+      "r1": 0.00025,
+      "r2": 0.00025
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "meters": {
+      "vm": {
+        "range": 10,
+        "class": 1.5,
+        "absError": 0.15,
+        "relError": 3,
+        "over": false
+      }
+    }
+  }
+}

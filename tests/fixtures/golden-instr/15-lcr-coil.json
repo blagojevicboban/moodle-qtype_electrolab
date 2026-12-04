@@ -1,0 +1,74 @@
+{
+  "name": "lcr-coil",
+  "description": "LCR meter on a coil with a series resistance",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "lcr1",
+        "type": "LCR_METER",
+        "label": "LCR1",
+        "props": {
+          "f": 1000
+        }
+      },
+      {
+        "id": "l1",
+        "type": "INDUCTOR",
+        "label": "L1",
+        "props": {
+          "inductance": 0.01
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 10
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "lcr1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "l1:a"
+      },
+      {
+        "id": "w3",
+        "from": "l1:b",
+        "to": "lcr1:n"
+      },
+      {
+        "id": "w4",
+        "from": "lcr1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "lcr",
+    "id": "lcr1"
+  },
+  "expected": {
+    "status": "ok",
+    "frequency": 1000,
+    "r": 10,
+    "x": 62.8318531,
+    "mag": 63.6226513,
+    "deg": 80.956938914,
+    "capacitance": null,
+    "inductance": 0.01
+  }
+}

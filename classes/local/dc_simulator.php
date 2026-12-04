@@ -102,6 +102,7 @@ class dc_simulator {
         ...thyristor_model::PINS,
         ...opto_model::PINS,
         ...logic_model::PINS,
+        ...instruments::PINS,
     ];
 
     /** @var array<string, string[]> Parts that need a branch current row in the MNA matrix. */
@@ -151,7 +152,7 @@ class dc_simulator {
             return $out;
         }
         $added = part_models::DEFAULTS + dependent_sources::DEFAULTS + thyristor_model::DEFAULTS
-            + opto_model::DEFAULTS + logic_model::DEFAULTS;
+            + opto_model::DEFAULTS + logic_model::DEFAULTS + instruments::DEFAULTS;
         if (isset($added[$type])) {
             $out = [];
             foreach ($added[$type] as $key => $default) {
@@ -285,6 +286,9 @@ class dc_simulator {
         }
         if (isset(dependent_sources::RANGES[$type])) {
             return self::ranges_ok($p, dependent_sources::RANGES[$type]) ? null : 'bad_prop';
+        }
+        if (isset(instruments::RANGES[$type])) {
+            return self::ranges_ok($p, instruments::RANGES[$type]) && instruments::ok($p) ? null : 'bad_prop';
         }
         if ($type === 'LOGIC_GATE') {
             return self::ranges_ok($p, logic_model::RANGES[$type]) && logic_model::ok($p) ? null : 'bad_prop';
@@ -1126,6 +1130,9 @@ class dc_simulator {
                     self::stamp_current($b, $net('a'), $net('k'), $p['vf'] / $p['rOn']);
                 }
                 break;
+            case 'VOLTMETER':
+                self::stamp_conductance($a, $net('p'), $net('n'), instruments::meter_current(1.0, (float) $p['rv']));
+                break;
             case 'LOGIC_GATE':
                 self::stamp_gate($a, $b, $node, $net, $thy[$id] ?? null, $zero);
                 break;
@@ -1216,6 +1223,9 @@ class dc_simulator {
                 $a[$row][$nn - 1] -= 1.0;
             }
             $b[$row] = $probe === null ? self::source_voltage($node, $tran) : 0.0;
+            if ($node['type'] === 'AMMETER') {
+                $a[$row][$row] -= self::props($node)['ri'];
+            }
             if ($node['type'] === 'BATTERY') {
                 // The terminal voltage is the EMF minus the drop on the internal resistance.
                 $a[$row][$row] -= self::props($node)['rint'];
@@ -1478,7 +1488,10 @@ class dc_simulator {
             case 'AMMETER':
                 return ['v' => $r6($vof('p', 'n')), 'i' => $r6($sol[$branchidx[$id]])];
             case 'VOLTMETER':
-                return ['v' => $r6($vof('p', 'n')), 'i' => 0];
+            case 'LCR_METER':
+            case 'FREQ_COUNTER':
+                $current = instruments::meter_current($vof('p', 'n'), (float) ($p['rv'] ?? 0));
+                return ['v' => $r6($vof('p', 'n')), 'i' => self::round9($current)];
             case 'OPAMP':
                 return ['v' => $r6($netv($pinnet[$id . ':out'])), 'i' => $r6(-$sol[$branchidx[$id]])];
             case 'WATTMETER':
@@ -2072,6 +2085,7 @@ class dc_simulator {
             $p = self::props($node);
             $out['voltages'][$id] = $r['v'];
             $out['currents'][$id] = $r['i'];
+            self::collect_stored($out, $node, $p, $r);
             if (isset($r['semi'])) {
                 $out['semis'][$id] = $r['semi'];
             }
@@ -2113,6 +2127,30 @@ class dc_simulator {
             }
         }
         return $out;
+    }
+
+    /**
+     * Add the charge and energy of a capacitor and the accuracy of a meter with a measuring range to the result.
+     *
+     * @param array $out result, updated in place
+     * @param array $node circuit node
+     * @param array $p its properties
+     * @param array $r readings v and i
+     */
+    private static function collect_stored(array &$out, array $node, array $p, array $r): void {
+        $id = $node['id'];
+        if ($node['type'] === 'CAPACITOR') {
+            $out['charges'][$id] = instruments::precise($p['capacitance'] * $r['v']);
+            $out['energies'][$id] = instruments::precise($p['capacitance'] * $r['v'] * $r['v'] / 2);
+            return;
+        }
+        if ($node['type'] !== 'VOLTMETER' && $node['type'] !== 'AMMETER') {
+            return;
+        }
+        $info = instruments::accuracy($p, (float) ($node['type'] === 'VOLTMETER' ? $r['v'] : $r['i']));
+        if ($info !== null) {
+            $out['meters'][$id] = $info;
+        }
     }
 
     /**
@@ -2265,6 +2303,13 @@ class dc_simulator {
         }
         if (!empty($res['gates'])) {
             $out['gates'] = $res['gates'];
+        }
+        if (!empty($res['meters'])) {
+            $out['meters'] = $res['meters'];
+        }
+        if (!empty($case['run']['stored']) && !empty($res['charges'])) {
+            $out['charges'] = $res['charges'];
+            $out['energies'] = $res['energies'];
         }
         return $out;
     }
