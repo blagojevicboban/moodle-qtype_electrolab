@@ -147,6 +147,19 @@ final class golden_test extends \basic_testcase {
     }
 
     /**
+     * Golden corpus of the junction field-effect transistors and the diode test.
+     */
+    public function test_golden_jfet(): void {
+        $files = glob(__DIR__ . '/fixtures/golden-jfet/*.json');
+        $this->assertGreaterThan(20, count($files));
+        foreach ($files as $file) {
+            $case = json_decode(file_get_contents($file), true);
+            $actual = ($case['run']['type'] ?? '') === 'point' ? ac_simulator::run_case($case) : dc_simulator::run_case($case);
+            $this->assert_near($case['expected'], $actual, basename($file));
+        }
+    }
+
+    /**
      * Compare decoded JSON, allowing numbers a small tolerance.
      *
      * @param mixed $expected expected value

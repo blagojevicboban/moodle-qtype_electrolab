@@ -164,6 +164,9 @@ class dc_simulator {
         if ($type === 'SWITCH') {
             return ['closed' => array_key_exists('closed', $p) ? $p['closed'] : 1];
         }
+        if ($type === 'OHMMETER') {
+            return ['mode' => array_key_exists('mode', $p) ? $p['mode'] : 0];
+        }
         if ($type === 'SWITCH_SPDT') {
             return ['pos' => array_key_exists('pos', $p) ? $p['pos'] : 0];
         }
@@ -299,6 +302,9 @@ class dc_simulator {
         }
         if ($type === 'SWITCH_SPDT') {
             return ($p['pos'] === 0 || $p['pos'] === 1) ? null : 'bad_prop';
+        }
+        if ($type === 'OHMMETER') {
+            return ($p['mode'] === 0 || $p['mode'] === 1) ? null : 'bad_prop';
         }
         if ($type === 'LAMP') {
             $ok = self::in_range($p['resistance'], 0.1, 100000.0) && self::in_range($p['ratedPower'], 0.001, 10000.0);
@@ -717,13 +723,27 @@ class dc_simulator {
     }
 
     /**
-     * Polarity of a transistor: +1 for NPN and NMOS, -1 for PNP and PMOS.
+     * Polarity of a transistor: +1 for NPN, NMOS and NJFET, -1 for PNP, PMOS and PJFET.
      *
      * @param string $type part type
      * @return int
      */
     private static function polarity(string $type): int {
-        return ($type === 'PNP' || $type === 'PMOS') ? -1 : 1;
+        return in_array($type, ['PNP', 'PMOS', 'PJFET'], true) ? -1 : 1;
+    }
+
+    /**
+     * Currents and derivatives of a bipolar or junction field-effect transistor at its two junction voltages.
+     *
+     * @param array $node NPN, PNP, NJFET or PJFET node
+     * @param float[] $v junction voltages normalised to NPN / N-channel polarity
+     * @return array result of semi_models::bjt_eval() or jfet_eval()
+     */
+    private static function two_junction_eval(array $node, array $v): array {
+        if ($node['type'] === 'NPN' || $node['type'] === 'PNP') {
+            return semi_models::bjt_eval(self::props($node), $v[0], $v[1]);
+        }
+        return semi_models::jfet_eval(self::props($node), self::polarity($node['type']), $v[0], $v[1]);
     }
 
     /**
@@ -743,11 +763,10 @@ class dc_simulator {
             [$i, $g] = semi_models::diode_eval($type, $p, $v[0]);
             self::stamp_conductance($a, $net('a'), $net('k'), $g);
             self::stamp_current($b, $net('a'), $net('k'), -($i - $g * $v[0]));
-        } else if ($type === 'NPN' || $type === 'PNP') {
-            $ev = semi_models::bjt_eval($p, $v[0], $v[1]);
-            $nb = $net('b');
-            $nc = $net('c');
-            $ne = $net('e');
+        } else if (isset(semi_models::TWO_JUNCTION_PINS[$type])) {
+            // Base, collector and emitter stand for gate, drain and source of a JFET.
+            $ev = self::two_junction_eval($node, $v);
+            [$nb, $nc, $ne] = array_map($net, semi_models::TWO_JUNCTION_PINS[$type]);
             $ieqc = $s * ($ev['ic'] - $ev['dIcBe'] * $v[0] - $ev['dIcBc'] * $v[1]);
             $ieqb = $s * ($ev['ib'] - $ev['dIbBe'] * $v[0] - $ev['dIbBc'] * $v[1]);
             self::stamp_terminal($a, $b, $nc, [
@@ -1225,6 +1244,47 @@ class dc_simulator {
     }
 
     /**
+     * Reading of an ohmmeter in diode test mode: every source is zeroed, a 3 V test source behind 2 kOhm is connected to
+     * the pins and the circuit is solved with its semiconductors.
+     *
+     * @param array $circuit validated, expanded circuit
+     * @param array $node OHMMETER node
+     * @return float|null volts across the pins, or null (open) above 2.5 V and when the circuit cannot be solved
+     */
+    private static function diode_test(array $circuit, array $node): ?float {
+        $zero = [
+            'VOLTAGE_SOURCE' => ['voltage'], 'CURRENT_SOURCE' => ['current'], 'BATTERY' => ['emf'],
+            'WAVE_SOURCE' => ['amplitude', 'offset'],
+        ];
+        foreach ($circuit['nodes'] as $i => $n) {
+            foreach ($zero[$n['type']] ?? [] as $key) {
+                $circuit['nodes'][$i]['props'][$key] = 0;
+            }
+        }
+        $id = $node['id'];
+        $source = $id . '_test';
+        $resistor = $id . '_testr';
+        $circuit['nodes'][] = ['id' => $source, 'type' => 'CURRENT_SOURCE', 'props' => ['current' => 3 / 2000]];
+        $circuit['nodes'][] = ['id' => $resistor, 'type' => 'RESISTOR', 'props' => ['resistance' => 2000]];
+        $leads = [[$source . ':p', 'p'], [$source . ':n', 'n'], [$resistor . ':a', 'p'], [$resistor . ':b', 'n']];
+        foreach ($leads as $k => [$from, $pin]) {
+            $circuit['wires'][] = ['id' => $source . 'w' . $k, 'from' => $from, 'to' => $id . ':' . $pin];
+        }
+        $setup = self::prepare($circuit);
+        if ($setup === null) {
+            return null;
+        }
+        $states = self::new_states($circuit);
+        $r = self::settle($circuit, $setup, $states);
+        if ($r['status'] !== 'ok') {
+            return null;
+        }
+        $netv = static fn(int $net): float => $net === 0 ? 0.0 : $r['sol'][$net - 1];
+        $v = $netv($setup['pinnet'][$id . ':p']) - $netv($setup['pinnet'][$id . ':n']);
+        return $v > 2.5 ? null : round(max(0.0, $v), 3);
+    }
+
+    /**
      * Readings of a diode, bipolar or field-effect transistor at the solved node voltages.
      *
      * @param array $node circuit node
@@ -1253,6 +1313,23 @@ class dc_simulator {
                     'vce' => self::round6($vce),
                     'beta' => $ev['ib'] > 1e-12 ? round($ev['ic'] / $ev['ib'], 3) : null,
                     'region' => semi_models::bjt_region($vbe, $vbc),
+                ],
+            ];
+        }
+        if ($type === 'NJFET' || $type === 'PJFET') {
+            $vgs = $s * $vof('g', 's');
+            $vds = $s * $vof('d', 's');
+            $ev = semi_models::jfet_eval($p, $s, $vgs, $s * $vof('g', 'd'));
+            return [
+                'v' => self::round6($vds),
+                'i' => self::round9($ev['ic']),
+                'power' => self::round9($vgs * $ev['ib'] + $vds * $ev['ic']),
+                'semi' => [
+                    'id' => self::round9($ev['ic']),
+                    'ig' => self::round9($ev['ib']),
+                    'vgs' => self::round6($vgs),
+                    'vds' => self::round6($vds),
+                    'region' => $ev['region'],
                 ],
             ];
         }
@@ -1512,8 +1589,9 @@ class dc_simulator {
         $netv = static fn(int $net): float => $net === 0 ? 0.0 : $sol[$net - 1];
         $vof = static fn(string $pa, string $pb): float => $netv($pinnet[$id . ':' . $pa]) - $netv($pinnet[$id . ':' . $pb]);
         $s = self::polarity($node['type']);
-        if ($node['type'] === 'NPN' || $node['type'] === 'PNP') {
-            return [$s * $vof('b', 'e'), $s * $vof('b', 'c')];
+        if (isset(semi_models::TWO_JUNCTION_PINS[$node['type']])) {
+            [$control, $output, $common] = semi_models::TWO_JUNCTION_PINS[$node['type']];
+            return [$s * $vof($control, $common), $s * $vof($control, $output)];
         }
         if ($node['type'] === 'NMOS' || $node['type'] === 'PMOS') {
             return [$s * $vof('g', 's'), $s * $vof('d', 's')];
@@ -1533,6 +1611,9 @@ class dc_simulator {
         $p = self::props($node);
         if ($node['type'] === 'NPN' || $node['type'] === 'PNP') {
             return semi_models::bjt_limit($p, $vnew, $vold);
+        }
+        if ($node['type'] === 'NJFET' || $node['type'] === 'PJFET') {
+            return semi_models::jfet_limit($p, $vnew, $vold);
         }
         if ($node['type'] === 'NMOS' || $node['type'] === 'PMOS') {
             return [semi_models::steplim($vnew[0], $vold[0]), semi_models::steplim($vnew[1], $vold[1])];
@@ -1708,7 +1789,7 @@ class dc_simulator {
             } else if ($node['type'] === 'FUSE') {
                 $states['fuses'][$node['id']] = false;
             } else if (isset(semi_models::PINS[$node['type']])) {
-                $two = in_array($node['type'], ['NPN', 'PNP', 'NMOS', 'PMOS'], true);
+                $two = count(semi_models::PINS[$node['type']]) === 3;
                 $states['nl'][$node['id']] = $two ? [0.0, 0.0] : [0.0];
             }
         }
@@ -1800,7 +1881,9 @@ class dc_simulator {
         foreach ($circuit['nodes'] as $node) {
             if ($node['type'] === 'OHMMETER') {
                 if ($tran === null) {
-                    $out['resistances'][$node['id']] = self::measure_resistance($circuit, $node, $rctx);
+                    // In diode test mode the reading is in volts.
+                    $out['resistances'][$node['id']] = self::props($node)['mode'] === 1
+                        ? self::diode_test($circuit, $node) : self::measure_resistance($circuit, $node, $rctx);
                 }
                 continue;
             }
@@ -1871,14 +1954,15 @@ class dc_simulator {
     private static function small_signal_rows(array $node, array $v): array {
         $p = self::props($node);
         $type = $node['type'];
-        if ($type === 'NPN' || $type === 'PNP') {
-            $ev = semi_models::bjt_eval($p, $v[0], $v[1]);
-            $be = ['p' => 'b', 'n' => 'e'];
-            $bc = ['p' => 'b', 'n' => 'c'];
+        if (isset(semi_models::TWO_JUNCTION_PINS[$type])) {
+            $ev = self::two_junction_eval($node, $v);
+            [$control, $output, $common] = semi_models::TWO_JUNCTION_PINS[$type];
+            $be = ['p' => $control, 'n' => $common];
+            $bc = ['p' => $control, 'n' => $output];
             return [
-                ['pin' => 'c', 'terms' => [$be + ['g' => $ev['dIcBe']], $bc + ['g' => $ev['dIcBc']]]],
-                ['pin' => 'b', 'terms' => [$be + ['g' => $ev['dIbBe']], $bc + ['g' => $ev['dIbBc']]]],
-                ['pin' => 'e', 'terms' => [
+                ['pin' => $output, 'terms' => [$be + ['g' => $ev['dIcBe']], $bc + ['g' => $ev['dIcBc']]]],
+                ['pin' => $control, 'terms' => [$be + ['g' => $ev['dIbBe']], $bc + ['g' => $ev['dIbBc']]]],
+                ['pin' => $common, 'terms' => [
                     $be + ['g' => -($ev['dIcBe'] + $ev['dIbBe'])], $bc + ['g' => -($ev['dIcBc'] + $ev['dIbBc'])],
                 ]],
             ];

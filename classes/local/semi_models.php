@@ -45,6 +45,11 @@ class semi_models {
     /** @var float Emission coefficient of the Zener breakdown knee. */
     private const ZENER_N = 2;
 
+    /** @var array<string, string[]> Transistors with two junction voltages: control, output and common pin. */
+    public const TWO_JUNCTION_PINS = [
+        'NPN' => ['b', 'c', 'e'], 'PNP' => ['b', 'c', 'e'], 'NJFET' => ['g', 'd', 's'], 'PJFET' => ['g', 'd', 's'],
+    ];
+
     /** @var array<string, string[]> Pins of every semiconductor type. */
     public const PINS = [
         'DIODE' => ['a', 'k'],
@@ -54,6 +59,8 @@ class semi_models {
         'PNP' => ['b', 'c', 'e'],
         'NMOS' => ['g', 'd', 's'],
         'PMOS' => ['g', 'd', 's'],
+        'NJFET' => ['g', 'd', 's'],
+        'PJFET' => ['g', 'd', 's'],
     ];
 
     /** @var array<string, array<string, float|int>> Default properties. */
@@ -65,6 +72,8 @@ class semi_models {
         'PNP' => ['is' => 1e-14, 'bf' => 100, 'br' => 1, 'va' => 0, 'temp' => 27],
         'NMOS' => ['vth' => 2, 'k' => 0.02, 'lambda' => 0.01],
         'PMOS' => ['vth' => 2, 'k' => 0.02, 'lambda' => 0.01],
+        'NJFET' => ['idss' => 0.003, 'vp' => -2, 'lambda' => 0.01, 'is' => 1e-14],
+        'PJFET' => ['idss' => 0.003, 'vp' => 2, 'lambda' => 0.01, 'is' => 1e-14],
     ];
 
     /** @var array<string, array<string, float[]>> Allowed [min, max] of every property. */
@@ -79,6 +88,8 @@ class semi_models {
         'PNP' => ['is' => [1e-18, 1e-6], 'bf' => [5, 1000], 'br' => [0.05, 100], 'va' => [0, 1000], 'temp' => [-55, 150]],
         'NMOS' => ['vth' => [0.1, 10], 'k' => [0.00001, 100], 'lambda' => [0, 0.5]],
         'PMOS' => ['vth' => [0.1, 10], 'k' => [0.00001, 100], 'lambda' => [0, 0.5]],
+        'NJFET' => ['idss' => [0.00001, 1], 'vp' => [-20, -0.1], 'lambda' => [0, 0.5], 'is' => [1e-18, 1e-6]],
+        'PJFET' => ['idss' => [0.00001, 1], 'vp' => [0.1, 20], 'lambda' => [0, 0.5], 'is' => [1e-18, 1e-6]],
     ];
 
     /**
@@ -309,6 +320,59 @@ class semi_models {
         }
         $f = self::mos_forward($p, $vgs - $vds, -$vds);
         return ['ids' => -$f['ids'], 'gm' => -$f['gm'], 'gds' => $f['gm'] + $f['gds'], 'region' => $f['region']];
+    }
+
+    /**
+     * Junction field-effect transistor (Shichman-Hodges) with its two gate junctions, in N-channel polarity. The result has
+     * the shape of bjt_eval(), with gate, drain and source in the places of base, collector and emitter.
+     *
+     * @param array $p properties
+     * @param int $s polarity: 1 for NJFET, -1 for PJFET
+     * @param float $vgs gate-source voltage (after the polarity sign)
+     * @param float $vgd gate-drain voltage (after the polarity sign)
+     * @return array ic, ib, the four derivatives and region
+     */
+    public static function jfet_eval(array $p, int $s, float $vgs, float $vgd): array {
+        $vp = $s * $p['vp'];
+        $channel = self::mos_eval(
+            ['vth' => $vp, 'k' => 2 * $p['idss'] / ($vp * $vp), 'lambda' => $p['lambda']],
+            $vgs,
+            $vgs - $vgd
+        );
+        $vt = self::thermal_voltage(27);
+        [$ese, $esd] = self::expc($vgs / $vt);
+        [$ede, $edd] = self::expc($vgd / $vt);
+        $igs = $p['is'] * ($ese - 1);
+        $igd = $p['is'] * ($ede - 1);
+        $ggs = $p['is'] * $esd / $vt;
+        $ggd = $p['is'] * $edd / $vt;
+        return [
+            'ic' => $channel['ids'] - $igd,
+            'ib' => $igs + $igd,
+            'dIcBe' => $channel['gm'] + $channel['gds'],
+            'dIcBc' => -$channel['gds'] - $ggd,
+            'dIbBe' => $ggs,
+            'dIbBc' => $ggd,
+            'region' => $channel['region'] === 'triode' ? 'ohmic' : $channel['region'],
+        ];
+    }
+
+    /**
+     * Limit the gate junction voltages of a junction field-effect transistor.
+     *
+     * @param array $p properties
+     * @param float[] $vnew proposed [vgs, vgd]
+     * @param float[] $vold previous [vgs, vgd]
+     * @return float[]
+     */
+    public static function jfet_limit(array $p, array $vnew, array $vold): array {
+        $vt = self::thermal_voltage(27);
+        $vc = self::vcrit($vt, $p['is']);
+        $out = [];
+        foreach ($vnew as $k => $v) {
+            $out[] = $v > $vc ? self::pnjlim($v, $vold[$k], $vt, $vc) : self::steplim($v, $vold[$k]);
+        }
+        return $out;
     }
 
     /**

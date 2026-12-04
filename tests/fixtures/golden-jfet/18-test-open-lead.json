@@ -1,0 +1,91 @@
+{
+  "name": "test-open-lead",
+  "description": "An open emitter lead reads open",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "om",
+        "type": "OHMMETER",
+        "label": "OM",
+        "props": {
+          "mode": 1
+        }
+      },
+      {
+        "id": "q1",
+        "type": "NPN",
+        "label": "Q1",
+        "props": {
+          "model": "BC547",
+          "is": 7e-15,
+          "bf": 300,
+          "br": 5,
+          "va": 80,
+          "temp": 27
+        },
+        "fault": {
+          "kind": "open",
+          "pin": "e"
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "om:p",
+        "to": "q1:b"
+      },
+      {
+        "id": "w2",
+        "from": "om:n",
+        "to": "q1:e"
+      },
+      {
+        "id": "w3",
+        "from": "q1:e",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "q1": 0,
+      "q1_open": 0
+    },
+    "currents": {
+      "q1": 0,
+      "q1_open": 0
+    },
+    "powers": {
+      "q1": 0,
+      "q1_open": 0
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "resistances": {
+      "om": null
+    },
+    "semis": {
+      "q1": {
+        "ib": 0,
+        "ic": 0,
+        "ie": 0,
+        "vbe": 0,
+        "vce": 0,
+        "beta": null,
+        "region": "cutoff"
+      }
+    }
+  }
+}

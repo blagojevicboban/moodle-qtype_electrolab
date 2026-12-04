@@ -48,7 +48,9 @@ class ac_simulator {
     /** @var string[] Parts that cannot be linearised (the LED model is piecewise linear). */
     private const NONLINEAR = ['LED'];
     /** @var string[] Parts that need the DC operating point before the small-signal analysis. */
-    private const BIASED = ['DIODE', 'SCHOTTKY', 'ZENER', 'NPN', 'PNP', 'NMOS', 'PMOS', 'OPAMP', 'REGULATOR'];
+    private const BIASED = [
+        'DIODE', 'SCHOTTKY', 'ZENER', 'NPN', 'PNP', 'NMOS', 'PMOS', 'NJFET', 'PJFET', 'OPAMP', 'REGULATOR',
+    ];
     /** @var array<string, string[]> Parts with a branch current row and the pins of their first current. */
     private const BRANCH_PINS = [
         'VOLTAGE_SOURCE' => ['p', 'n'], 'WAVE_SOURCE' => ['p', 'n'], 'AMMETER' => ['p', 'n'], 'WATTMETER' => ['ip', 'in'],

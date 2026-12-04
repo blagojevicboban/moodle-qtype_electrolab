@@ -1,0 +1,101 @@
+{
+  "name": "reversed-drain",
+  "description": "Drain below source: the roles swap",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "vd",
+        "type": "VOLTAGE_SOURCE",
+        "label": "VD",
+        "props": {
+          "voltage": 1
+        }
+      },
+      {
+        "id": "rd",
+        "type": "RESISTOR",
+        "label": "RD",
+        "props": {
+          "resistance": 100
+        }
+      },
+      {
+        "id": "j1",
+        "type": "NJFET",
+        "label": "J1",
+        "props": {
+          "idss": 0.004,
+          "vp": -2,
+          "lambda": 0.01,
+          "is": 1e-14
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "vd:n",
+        "to": "rd:a"
+      },
+      {
+        "id": "w2",
+        "from": "vd:p",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w3",
+        "from": "rd:b",
+        "to": "j1:d"
+      },
+      {
+        "id": "w4",
+        "from": "j1:g",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "j1:s",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "vd": 1,
+      "rd": -0.35856,
+      "j1": -0.64144
+    },
+    "currents": {
+      "vd": 0.003586,
+      "rd": -0.003586,
+      "j1": -0.003585599
+    },
+    "powers": {
+      "vd": 0.003586,
+      "rd": 0.001286,
+      "j1": 0.002299947
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "semis": {
+      "j1": {
+        "id": -0.003585599,
+        "ig": 0.000589297,
+        "vgs": 0,
+        "vds": -0.64144,
+        "region": "ohmic"
+      }
+    }
+  }
+}
