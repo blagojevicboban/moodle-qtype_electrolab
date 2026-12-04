@@ -39,6 +39,7 @@ class verifier {
     /** @var string[] Known check types. */
     public const CHECK_TYPES = [
         'dc_measure', 'max_parts', 'allowed_parts', 'forbidden_parts', 'tran_measure', 'ac_measure', 'predict', 'diagnose',
+        'dc_sweep_measure', 'table',
     ];
 
     /** @var array<string, string> Metrics of a prediction and the table of the solver result that holds them. */
@@ -127,6 +128,10 @@ class verifier {
                 return self::validate_tran_check($check, $ids, $label);
             case 'ac_measure':
                 return self::validate_ac_check($check, $ids, $label);
+            case 'dc_sweep_measure':
+                return self::validate_sweep_check($check, $ids, $label, $template);
+            case 'table':
+                return self::validate_table_check($check, $ids, $label);
             default:
                 $exps = $check['expectations'] ?? null;
                 if (!is_array($exps) || !array_is_list($exps) || !$exps || count($exps) > 64) {
@@ -296,6 +301,110 @@ class verifier {
                 return $bad;
             }
             $nodes[] = $parts[1];
+        }
+        return self::unknown_node($nodes, $ids, $label);
+    }
+
+    /**
+     * The part a signal specification reads, or null when it is not a signal of a DC solution.
+     *
+     * @param mixed $spec v:ID, i:ID, p:ID, n:ID:PIN or semi:ID:KEY
+     * @return string|null node id
+     */
+    private static function signal_node($spec): ?string {
+        $parts = is_string($spec) ? explode(':', $spec) : [];
+        return count($parts) >= 2 && in_array($parts[0], ['v', 'i', 'p', 'n', 'semi'], true) ? $parts[1] : null;
+    }
+
+    /**
+     * Validate a dc_sweep_measure check: the sweep and the measurements on its curves.
+     *
+     * @param array $check the check
+     * @param array $ids node types by id of the template (empty when unknown)
+     * @param string $label name of the check in messages
+     * @param array|null $template the starting circuit of the question (null when unknown)
+     * @return array|null error or null
+     */
+    private static function validate_sweep_check(array $check, array $ids, string $label, ?array $template): ?array {
+        $bad = ['key' => 'error_check_params', 'a' => $label];
+        $run = $check['run'] ?? null;
+        $exps = $check['expectations'] ?? null;
+        if (!is_array($run) || !is_string($run['source'] ?? null)) {
+            return $bad;
+        }
+        if (!empty($template['nodes']) && dcsweep_simulator::validate_sweep($template, $run) !== null) {
+            return $bad;
+        }
+        if (!is_array($exps) || !array_is_list($exps) || !$exps || count($exps) > 64) {
+            return $bad;
+        }
+        $nodes = [$run['source']];
+        foreach ($exps as $exp) {
+            if (!is_array($exp) || !self::valid_sweep_expectation($exp)) {
+                return $bad;
+            }
+            $nodes[] = self::signal_node($exp['signal']);
+            if (($exp['x'] ?? 'x') !== 'x') {
+                $nodes[] = self::signal_node($exp['x']);
+            }
+        }
+        return self::unknown_node($nodes, $ids, $label);
+    }
+
+    /**
+     * Is one expectation of a dc_sweep_measure check complete?
+     *
+     * @param array $exp expectation
+     * @return bool
+     */
+    private static function valid_sweep_expectation(array $exp): bool {
+        $measure = $exp['measure'] ?? '';
+        $needs = ['at' => 'at', 'slope' => 'at', 'crossing' => 'level'][$measure] ?? null;
+        $abscissa = $exp['x'] ?? 'x';
+        return in_array($measure, dcsweep_simulator::MEASURES, true)
+            && ($needs === null || is_numeric($exp[$needs] ?? null))
+            && self::signal_node($exp['signal'] ?? null) !== null
+            && ($abscissa === 'x' || self::signal_node($abscissa) !== null)
+            && is_numeric($exp['expected'] ?? null)
+            && self::valid_tolerances($exp);
+    }
+
+    /**
+     * Validate a table check: the columns of the measurement table and the points the student has to record.
+     *
+     * @param array $check the check
+     * @param array $ids node types by id of the template (empty when unknown)
+     * @param string $label name of the check in messages
+     * @return array|null error or null
+     */
+    private static function validate_table_check(array $check, array $ids, string $label): ?array {
+        $bad = ['key' => 'error_check_params', 'a' => $label];
+        $columns = $check['columns'] ?? null;
+        if (!self::is_id_list($columns) || !$columns || count($columns) > 6 || !self::valid_tolerances($check)) {
+            return $bad;
+        }
+        $nodes = [];
+        foreach ($columns as $spec) {
+            $node = self::signal_node($spec);
+            if ($node === null) {
+                return $bad;
+            }
+            $nodes[] = $node;
+        }
+        $points = $check['points'] ?? null;
+        if ($points === null) {
+            $rows = $check['rows'] ?? null;
+            return is_int($rows) && $rows >= 1 && $rows <= 100 ? self::unknown_node($nodes, $ids, $label) : $bad;
+        }
+        if (!is_array($points) || !array_is_list($points) || !$points || count($points) > 100) {
+            return $bad;
+        }
+        foreach ($points as $point) {
+            $set = is_array($point) ? ($point['set'] ?? null) : null;
+            if (!is_array($set) || !$set || count(array_filter($set, 'is_numeric')) !== count($set)) {
+                return $bad;
+            }
+            $nodes = array_merge($nodes, array_map('strval', array_keys($set)));
         }
         return self::unknown_node($nodes, $ids, $label);
     }
@@ -646,6 +755,178 @@ class verifier {
     }
 
     /**
+     * Run a dc_sweep_measure check: one sweep, then every expectation is measured on its curve. Without a tolerance a value
+     * may be off by 5 percent of the expected value.
+     *
+     * @param array $check check definition
+     * @param array $circuit validated circuit
+     * @return array ['score' => float, 'detail' => array]
+     */
+    private static function run_sweep_check(array $check, array $circuit): array {
+        $run = dcsweep_simulator::run($circuit, $check['run']);
+        if ($run['status'] !== 'ok') {
+            $status = $run['status'] === 'invalid' ? 'sweep' : $run['status'];
+            return ['score' => 0.0, 'detail' => ['key' => 'detail_' . $status, 'a' => '']];
+        }
+        $passed = 0;
+        foreach ($check['expectations'] as $exp) {
+            $curve = (int) ($exp['curve'] ?? 0);
+            $value = dcsweep_simulator::measure(
+                dcsweep_simulator::signal($run, $curve, $exp['x'] ?? 'x'),
+                dcsweep_simulator::signal($run, $curve, $exp['signal']),
+                $exp
+            );
+            $hastol = isset($exp['tolerance']) || isset($exp['tolerancePct']);
+            $allowed = $hastol ? $exp : ['tolerancePct' => 5];
+            $passed += $value !== null && self::within($value, (float) $exp['expected'], $allowed, 0.0) ? 1 : 0;
+        }
+        $total = count($check['expectations']);
+        $score = $passed === $total ? 1.0 : (!empty($check['partial']) ? $passed / $total : 0.0);
+        return ['score' => $score, 'detail' => ['key' => 'detail_measures', 'a' => $passed . '/' . $total]];
+    }
+
+    /**
+     * The circuit as it was when a row of the measurement table was recorded.
+     *
+     * @param array $circuit validated circuit of the student
+     * @param array $set value by part id: source values, potentiometer positions and switch positions
+     * @param array $template starting circuit of the question
+     * @return array|null the circuit, or null when the row changes something the student cannot change
+     */
+    private static function row_circuit(array $circuit, array $set, array $template): ?array {
+        $fixed = [];
+        foreach ($template['nodes'] ?? [] as $node) {
+            $fixed[$node['id']] = !empty($node['locked']) || !empty($node['fault']) || !empty($node['hidden']);
+        }
+        $switches = ['SWITCH' => 'closed', 'SWITCH_SPDT' => 'pos'];
+        foreach ($circuit['nodes'] as $i => $node) {
+            $value = $set[$node['id']] ?? null;
+            if ($value === null) {
+                continue;
+            }
+            $key = $switches[$node['type']] ?? (dcsweep_simulator::SWEEPABLE[$node['type']][0] ?? null);
+            if ($key === null || !is_numeric($value)) {
+                return null;
+            }
+            // Switches and potentiometers can be operated even when the part is locked; other values cannot.
+            $runtime = isset($switches[$node['type']]) || $node['type'] === 'POTENTIOMETER';
+            if (!$runtime && !empty($fixed[$node['id']]) && abs(dc_simulator::props($node)[$key] - $value) > 1e-9) {
+                return null;
+            }
+            $circuit['nodes'][$i]['props'][$key] = isset($switches[$node['type']]) ? (int) $value : (float) $value;
+        }
+        return dc_simulator::validate($circuit) === null ? $circuit : null;
+    }
+
+    /**
+     * Value of a signal in a DC solution.
+     *
+     * @param array $solved result of dc_simulator::solve()
+     * @param string $spec v:ID, i:ID, p:ID, n:ID:PIN or semi:ID:KEY
+     * @return float|int|null
+     */
+    private static function dc_value(array $solved, string $spec) {
+        $parts = explode(':', $spec);
+        $id = $parts[1] ?? '';
+        if ($parts[0] === 'semi') {
+            $value = $solved['semis'][$id][$parts[2] ?? ''] ?? null;
+        } else if ($parts[0] === 'n') {
+            $value = $solved['pinVoltages'][$id . ':' . ($parts[2] ?? '')] ?? null;
+        } else {
+            $value = $solved[['v' => 'voltages', 'i' => 'currents', 'p' => 'powers'][$parts[0]]][$id] ?? null;
+        }
+        return is_int($value) || is_float($value) ? $value : null;
+    }
+
+    /**
+     * Are the recorded values of a row the ones the solver gives for its settings?
+     *
+     * @param array $row row of the table of the student
+     * @param array $table columns of that table
+     * @param array $check check definition
+     * @param array $circuit validated circuit of the student
+     * @param array $template starting circuit of the question
+     * @return bool
+     */
+    private static function row_correct(array $row, array $table, array $check, array $circuit, array $template): bool {
+        $mine = is_array($row['set'] ?? null) ? self::row_circuit($circuit, $row['set'], $template) : null;
+        if ($mine === null) {
+            return false;
+        }
+        $solved = dc_simulator::solve($mine);
+        if ($solved['status'] !== 'ok') {
+            return false;
+        }
+        $hastol = isset($check['tolerance']) || isset($check['tolerancePct']);
+        $allowed = $hastol ? $check : ['tolerancePct' => 5];
+        foreach ($check['columns'] as $spec) {
+            $at = array_search($spec, $table, true);
+            $recorded = $at === false ? null : ($row['values'][$at] ?? null);
+            $actual = self::dc_value($solved, $spec);
+            if ($actual === null || !(is_int($recorded) || is_float($recorded))) {
+                return false;
+            }
+            // Readings of zero have no percentage: a microvolt or microampere of difference is accepted.
+            if (!self::within((float) $recorded, (float) $actual, $allowed, 0.0) && abs($recorded - $actual) > 1e-6) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Does a row have the settings of a required point?
+     *
+     * @param array $row row of the table
+     * @param array $set required value by part id
+     * @return bool
+     */
+    private static function row_matches(array $row, array $set): bool {
+        foreach ($set as $id => $value) {
+            $mine = $row['set'][$id] ?? null;
+            if (!is_numeric($mine) || abs($mine - $value) > 1e-9 + 1e-6 * abs($value)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Run a table check: the measurement table of the student (meta.table) must hold correct readings, either at every
+     * required point or at a number of different settings.
+     *
+     * @param array $check check definition
+     * @param array $circuit validated circuit of the student
+     * @param array $template starting circuit of the question
+     * @return array ['score' => float, 'detail' => array]
+     */
+    private static function run_table_check(array $check, array $circuit, array $template): array {
+        $table = $circuit['meta']['table'] ?? null;
+        $columns = is_array($table) && is_array($table['columns'] ?? null) ? $table['columns'] : [];
+        $rows = is_array($table) && is_array($table['rows'] ?? null) ? array_slice($table['rows'], 0, 100) : [];
+        $correct = [];
+        foreach ($rows as $row) {
+            if (is_array($row) && self::row_correct($row, $columns, $check, $circuit, $template)) {
+                $set = $row['set'];
+                ksort($set);
+                $correct[json_encode($set)] = $row;
+            }
+        }
+        if (isset($check['points'])) {
+            $total = count($check['points']);
+            $passed = 0;
+            foreach ($check['points'] as $point) {
+                $passed += array_filter($correct, static fn($row) => self::row_matches($row, $point['set'])) ? 1 : 0;
+            }
+        } else {
+            $total = $check['rows'];
+            $passed = min($total, count($correct));
+        }
+        $score = $passed === $total ? 1.0 : (!empty($check['partial']) ? $passed / $total : 0.0);
+        return ['score' => $score, 'detail' => ['key' => 'detail_table', 'a' => $passed . '/' . $total]];
+    }
+
+    /**
      * Run one check on a solved circuit.
      *
      * @param array $check check definition
@@ -688,6 +969,12 @@ class verifier {
         }
         if ($check['type'] === 'ac_measure') {
             return self::run_ac_check($check, $circuit);
+        }
+        if ($check['type'] === 'dc_sweep_measure') {
+            return self::run_sweep_check($check, $circuit);
+        }
+        if ($check['type'] === 'table') {
+            return self::run_table_check($check, $circuit, $template);
         }
         if ($solved['status'] !== 'ok') {
             return ['score' => 0.0, 'detail' => ['key' => 'detail_' . $solved['status'], 'a' => '']];

@@ -1,0 +1,193 @@
+{
+  "name": "char-mosfet",
+  "description": "Preset char_mosfet",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "preset": "char_mosfet"
+    },
+    "nodes": [
+      {
+        "id": "vg",
+        "type": "VOLTAGE_SOURCE",
+        "label": "VGS",
+        "x": 80,
+        "y": 180,
+        "props": {
+          "voltage": 3
+        }
+      },
+      {
+        "id": "m1",
+        "type": "NMOS",
+        "label": "M1",
+        "x": 260,
+        "y": 120,
+        "props": {
+          "vth": 2.1,
+          "k": 0.2,
+          "lambda": 0.02,
+          "model": "2N7000"
+        }
+      },
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "VDS",
+        "x": 440,
+        "y": 100,
+        "props": {
+          "voltage": 5
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND",
+        "x": 300,
+        "y": 300
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "vg:p",
+        "to": "m1:g"
+      },
+      {
+        "id": "w2",
+        "from": "vg:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w3",
+        "from": "v1:p",
+        "to": "m1:d"
+      },
+      {
+        "id": "w4",
+        "from": "m1:s",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "source": "v1",
+    "start": 0,
+    "stop": 10,
+    "step": 0.1,
+    "param": {
+      "id": "vg",
+      "values": [
+        2.5,
+        3,
+        3.5,
+        4
+      ]
+    },
+    "points": [
+      0,
+      10,
+      20,
+      50,
+      100
+    ],
+    "signals": [
+      "semi:m1:vds",
+      "semi:m1:id"
+    ]
+  },
+  "expected": {
+    "status": "ok",
+    "count": 101,
+    "x": [
+      0,
+      1,
+      2,
+      5,
+      10
+    ],
+    "curves": [
+      {
+        "param": 2.5,
+        "values": [
+          [
+            0,
+            1,
+            2,
+            5,
+            10
+          ],
+          [
+            0,
+            0.01632,
+            0.01664,
+            0.0176,
+            0.0192
+          ]
+        ]
+      },
+      {
+        "param": 3,
+        "values": [
+          [
+            0,
+            1,
+            2,
+            5,
+            10
+          ],
+          [
+            0,
+            0.08262,
+            0.08424,
+            0.0891,
+            0.0972
+          ]
+        ]
+      },
+      {
+        "param": 3.5,
+        "values": [
+          [
+            0,
+            1,
+            2,
+            5,
+            10
+          ],
+          [
+            0,
+            0.1836,
+            0.20384,
+            0.2156,
+            0.2352
+          ]
+        ]
+      },
+      {
+        "param": 4,
+        "values": [
+          [
+            0,
+            1,
+            2,
+            5,
+            10
+          ],
+          [
+            0,
+            0.2856,
+            0.37544,
+            0.3971,
+            0.4332
+          ]
+        ]
+      }
+    ]
+  }
+}

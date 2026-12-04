@@ -1,0 +1,170 @@
+{
+  "name": "family",
+  "description": "Two sources: a family of straight lines",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 1
+        }
+      },
+      {
+        "id": "v2",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V2",
+        "props": {
+          "voltage": 1
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "r2",
+        "type": "RESISTOR",
+        "label": "R2",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "r3",
+        "type": "RESISTOR",
+        "label": "R3",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "v2:p",
+        "to": "r2:a"
+      },
+      {
+        "id": "w3",
+        "from": "r1:b",
+        "to": "r3:a"
+      },
+      {
+        "id": "w4",
+        "from": "r2:b",
+        "to": "r3:a"
+      },
+      {
+        "id": "w5",
+        "from": "r3:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w6",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w7",
+        "from": "v2:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "source": "v1",
+    "start": 0,
+    "stop": 6,
+    "step": 3,
+    "param": {
+      "id": "v2",
+      "values": [
+        0,
+        3,
+        6
+      ]
+    },
+    "points": [
+      0,
+      1,
+      2
+    ],
+    "signals": [
+      "v:r3",
+      "i:r1"
+    ]
+  },
+  "expected": {
+    "status": "ok",
+    "count": 3,
+    "x": [
+      0,
+      3,
+      6
+    ],
+    "curves": [
+      {
+        "param": 0,
+        "values": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            0.002,
+            0.004
+          ]
+        ]
+      },
+      {
+        "param": 3,
+        "values": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            -0.001,
+            0.001,
+            0.003
+          ]
+        ]
+      },
+      {
+        "param": 6,
+        "values": [
+          [
+            2,
+            3,
+            4
+          ],
+          [
+            -0.002,
+            0,
+            0.002
+          ]
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,159 @@
+{
+  "name": "char-bjt-input",
+  "description": "Preset char_bjt_input",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "preset": "char_bjt_input"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "Vin",
+        "x": 40,
+        "y": 180,
+        "props": {
+          "voltage": 1
+        }
+      },
+      {
+        "id": "rb",
+        "type": "RESISTOR",
+        "label": "RB",
+        "x": 160,
+        "y": 80,
+        "props": {
+          "resistance": 10000
+        }
+      },
+      {
+        "id": "q1",
+        "type": "NPN",
+        "label": "Q1",
+        "x": 300,
+        "y": 140,
+        "props": {
+          "model": "BC547",
+          "is": 7e-15,
+          "bf": 300,
+          "br": 5,
+          "va": 80,
+          "temp": 27
+        }
+      },
+      {
+        "id": "rc",
+        "type": "RESISTOR",
+        "label": "RC",
+        "x": 300,
+        "y": 20,
+        "props": {
+          "resistance": 100
+        }
+      },
+      {
+        "id": "v2",
+        "type": "VOLTAGE_SOURCE",
+        "label": "Vcc",
+        "x": 460,
+        "y": 100,
+        "props": {
+          "voltage": 10
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND",
+        "x": 340,
+        "y": 300
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "rb:a"
+      },
+      {
+        "id": "w2",
+        "from": "rb:b",
+        "to": "q1:b"
+      },
+      {
+        "id": "w3",
+        "from": "v2:p",
+        "to": "rc:a"
+      },
+      {
+        "id": "w4",
+        "from": "rc:b",
+        "to": "q1:c"
+      },
+      {
+        "id": "w5",
+        "from": "q1:e",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w6",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w7",
+        "from": "v2:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "source": "v1",
+    "start": 0,
+    "stop": 2,
+    "step": 0.02,
+    "points": [
+      0,
+      20,
+      40,
+      70,
+      100
+    ],
+    "signals": [
+      "semi:q1:vbe",
+      "semi:q1:ib"
+    ]
+  },
+  "expected": {
+    "status": "ok",
+    "count": 101,
+    "x": [
+      0,
+      0.4,
+      0.8,
+      1.4,
+      2
+    ],
+    "curves": [
+      {
+        "param": null,
+        "values": [
+          [
+            0,
+            0.399999,
+            0.694214,
+            0.741509,
+            0.757922
+          ],
+          [
+            0,
+            0,
+            0.000010579,
+            0.000065849,
+            0.000124208
+          ]
+        ]
+      }
+    ]
+  }
+}

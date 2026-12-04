@@ -1,0 +1,53 @@
+{
+  "name": "no-ground",
+  "description": "A sweep needs a ground",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 5
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 100
+        }
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "v1:n"
+      }
+    ]
+  },
+  "run": {
+    "source": "v1",
+    "start": 0,
+    "stop": 1,
+    "step": 1,
+    "points": [
+      0
+    ],
+    "signals": [
+      "i:r1"
+    ]
+  },
+  "expected": {
+    "status": "no_ground"
+  }
+}

@@ -7,6 +7,8 @@ Version 1.0.0 (stable) requires `filter_electrolab` 1.0.0 (`2026120310`) and mir
 - `dc_measure`: voltages, currents, powers, resistances, fuse/lamp/LED states, semiconductor operating regions and values, op-amp output voltage and state.
 - `tran_measure`: transient waveform measurements (min, max, final, RMS, rise time, tau).
 - `ac_measure`: AC and three-phase phasors, impedance, power factor and Bode -3 dB cutoff frequency.
+- `dc_sweep_measure`: values, slopes, crossings, minima and maxima on the characteristics of a DC sweep.
+- `table`: the readings the student recorded in the measurement table, compared with the simulation at the same settings.
 - `predict` and `diagnose`: predict-then-measure and fault diagnosis (open, short, value too high/low) with locked/hidden parts and tamper detection.
 - Structural checks: `max_parts`, `allowed_parts`, `forbidden_parts`.
 
