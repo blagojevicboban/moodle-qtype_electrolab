@@ -1,0 +1,200 @@
+{
+  "name": "vcvs-tran",
+  "description": "VCVS in a transient",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "WAVE_SOURCE",
+        "label": "V1",
+        "props": {
+          "amplitude": 1,
+          "frequency": 50
+        }
+      },
+      {
+        "id": "rs",
+        "type": "RESISTOR",
+        "label": "RS",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "rc",
+        "type": "RESISTOR",
+        "label": "RC",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "e1",
+        "type": "VCVS",
+        "label": "E1",
+        "props": {
+          "gain": 10
+        }
+      },
+      {
+        "id": "rl",
+        "type": "RESISTOR",
+        "label": "RL",
+        "props": {
+          "resistance": 100
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "rs:a"
+      },
+      {
+        "id": "w2",
+        "from": "rs:b",
+        "to": "e1:cp"
+      },
+      {
+        "id": "w3",
+        "from": "e1:cn",
+        "to": "rc:a"
+      },
+      {
+        "id": "w4",
+        "from": "rc:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w6",
+        "from": "e1:p",
+        "to": "rl:a"
+      },
+      {
+        "id": "w7",
+        "from": "e1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w8",
+        "from": "rl:b",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "tstop": 0.02,
+    "dt": 0.0001,
+    "method": "trap",
+    "at": [
+      0,
+      0.005,
+      0.01,
+      0.015,
+      0.02
+    ]
+  },
+  "expected": {
+    "status": "ok",
+    "steps": 201,
+    "samples": [
+      {
+        "t": 0,
+        "voltages": {
+          "v1": 0,
+          "rs": 0,
+          "rc": 0,
+          "e1": 0,
+          "rl": 0
+        },
+        "currents": {
+          "v1": 0,
+          "rs": 0,
+          "rc": 0,
+          "e1": 0,
+          "rl": 0
+        }
+      },
+      {
+        "t": 0.005,
+        "voltages": {
+          "v1": 1,
+          "rs": 0,
+          "rc": 0,
+          "e1": 10,
+          "rl": 10
+        },
+        "currents": {
+          "v1": 0,
+          "rs": 0,
+          "rc": 0,
+          "e1": -0.1,
+          "rl": 0.1
+        }
+      },
+      {
+        "t": 0.01,
+        "voltages": {
+          "v1": 0,
+          "rs": 0,
+          "rc": 0,
+          "e1": 0,
+          "rl": 0
+        },
+        "currents": {
+          "v1": 0,
+          "rs": 0,
+          "rc": 0,
+          "e1": 0,
+          "rl": 0
+        }
+      },
+      {
+        "t": 0.015,
+        "voltages": {
+          "v1": -1,
+          "rs": 0,
+          "rc": 0,
+          "e1": -10,
+          "rl": -10
+        },
+        "currents": {
+          "v1": 0,
+          "rs": 0,
+          "rc": 0,
+          "e1": 0.1,
+          "rl": -0.1
+        }
+      },
+      {
+        "t": 0.02,
+        "voltages": {
+          "v1": 0,
+          "rs": 0,
+          "rc": 0,
+          "e1": 0,
+          "rl": 0
+        },
+        "currents": {
+          "v1": 0,
+          "rs": 0,
+          "rc": 0,
+          "e1": 0,
+          "rl": 0
+        }
+      }
+    ]
+  }
+}

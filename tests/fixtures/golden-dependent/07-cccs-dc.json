@@ -1,0 +1,126 @@
+{
+  "name": "cccs-dc",
+  "description": "CCCS in DC",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 1
+        }
+      },
+      {
+        "id": "rs",
+        "type": "RESISTOR",
+        "label": "RS",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "rc",
+        "type": "RESISTOR",
+        "label": "RC",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "e1",
+        "type": "CCCS",
+        "label": "E1",
+        "props": {
+          "beta": 50
+        }
+      },
+      {
+        "id": "rl",
+        "type": "RESISTOR",
+        "label": "RL",
+        "props": {
+          "resistance": 100
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "rs:a"
+      },
+      {
+        "id": "w2",
+        "from": "rs:b",
+        "to": "e1:cp"
+      },
+      {
+        "id": "w3",
+        "from": "e1:cn",
+        "to": "rc:a"
+      },
+      {
+        "id": "w4",
+        "from": "rc:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w6",
+        "from": "e1:p",
+        "to": "rl:a"
+      },
+      {
+        "id": "w7",
+        "from": "e1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w8",
+        "from": "rl:b",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 1,
+      "rs": 0.5,
+      "rc": 0.5,
+      "e1": -2.5,
+      "rl": -2.5
+    },
+    "currents": {
+      "v1": 0.0005,
+      "rs": 0.0005,
+      "rc": 0.0005,
+      "e1": 0.025,
+      "rl": -0.025
+    },
+    "powers": {
+      "v1": 0.0005,
+      "rs": 0.00025,
+      "rc": 0.00025,
+      "e1": -0.0625,
+      "rl": 0.0625
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {}
+  }
+}

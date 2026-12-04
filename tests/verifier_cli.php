@@ -33,6 +33,7 @@ namespace {
     require_once(__DIR__ . '/../classes/local/opamp_model.php');
     require_once(__DIR__ . '/../classes/local/regulator_model.php');
     require_once(__DIR__ . '/../classes/local/part_models.php');
+    require_once(__DIR__ . '/../classes/local/dependent_sources.php');
     require_once(__DIR__ . '/../classes/local/three_phase.php');
     require_once(__DIR__ . '/../classes/local/faults.php');
     require_once(__DIR__ . '/../classes/local/dc_simulator.php');

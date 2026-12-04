@@ -53,7 +53,7 @@ class ac_simulator {
     private const BRANCH_PINS = [
         'VOLTAGE_SOURCE' => ['p', 'n'], 'WAVE_SOURCE' => ['p', 'n'], 'AMMETER' => ['p', 'n'], 'WATTMETER' => ['ip', 'in'],
         'INDUCTOR' => ['a', 'b'], 'TRANSFORMER' => ['p1', 'p2'], 'OPAMP' => ['out', null], 'REGULATOR' => ['in', 'out'],
-        'BATTERY' => ['p', 'n'], 'AUTOTRANSFORMER' => ['a', 'tap'],
+        'BATTERY' => ['p', 'n'], 'AUTOTRANSFORMER' => ['a', 'tap'], 'VCVS' => ['p', 'n'], 'CCCS' => ['cp', 'cn'],
     ];
 
     /**
@@ -242,6 +242,11 @@ class ac_simulator {
             $are[$i][$i] += self::GMIN;
         }
         foreach ($circuit['nodes'] as $node) {
+            if ($node['type'] === 'VCCS') {
+                dependent_sources::stamp($are, $pinnet, $node);
+            }
+        }
+        foreach ($circuit['nodes'] as $node) {
             $p = dc_simulator::props($node);
             switch ($node['type']) {
                 case 'RESISTOR':
@@ -354,6 +359,7 @@ class ac_simulator {
             $nn = $net($node, $pinn);
             $couple($np, $nn, $row);
             $voltagerow($row, $np, $nn, 1.0);
+            dependent_sources::stamp($are, $pinnet, $node, $row);
             if ($node['type'] === 'BATTERY') {
                 // Small signal: the EMF is constant, only the internal resistance remains.
                 $are[$row][$row] -= $p['rint'];
@@ -421,6 +427,17 @@ class ac_simulator {
             };
             $branch = $sol['cur'][$id] ?? null;
             switch ($node['type']) {
+                case 'VCVS':
+                case 'VCCS':
+                case 'CCCS':
+                    $v = $vof('p', 'n');
+                    $control = $vof('cp', 'cn');
+                    $own = $branch[0] ?? [0.0, 0.0];
+                    $i = [
+                        dependent_sources::current($node, $control[0], $own[0]),
+                        dependent_sources::current($node, $control[1], $own[1]),
+                    ];
+                    break;
                 case 'RESISTOR':
                 case 'LAMP':
                     $v = $vof('a', 'b');
