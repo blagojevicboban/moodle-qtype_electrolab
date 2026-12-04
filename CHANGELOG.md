@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0 (2026-12-05)
+
+- Requires `filter_electrolab` 1.1.0 (`2026120500`).
+- The server solver mirrors the new parts and analyses of the filter, including junctions. A transformer now drives its secondary in transient analysis, which changes the grading of such questions.
+- New checks: DC sweep characteristics (`dc_sweep_measure`), the measurement table (`table`), regulator and thyristor state, diode test, meter errors, capacitor charge and energy, LCR meter and frequency counter.
+- A question with a table check requires the measurement table to be shown.
+- 49 sample questions in Serbian (Latin script) in the `examples` folder of the repository.
+- Fixes: Moodle XML export and import of questions did not work, and question hints were not saved.
+
 ## 1.0.0 (2026-12-03)
 
 - First stable release (`MATURITY_STABLE`), requiring `filter_electrolab` 1.0.0 (`2026120310`).
