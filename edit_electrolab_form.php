@@ -92,6 +92,8 @@ class qtype_electrolab_edit_form extends question_edit_form {
         $error = verifier::validate_checks($checks, is_array($start) ? $start : null);
         if ($error !== null) {
             $errors['checks'] = get_string($error['key'], 'qtype_electrolab', $error['a']);
+        } else if (empty($fromform['showanalyzer']) && verifier::needs_analyzer($checks)) {
+            $errors['showanalyzer'] = get_string('error_table_analyzer', 'qtype_electrolab');
         }
         return $errors;
     }

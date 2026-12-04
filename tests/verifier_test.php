@@ -894,4 +894,15 @@ final class verifier_test extends \basic_testcase {
         $this->assertEquals(1.0, verifier::grade($template, $checks, json_encode($circuit(10, 10000)))['fraction']);
         $this->assertEquals(0.0, verifier::grade($template, $checks, json_encode($circuit(10, 20000)))['fraction']);
     }
+
+    /**
+     * Only a table check needs the analyzer panels during the attempt.
+     *
+     * @covers \qtype_electrolab\local\verifier::needs_analyzer
+     */
+    public function test_needs_analyzer(): void {
+        $this->assertTrue(verifier::needs_analyzer([['type' => 'dc'], ['type' => 'table']]));
+        $this->assertFalse(verifier::needs_analyzer([['type' => 'dc']]));
+        $this->assertFalse(verifier::needs_analyzer([]));
+    }
 }

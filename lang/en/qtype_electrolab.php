@@ -98,6 +98,7 @@ $string['error_forbidden_type'] = 'The circuit uses a component that is not allo
 $string['error_locked_node'] = 'A locked component was changed or removed: {$a}';
 $string['error_locked_wire'] = 'A locked wire was removed: {$a}';
 $string['error_predict_meta'] = 'The predictions or the diagnosis settings of the starting circuit are not valid: {$a}';
+$string['error_table_analyzer'] = 'A table check grades the measurement table, so the student has to see the analyzer panels. Turn this option on or remove the table check.';
 $string['noresponse'] = 'No circuit submitted.';
 $string['parts_used'] = 'Components used: {$a}';
 $string['pleasebuildcircuit'] = 'Please build the circuit.';
