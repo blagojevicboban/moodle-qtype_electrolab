@@ -1,0 +1,115 @@
+{
+  "name": "ls-loaded",
+  "description": "The 74LS output voltage falls under load",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "va",
+        "type": "VOLTAGE_SOURCE",
+        "label": "VA",
+        "props": {
+          "voltage": 0
+        }
+      },
+      {
+        "id": "vb",
+        "type": "VOLTAGE_SOURCE",
+        "label": "VB",
+        "props": {
+          "voltage": 0
+        }
+      },
+      {
+        "id": "u1",
+        "type": "LOGIC_GATE",
+        "label": "U1",
+        "props": {
+          "kind": 0,
+          "family": 1
+        }
+      },
+      {
+        "id": "rl",
+        "type": "RESISTOR",
+        "label": "RL",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "va:p",
+        "to": "u1:a"
+      },
+      {
+        "id": "w2",
+        "from": "vb:p",
+        "to": "u1:b"
+      },
+      {
+        "id": "w3",
+        "from": "u1:y",
+        "to": "rl:a"
+      },
+      {
+        "id": "w4",
+        "from": "rl:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "va:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w6",
+        "from": "vb:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "va": 0,
+      "vb": 0,
+      "u1": 3.035714,
+      "rl": 3.035714
+    },
+    "currents": {
+      "va": -0.000435,
+      "vb": 0,
+      "u1": 0.003035714,
+      "rl": 0.003036
+    },
+    "powers": {
+      "va": 0,
+      "vb": 0,
+      "u1": 0.009215561,
+      "rl": 0.009216
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "gates": {
+      "u1": {
+        "inputs": [
+          "0"
+        ],
+        "output": 1,
+        "vout": 3.035714
+      }
+    }
+  }
+}

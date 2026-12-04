@@ -1,0 +1,114 @@
+{
+  "name": "hc-between",
+  "description": "A 74HC input between the thresholds keeps the initial low level",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "va",
+        "type": "VOLTAGE_SOURCE",
+        "label": "VA",
+        "props": {
+          "voltage": 2.5
+        }
+      },
+      {
+        "id": "vb",
+        "type": "VOLTAGE_SOURCE",
+        "label": "VB",
+        "props": {
+          "voltage": 0
+        }
+      },
+      {
+        "id": "u1",
+        "type": "LOGIC_GATE",
+        "label": "U1",
+        "props": {
+          "kind": 0
+        }
+      },
+      {
+        "id": "rl",
+        "type": "RESISTOR",
+        "label": "RL",
+        "props": {
+          "resistance": 100000
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "va:p",
+        "to": "u1:a"
+      },
+      {
+        "id": "w2",
+        "from": "vb:p",
+        "to": "u1:b"
+      },
+      {
+        "id": "w3",
+        "from": "u1:y",
+        "to": "rl:a"
+      },
+      {
+        "id": "w4",
+        "from": "rl:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "va:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w6",
+        "from": "vb:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "va": 2.5,
+      "vb": 0,
+      "u1": 4.997501,
+      "rl": 4.997501
+    },
+    "currents": {
+      "va": 0,
+      "vb": 0,
+      "u1": 0.000049975,
+      "rl": 0.00005
+    },
+    "powers": {
+      "va": 0,
+      "vb": 0,
+      "u1": 0.00024975,
+      "rl": 0.00025
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "gates": {
+      "u1": {
+        "inputs": [
+          "x"
+        ],
+        "output": 1,
+        "vout": 4.997501
+      }
+    }
+  }
+}

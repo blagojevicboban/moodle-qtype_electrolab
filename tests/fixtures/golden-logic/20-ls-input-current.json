@@ -1,0 +1,70 @@
+{
+  "name": "ls-input-current",
+  "description": "A 74LS input pulled low sources current",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "u1",
+        "type": "LOGIC_GATE",
+        "label": "U1",
+        "props": {
+          "kind": 0,
+          "family": 1
+        }
+      },
+      {
+        "id": "am",
+        "type": "AMMETER",
+        "label": "AM",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "u1:a",
+        "to": "am:p"
+      },
+      {
+        "id": "w2",
+        "from": "am:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "u1": 3.4,
+      "am": 0
+    },
+    "currents": {
+      "u1": 0,
+      "am": 0.000435
+    },
+    "powers": {
+      "u1": 0
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "gates": {
+      "u1": {
+        "inputs": [
+          "0"
+        ],
+        "output": 1,
+        "vout": 3.4
+      }
+    }
+  }
+}

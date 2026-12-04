@@ -1,0 +1,162 @@
+{
+  "name": "tran-hysteresis",
+  "description": "A triangle at the input of a 74HC inverter",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "w1",
+        "type": "WAVE_SOURCE",
+        "label": "W1",
+        "props": {
+          "shape": 2,
+          "amplitude": 2.5,
+          "offset": 2.5,
+          "frequency": 100
+        }
+      },
+      {
+        "id": "u1",
+        "type": "LOGIC_GATE",
+        "label": "U1",
+        "props": {
+          "kind": 0
+        }
+      },
+      {
+        "id": "rl",
+        "type": "RESISTOR",
+        "label": "RL",
+        "props": {
+          "resistance": 100000
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "w1:p",
+        "to": "u1:a"
+      },
+      {
+        "id": "w2",
+        "from": "u1:y",
+        "to": "rl:a"
+      },
+      {
+        "id": "w3",
+        "from": "rl:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "w1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "tran",
+    "tstop": 0.01,
+    "dt": 0.0001,
+    "method": "be",
+    "ic": "zero",
+    "at": [
+      0.001,
+      0.003,
+      0.004,
+      0.006,
+      0.0075,
+      0.009
+    ]
+  },
+  "expected": {
+    "status": "ok",
+    "steps": 101,
+    "samples": [
+      {
+        "t": 0.001,
+        "voltages": {
+          "w1": 1,
+          "u1": 4.997501,
+          "rl": 4.997501
+        },
+        "currents": {
+          "w1": 0,
+          "u1": 0.000049975,
+          "rl": 0.00005
+        }
+      },
+      {
+        "t": 0.003,
+        "voltages": {
+          "w1": 3,
+          "u1": 4.997501,
+          "rl": 4.997501
+        },
+        "currents": {
+          "w1": 0,
+          "u1": 0.000049975,
+          "rl": 0.00005
+        }
+      },
+      {
+        "t": 0.004,
+        "voltages": {
+          "w1": 4,
+          "u1": 0,
+          "rl": 0
+        },
+        "currents": {
+          "w1": 0,
+          "u1": 0,
+          "rl": 0
+        }
+      },
+      {
+        "t": 0.006,
+        "voltages": {
+          "w1": 4,
+          "u1": 0,
+          "rl": 0
+        },
+        "currents": {
+          "w1": 0,
+          "u1": 0,
+          "rl": 0
+        }
+      },
+      {
+        "t": 0.0075,
+        "voltages": {
+          "w1": 2.500000000000001,
+          "u1": 0,
+          "rl": 0
+        },
+        "currents": {
+          "w1": 0,
+          "u1": 0,
+          "rl": 0
+        }
+      },
+      {
+        "t": 0.009,
+        "voltages": {
+          "w1": 1.0000000000000018,
+          "u1": 4.997501,
+          "rl": 4.997501
+        },
+        "currents": {
+          "w1": 0,
+          "u1": 0.000049975,
+          "rl": 0.00005
+        }
+      }
+    ]
+  }
+}
