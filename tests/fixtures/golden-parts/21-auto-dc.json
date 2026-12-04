@@ -1,0 +1,100 @@
+{
+  "name": "auto-dc",
+  "description": "In DC the winding is a wire",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 1
+        }
+      },
+      {
+        "id": "rs",
+        "type": "RESISTOR",
+        "label": "RS",
+        "props": {
+          "resistance": 100
+        }
+      },
+      {
+        "id": "t1",
+        "type": "AUTOTRANSFORMER",
+        "label": "T1",
+        "props": {}
+      },
+      {
+        "id": "rl",
+        "type": "RESISTOR",
+        "label": "RL",
+        "props": {
+          "resistance": 100
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "rs:a"
+      },
+      {
+        "id": "w2",
+        "from": "rs:b",
+        "to": "t1:a"
+      },
+      {
+        "id": "w3",
+        "from": "t1:b",
+        "to": "v1:n"
+      },
+      {
+        "id": "w4",
+        "from": "t1:tap",
+        "to": "rl:a"
+      },
+      {
+        "id": "w5",
+        "from": "rl:b",
+        "to": "v1:n"
+      },
+      {
+        "id": "w6",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 1,
+      "rs": 0.99998,
+      "rl": 0.00001
+    },
+    "currents": {
+      "v1": 0.01,
+      "rs": 0.01,
+      "rl": 0
+    },
+    "powers": {
+      "v1": 0.01,
+      "rs": 0.01,
+      "rl": 0
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {}
+  }
+}

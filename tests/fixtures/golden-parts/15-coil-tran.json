@@ -1,0 +1,133 @@
+{
+  "name": "coil-tran",
+  "description": "Inductance from the geometry in a transient",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "w1",
+        "type": "WAVE_SOURCE",
+        "label": "W1",
+        "props": {
+          "amplitude": 10,
+          "frequency": 100
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 330
+        }
+      },
+      {
+        "id": "l1",
+        "type": "INDUCTOR",
+        "label": "L1",
+        "props": {
+          "turns": 500,
+          "area": 0.0004,
+          "length": 0.1,
+          "mur": 500
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "w1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "l1:a"
+      },
+      {
+        "id": "w3",
+        "from": "l1:b",
+        "to": "w1:n"
+      },
+      {
+        "id": "w4",
+        "from": "w1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "tstop": 0.02,
+    "dt": 0.0001,
+    "method": "trap",
+    "at": [
+      0,
+      0.002,
+      0.01,
+      0.02
+    ]
+  },
+  "expected": {
+    "status": "ok",
+    "steps": 201,
+    "samples": [
+      {
+        "t": 0,
+        "voltages": {
+          "w1": 0,
+          "r1": 0,
+          "l1": 0
+        },
+        "currents": {
+          "w1": 0,
+          "r1": 0,
+          "l1": 0
+        }
+      },
+      {
+        "t": 0.002,
+        "voltages": {
+          "w1": 9.510565,
+          "r1": 4.110617,
+          "l1": 5.399948
+        },
+        "currents": {
+          "w1": 0.012456,
+          "r1": 0.012456,
+          "l1": 0.012456415
+        }
+      },
+      {
+        "t": 0.01,
+        "voltages": {
+          "w1": 0,
+          "r1": -4.894716,
+          "l1": 4.894716
+        },
+        "currents": {
+          "w1": -0.014832,
+          "r1": -0.014832,
+          "l1": -0.014832472
+        }
+      },
+      {
+        "t": 0.02,
+        "voltages": {
+          "w1": 0,
+          "r1": -4.920316,
+          "l1": 4.920316
+        },
+        "currents": {
+          "w1": -0.01491,
+          "r1": -0.01491,
+          "l1": -0.01491005
+        }
+      }
+    ]
+  }
+}

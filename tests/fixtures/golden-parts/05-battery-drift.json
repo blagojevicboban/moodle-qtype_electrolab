@@ -1,0 +1,73 @@
+{
+  "name": "battery-drift",
+  "description": "A worn generator: the internal resistance drifts up",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "g1",
+        "type": "BATTERY",
+        "label": "G1",
+        "props": {
+          "emf": 9,
+          "rint": 1
+        },
+        "fault": {
+          "kind": "drift",
+          "factor": 10
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 10
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "g1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "g1:n"
+      },
+      {
+        "id": "w3",
+        "from": "g1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "g1": 4.5,
+      "r1": 4.5
+    },
+    "currents": {
+      "g1": 0.45,
+      "r1": 0.45
+    },
+    "powers": {
+      "g1": 2.025,
+      "r1": 2.025
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {}
+  }
+}

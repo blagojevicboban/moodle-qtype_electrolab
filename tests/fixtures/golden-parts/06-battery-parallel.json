@@ -1,0 +1,91 @@
+{
+  "name": "battery-parallel",
+  "description": "Two unequal generators in parallel",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "g1",
+        "type": "BATTERY",
+        "label": "G1",
+        "props": {
+          "emf": 12,
+          "rint": 1
+        }
+      },
+      {
+        "id": "g2",
+        "type": "BATTERY",
+        "label": "G2",
+        "props": {
+          "emf": 9,
+          "rint": 2
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 10
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "g1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "g2:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w3",
+        "from": "r1:b",
+        "to": "g1:n"
+      },
+      {
+        "id": "w4",
+        "from": "g2:n",
+        "to": "g1:n"
+      },
+      {
+        "id": "w5",
+        "from": "g1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "g1": 10.3125,
+      "g2": 10.3125,
+      "r1": 10.3125
+    },
+    "currents": {
+      "g1": 1.6875,
+      "g2": -0.65625,
+      "r1": 1.03125
+    },
+    "powers": {
+      "g1": 17.402344,
+      "g2": -6.767578,
+      "r1": 10.634766
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {}
+  }
+}

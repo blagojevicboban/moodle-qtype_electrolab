@@ -90,6 +90,8 @@ class dc_simulator {
         'WAVE_SOURCE' => ['p', 'n'],
         'SWITCH_TIMED' => ['a', 'b'],
         'TRANSFORMER' => ['p1', 'p2', 's1', 's2'],
+        'BATTERY' => ['p', 'n'],
+        'AUTOTRANSFORMER' => ['a', 'tap', 'b'],
         ...opamp_model::PINS,
         ...regulator_model::PINS,
         ...semi_models::PINS,
@@ -105,6 +107,7 @@ class dc_simulator {
         'INDUCTOR' => ['a', 'b'],
         'OPAMP' => ['out', null],
         'REGULATOR' => ['in', 'out'],
+        'BATTERY' => ['p', 'n'],
     ];
 
     /** @var string[] Names of the wave source shapes, indexed by the shape property. */
@@ -113,7 +116,7 @@ class dc_simulator {
     /** @var string[] Parts whose power is the product of their voltage and current readings. */
     private const POWER_TYPES = [
         'VOLTAGE_SOURCE', 'CURRENT_SOURCE', 'RESISTOR', 'SWITCH', 'SWITCH_SPDT', 'LAMP', 'FUSE', 'LED', 'WATTMETER',
-        'CAPACITOR', 'INDUCTOR', 'WAVE_SOURCE', 'SWITCH_TIMED', 'OPAMP',
+        'CAPACITOR', 'INDUCTOR', 'WAVE_SOURCE', 'SWITCH_TIMED', 'OPAMP', 'BATTERY',
     ];
 
     /**
@@ -132,7 +135,18 @@ class dc_simulator {
             return ['current' => array_key_exists('current', $p) ? $p['current'] : 0.01];
         }
         if ($type === 'RESISTOR') {
-            return ['resistance' => array_key_exists('resistance', $p) ? $p['resistance'] : 1000];
+            $out = ['resistance' => array_key_exists('resistance', $p) ? $p['resistance'] : 1000];
+            foreach (part_models::EXTRA_DEFAULTS[$type] as $key => $default) {
+                $out[$key] = array_key_exists($key, $p) ? $p[$key] : $default;
+            }
+            return $out;
+        }
+        if (isset(part_models::DEFAULTS[$type])) {
+            $out = [];
+            foreach (part_models::DEFAULTS[$type] as $key => $default) {
+                $out[$key] = array_key_exists($key, $p) ? $p[$key] : $default;
+            }
+            return $out;
         }
         if ($type === 'POTENTIOMETER') {
             return [
@@ -164,7 +178,7 @@ class dc_simulator {
         }
         $reactive = [
             'CAPACITOR' => ['capacitance' => 1e-6, 'v0' => 0],
-            'INDUCTOR' => ['inductance' => 1e-3, 'i0' => 0],
+            'INDUCTOR' => ['inductance' => 1e-3, 'i0' => 0] + part_models::EXTRA_DEFAULTS['INDUCTOR'],
             'WAVE_SOURCE' => ['shape' => 0, 'amplitude' => 5, 'offset' => 0, 'frequency' => 1000, 'duty' => 0.5, 'phase' => 0],
             'SWITCH_TIMED' => ['closed' => 0, 't1' => 0.001, 't2' => -1],
             'TRANSFORMER' => ['l1' => 0.1, 'ratio' => 1, 'k' => 0.99, 'ideal' => 0],
@@ -220,6 +234,22 @@ class dc_simulator {
     }
 
     /**
+     * Check several numeric properties against their ranges.
+     *
+     * @param array $p properties with defaults applied
+     * @param array $ranges [min, max] by property key
+     * @return bool
+     */
+    private static function ranges_ok(array $p, array $ranges): bool {
+        foreach ($ranges as $key => $range) {
+            if (!self::in_range($p[$key], (float) $range[0], (float) $range[1])) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
      * Validate properties of one DC node.
      *
      * @param array $node circuit node
@@ -235,7 +265,20 @@ class dc_simulator {
             return self::in_range($p['current'], 0.0, 10.0) ? null : 'bad_prop';
         }
         if ($type === 'RESISTOR') {
-            return self::in_range($p['resistance'], 0.1, 10000000.0) ? null : 'bad_prop';
+            $ok = self::in_range($p['resistance'], 0.1, 10000000.0)
+                && self::ranges_ok($p, part_models::EXTRA_RANGES[$type]) && part_models::derived_ok($type, $p);
+            return $ok ? null : 'bad_prop';
+        }
+        if (isset(part_models::RANGES[$type])) {
+            if (isset($p['ideal']) && $p['ideal'] !== 0 && $p['ideal'] !== 1) {
+                return 'bad_prop';
+            }
+            return self::ranges_ok($p, part_models::RANGES[$type]) ? null : 'bad_prop';
+        }
+        if ($type === 'INDUCTOR') {
+            $ok = self::ranges_ok($p, ['inductance' => [1e-9, 100.0], 'i0' => [-100.0, 100.0]] + part_models::EXTRA_RANGES[$type])
+                && part_models::derived_ok($type, $p);
+            return $ok ? null : 'bad_prop';
         }
         if ($type === 'POTENTIOMETER') {
             $ok = self::in_range($p['resistance'], 1.0, 10000000.0) && self::in_range($p['position'], 0.0, 1.0);
@@ -262,7 +305,6 @@ class dc_simulator {
         }
         $ranges = [
             'CAPACITOR' => ['capacitance' => [1e-12, 1.0], 'v0' => [-1000.0, 1000.0]],
-            'INDUCTOR' => ['inductance' => [1e-9, 100.0], 'i0' => [-100.0, 100.0]],
             'WAVE_SOURCE' => [
                 'shape' => [0.0, 3.0], 'amplitude' => [0.0, 1000.0], 'offset' => [-100.0, 100.0],
                 'frequency' => [0.001, 1e8], 'duty' => [0.0, 1.0], 'phase' => [-360.0, 360.0],
@@ -450,6 +492,9 @@ class dc_simulator {
     private static function source_voltage(array $node, ?array $tran): float {
         if ($node['type'] === 'VOLTAGE_SOURCE') {
             return (float) self::props($node)['voltage'];
+        }
+        if ($node['type'] === 'BATTERY') {
+            return (float) self::props($node)['emf'];
         }
         return $node['type'] === 'WAVE_SOURCE' ? self::wave_value(self::props($node), $tran === null ? 0.0 : $tran['t']) : 0.0;
     }
@@ -728,7 +773,7 @@ class dc_simulator {
      * @return array g11, g12, g22, i1 and i2
      */
     private static function coupled(array $tran, array $node): array {
-        $p = self::props($node);
+        $p = part_models::winding_props($node);
         $l2 = $p['l1'] / ($p['ratio'] * $p['ratio']);
         $m = $p['k'] * sqrt($p['l1'] * $l2);
         $h = ($tran['trap'] ? $tran['dt'] / 2 : $tran['dt']) / ($p['l1'] * $l2 - $m * $m);
@@ -754,22 +799,23 @@ class dc_simulator {
      * @param array|null $tran transient context or null
      */
     private static function stamp_transformer(array &$a, array &$b, array $node, callable $net, ?array $tran): void {
+        [$p1, $p2, $s1, $s2] = part_models::winding_pins($node);
         if ($tran === null) {
-            self::stamp_conductance($a, $net('p1'), $net('p2'), 1.0 / self::R_SWITCH_CLOSED);
-            self::stamp_conductance($a, $net('s1'), $net('s2'), 1.0 / self::R_SWITCH_CLOSED);
+            self::stamp_conductance($a, $net($p1), $net($p2), 1.0 / self::R_SWITCH_CLOSED);
+            self::stamp_conductance($a, $net($s1), $net($s2), 1.0 / self::R_SWITCH_CLOSED);
             return;
         }
         if (self::props($node)['ideal'] === 1) {
             return;
         }
         $c = self::coupled($tran, $node);
-        self::stamp_conductance($a, $net('p1'), $net('p2'), $c['g11']);
-        self::stamp_conductance($a, $net('s1'), $net('s2'), $c['g22']);
+        self::stamp_conductance($a, $net($p1), $net($p2), $c['g11']);
+        self::stamp_conductance($a, $net($s1), $net($s2), $c['g22']);
         // An isolated secondary has no defined potential while the parts behind it block: a weak path to ground fixes it.
-        self::stamp_conductance($a, $net('s1'), 0, self::G_SECONDARY);
-        self::stamp_conductance($a, $net('s2'), 0, self::G_SECONDARY);
+        self::stamp_conductance($a, $net($s1), 0, self::G_SECONDARY);
+        self::stamp_conductance($a, $net($s2), 0, self::G_SECONDARY);
         // The mutual terms: the current of one winding that the voltage of the other one drives.
-        foreach ([[['p1', 'p2'], ['s1', 's2']], [['s1', 's2'], ['p1', 'p2']]] as [$winding, $other]) {
+        foreach ([[[$p1, $p2], [$s1, $s2]], [[$s1, $s2], [$p1, $p2]]] as [$winding, $other]) {
             foreach ([[$net($winding[0]), 1], [$net($winding[1]), -1]] as [$row, $rs]) {
                 foreach ([[$net($other[0]), 1], [$net($other[1]), -1]] as [$col, $cs]) {
                     if ($row > 0 && $col > 0) {
@@ -778,8 +824,8 @@ class dc_simulator {
                 }
             }
         }
-        self::stamp_current($b, $net('p1'), $net('p2'), -$c['i1']);
-        self::stamp_current($b, $net('s1'), $net('s2'), -$c['i2']);
+        self::stamp_current($b, $net($p1), $net($p2), -$c['i1']);
+        self::stamp_current($b, $net($s1), $net($s2), -$c['i2']);
     }
 
     /**
@@ -791,8 +837,9 @@ class dc_simulator {
      * @param int $row index of its branch row (the primary current)
      */
     private static function stamp_ideal_transformer(array &$a, array $node, array $pinnet, int $row): void {
-        $n = self::props($node)['ratio'];
-        foreach ([['p1', 1], ['p2', -1], ['s1', -$n], ['s2', $n]] as [$pin, $k]) {
+        $n = part_models::winding_props($node)['ratio'];
+        [$p1, $p2, $s1, $s2] = part_models::winding_pins($node);
+        foreach ([[$p1, 1], [$p2, -1], [$s1, -$n], [$s2, $n]] as [$pin, $k]) {
             $net = $pinnet[$node['id'] . ':' . $pin];
             if ($net > 0) {
                 $a[$net - 1][$row] += $k;
@@ -899,11 +946,13 @@ class dc_simulator {
             $net = $pinnet[$id . ':' . $pin];
             return $net === 0 ? 0.0 : $sol[$net - 1];
         };
-        $v1 = $v('p1') - $v('p2');
-        $v2 = $v('s1') - $v('s2');
-        if (self::props($node)['ideal'] === 1) {
+        [$p1, $p2, $s1, $s2] = part_models::winding_pins($node);
+        $p = part_models::winding_props($node);
+        $v1 = $v($p1) - $v($p2);
+        $v2 = $v($s1) - $v($s2);
+        if ($p['ideal'] === 1) {
             $i1 = $sol[$branchidx[$id]];
-            $i2 = -self::props($node)['ratio'] * $i1;
+            $i2 = -$p['ratio'] * $i1;
         } else {
             $c = self::coupled($tran, $node);
             $i1 = $c['i1'] + $c['g11'] * $v1 + $c['g12'] * $v2;
@@ -977,6 +1026,7 @@ class dc_simulator {
                 }
                 break;
             case 'TRANSFORMER':
+            case 'AUTOTRANSFORMER':
                 self::stamp_transformer($a, $b, $node, $net, $tran);
                 break;
             case 'SWITCH_SPDT':
@@ -1059,7 +1109,7 @@ class dc_simulator {
                 self::stamp_regulator($a, $b, $node, $pinnet, $row, $state, $probe !== null);
                 continue;
             }
-            if ($node['type'] === 'TRANSFORMER') {
+            if (part_models::is_transformer($node)) {
                 self::stamp_ideal_transformer($a, $node, $pinnet, $row);
                 continue;
             }
@@ -1075,6 +1125,10 @@ class dc_simulator {
                 $a[$row][$nn - 1] -= 1.0;
             }
             $b[$row] = $probe === null ? self::source_voltage($node, $tran) : 0.0;
+            if ($node['type'] === 'BATTERY') {
+                // The terminal voltage is the EMF minus the drop on the internal resistance.
+                $a[$row][$row] -= self::props($node)['rint'];
+            }
         }
         if ($probe !== null) {
             self::stamp_current($b, $probe['p'], $probe['n'], 1.0);
@@ -1251,6 +1305,7 @@ class dc_simulator {
         switch ($node['type']) {
             case 'VOLTAGE_SOURCE':
             case 'WAVE_SOURCE':
+            case 'BATTERY':
                 return ['v' => $r6($vof('p', 'n')), 'i' => $r6(-$sol[$branchidx[$id]])];
             case 'CAPACITOR':
             case 'INDUCTOR':
@@ -1603,7 +1658,7 @@ class dc_simulator {
         }
         $branches = [];
         foreach ($circuit['nodes'] as $node) {
-            $ideal = $transient && $node['type'] === 'TRANSFORMER' && self::props($node)['ideal'] === 1;
+            $ideal = $transient && part_models::is_transformer($node) && self::props($node)['ideal'] === 1;
             if ($ideal || (isset(self::BRANCH_PINS[$node['type']]) && !($transient && $node['type'] === 'INDUCTOR'))) {
                 $branches[] = $node;
             }
@@ -1733,7 +1788,7 @@ class dc_simulator {
             }
             if ($node['type'] === 'REGULATOR') {
                 $r = self::read_regulator($node, $pinnet, $sol, $setup['branchidx'], $states['regs'][$node['id']]);
-            } else if ($node['type'] === 'TRANSFORMER' && $tran !== null) {
+            } else if (part_models::is_transformer($node) && $tran !== null) {
                 $r = self::read_transformer($node, $pinnet, $sol, $setup['branchidx'], $tran);
             } else {
                 $r = self::read_part($node, $pinnet, $sol, $setup['branchidx'], $leds, $fuses, $tran);
@@ -1866,7 +1921,7 @@ class dc_simulator {
      * @return array circuit the analyses run on
      */
     public static function expand_circuit(array $input): array {
-        return three_phase::expand(faults::apply($input));
+        return three_phase::expand(faults::apply(part_models::apply_derived($input)));
     }
 
     /**
