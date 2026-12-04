@@ -1,0 +1,95 @@
+{
+  "name": "reg-off",
+  "description": "Below the dropout voltage there is no output",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 1
+        }
+      },
+      {
+        "id": "u1",
+        "type": "REGULATOR",
+        "label": "U1",
+        "props": {}
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 100
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "u1:in"
+      },
+      {
+        "id": "w2",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w3",
+        "from": "u1:gnd",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "u1:out",
+        "to": "r1:a"
+      },
+      {
+        "id": "w5",
+        "from": "r1:b",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 1,
+      "u1": 0,
+      "r1": 0
+    },
+    "currents": {
+      "v1": 0,
+      "u1": 0,
+      "r1": 0
+    },
+    "powers": {
+      "v1": 0,
+      "u1": 0,
+      "r1": 0
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "regulators": {
+      "u1": {
+        "state": "off",
+        "vin": 1,
+        "vout": 0,
+        "iout": 0
+      }
+    }
+  }
+}

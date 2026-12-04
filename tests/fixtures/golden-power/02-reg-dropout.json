@@ -1,0 +1,95 @@
+{
+  "name": "reg-dropout",
+  "description": "At 6 V the output follows the input minus the dropout",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 6
+        }
+      },
+      {
+        "id": "u1",
+        "type": "REGULATOR",
+        "label": "U1",
+        "props": {}
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 100
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "u1:in"
+      },
+      {
+        "id": "w2",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w3",
+        "from": "u1:gnd",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "u1:out",
+        "to": "r1:a"
+      },
+      {
+        "id": "w5",
+        "from": "r1:b",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 6,
+      "u1": 4,
+      "r1": 4
+    },
+    "currents": {
+      "v1": 0.045,
+      "u1": 0.04,
+      "r1": 0.04
+    },
+    "powers": {
+      "v1": 0.27,
+      "u1": 0.11,
+      "r1": 0.16
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "regulators": {
+      "u1": {
+        "state": "dropout",
+        "vin": 6,
+        "vout": 4,
+        "iout": 0.04
+      }
+    }
+  }
+}

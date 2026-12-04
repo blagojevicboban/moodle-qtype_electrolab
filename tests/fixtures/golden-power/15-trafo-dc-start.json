@@ -1,0 +1,153 @@
+{
+  "name": "trafo-dc-start",
+  "description": "Initial winding currents from the DC operating point",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 1
+        }
+      },
+      {
+        "id": "rs",
+        "type": "RESISTOR",
+        "label": "RS",
+        "props": {
+          "resistance": 10
+        }
+      },
+      {
+        "id": "t1",
+        "type": "TRANSFORMER",
+        "label": "T1",
+        "props": {
+          "l1": 0.1,
+          "ratio": 1,
+          "k": 0.9
+        }
+      },
+      {
+        "id": "rl",
+        "type": "RESISTOR",
+        "label": "RL",
+        "props": {
+          "resistance": 100
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "rs:a"
+      },
+      {
+        "id": "w2",
+        "from": "rs:b",
+        "to": "t1:p1"
+      },
+      {
+        "id": "w3",
+        "from": "t1:p2",
+        "to": "v1:n"
+      },
+      {
+        "id": "w4",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "t1:s1",
+        "to": "rl:a"
+      },
+      {
+        "id": "w6",
+        "from": "rl:b",
+        "to": "t1:s2"
+      },
+      {
+        "id": "w7",
+        "from": "t1:s2",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "tstop": 0.001,
+    "dt": 0.00001,
+    "method": "trap",
+    "ic": "dc",
+    "at": [
+      0,
+      0.0005,
+      0.001
+    ]
+  },
+  "expected": {
+    "status": "ok",
+    "steps": 101,
+    "samples": [
+      {
+        "t": 0,
+        "voltages": {
+          "v1": 1,
+          "rs": 0.9999,
+          "t1": 0.0001,
+          "t1:s": 0,
+          "rl": 0
+        },
+        "currents": {
+          "v1": 0.09999,
+          "rs": 0.09999,
+          "t1": 0.099990001,
+          "t1:s": 0,
+          "rl": 0
+        }
+      },
+      {
+        "t": 0.0005,
+        "voltages": {
+          "v1": 1,
+          "rs": 0.999911,
+          "t1": 0.000089,
+          "t1:s": 0.000076,
+          "rl": 0.000076
+        },
+        "currents": {
+          "v1": 0.099991,
+          "rs": 0.099991,
+          "t1": 0.099991149,
+          "t1:s": -7.59e-7,
+          "rl": 0.000001
+        }
+      },
+      {
+        "t": 0.001,
+        "voltages": {
+          "v1": 1,
+          "rs": 0.999916,
+          "t1": 0.000084,
+          "t1:s": 0.000077,
+          "rl": 0.000077
+        },
+        "currents": {
+          "v1": 0.099992,
+          "rs": 0.099992,
+          "t1": 0.099991583,
+          "t1:s": -7.7e-7,
+          "rl": 0.000001
+        }
+      }
+    ]
+  }
+}
