@@ -1,0 +1,184 @@
+{
+  "name": "auto-tran",
+  "description": "Autotransformer in a transient",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "w1",
+        "type": "WAVE_SOURCE",
+        "label": "W1",
+        "props": {
+          "amplitude": 100,
+          "frequency": 50
+        }
+      },
+      {
+        "id": "rs",
+        "type": "RESISTOR",
+        "label": "RS",
+        "props": {
+          "resistance": 1
+        }
+      },
+      {
+        "id": "t1",
+        "type": "AUTOTRANSFORMER",
+        "label": "T1",
+        "props": {
+          "l": 10,
+          "ratio": 2,
+          "k": 0.999
+        }
+      },
+      {
+        "id": "rl",
+        "type": "RESISTOR",
+        "label": "RL",
+        "props": {
+          "resistance": 100
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "w1:p",
+        "to": "rs:a"
+      },
+      {
+        "id": "w2",
+        "from": "rs:b",
+        "to": "t1:a"
+      },
+      {
+        "id": "w3",
+        "from": "t1:b",
+        "to": "w1:n"
+      },
+      {
+        "id": "w4",
+        "from": "t1:tap",
+        "to": "rl:a"
+      },
+      {
+        "id": "w5",
+        "from": "rl:b",
+        "to": "w1:n"
+      },
+      {
+        "id": "w6",
+        "from": "w1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "tstop": 0.04,
+    "dt": 0.0001,
+    "method": "trap",
+    "at": [
+      0,
+      0.005,
+      0.01,
+      0.025,
+      0.04
+    ]
+  },
+  "expected": {
+    "status": "ok",
+    "steps": 401,
+    "samples": [
+      {
+        "t": 0,
+        "voltages": {
+          "w1": 0,
+          "rs": 0,
+          "t1": 0,
+          "t1:s": 0,
+          "rl": 0
+        },
+        "currents": {
+          "w1": 0,
+          "rs": 0,
+          "t1": 0,
+          "t1:s": 0,
+          "rl": 0
+        }
+      },
+      {
+        "t": 0.005,
+        "voltages": {
+          "w1": 100,
+          "rs": 0.281054,
+          "t1": 49.860178,
+          "t1:s": 49.858768,
+          "rl": 49.858768
+        },
+        "currents": {
+          "w1": 0.281054,
+          "rs": 0.281054,
+          "t1": 0.281053522,
+          "t1:s": -0.217534659,
+          "rl": 0.498588
+        }
+      },
+      {
+        "t": 0.01,
+        "voltages": {
+          "w1": 0,
+          "rs": 0.064317,
+          "t1": -0.228031,
+          "t1:s": 0.163715,
+          "rl": 0.163715
+        },
+        "currents": {
+          "w1": 0.064317,
+          "rs": 0.064317,
+          "t1": 0.064316642,
+          "t1:s": 0.062679492,
+          "rl": 0.001637
+        }
+      },
+      {
+        "t": 0.025,
+        "voltages": {
+          "w1": 100,
+          "rs": 0.28099,
+          "t1": 49.86021,
+          "t1:s": 49.858799,
+          "rl": 49.858799
+        },
+        "currents": {
+          "w1": 0.28099,
+          "rs": 0.28099,
+          "t1": 0.280990368,
+          "t1:s": -0.217598125,
+          "rl": 0.498588
+        }
+      },
+      {
+        "t": 0.04,
+        "voltages": {
+          "w1": 0,
+          "rs": -0.001103,
+          "t1": 0.196425,
+          "t1:s": -0.195322,
+          "rl": -0.195322
+        },
+        "currents": {
+          "w1": -0.001103,
+          "rs": -0.001103,
+          "t1": -0.001103165,
+          "t1:s": 0.000850053,
+          "rl": -0.001953
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "name": "auto-invalid-ratio",
+  "description": "The ratio must be above 1",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "w1",
+        "type": "WAVE_SOURCE",
+        "label": "W1",
+        "props": {
+          "amplitude": 100,
+          "frequency": 50
+        }
+      },
+      {
+        "id": "rs",
+        "type": "RESISTOR",
+        "label": "RS",
+        "props": {
+          "resistance": 1
+        }
+      },
+      {
+        "id": "t1",
+        "type": "AUTOTRANSFORMER",
+        "label": "T1",
+        "props": {
+          "l": 10,
+          "ratio": 1,
+          "k": 0.999
+        }
+      },
+      {
+        "id": "rl",
+        "type": "RESISTOR",
+        "label": "RL",
+        "props": {
+          "resistance": 100
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "w1:p",
+        "to": "rs:a"
+      },
+      {
+        "id": "w2",
+        "from": "rs:b",
+        "to": "t1:a"
+      },
+      {
+        "id": "w3",
+        "from": "t1:b",
+        "to": "w1:n"
+      },
+      {
+        "id": "w4",
+        "from": "t1:tap",
+        "to": "rl:a"
+      },
+      {
+        "id": "w5",
+        "from": "rl:b",
+        "to": "w1:n"
+      },
+      {
+        "id": "w6",
+        "from": "w1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "validate"
+  },
+  "expected": {
+    "valid": false,
+    "error": "bad_prop"
+  }
+}

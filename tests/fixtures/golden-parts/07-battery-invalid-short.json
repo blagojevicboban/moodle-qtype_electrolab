@@ -1,0 +1,58 @@
+{
+  "name": "battery-invalid-short",
+  "description": "A generator cannot be shorted",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "g1",
+        "type": "BATTERY",
+        "label": "G1",
+        "props": {
+          "emf": 9,
+          "rint": 1
+        },
+        "fault": {
+          "kind": "short"
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 10
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "g1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "g1:n"
+      },
+      {
+        "id": "w3",
+        "from": "g1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "validate"
+  },
+  "expected": {
+    "valid": false,
+    "error": "bad_fault"
+  }
+}

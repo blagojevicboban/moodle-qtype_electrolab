@@ -53,6 +53,7 @@ class ac_simulator {
     private const BRANCH_PINS = [
         'VOLTAGE_SOURCE' => ['p', 'n'], 'WAVE_SOURCE' => ['p', 'n'], 'AMMETER' => ['p', 'n'], 'WATTMETER' => ['ip', 'in'],
         'INDUCTOR' => ['a', 'b'], 'TRANSFORMER' => ['p1', 'p2'], 'OPAMP' => ['out', null], 'REGULATOR' => ['in', 'out'],
+        'BATTERY' => ['p', 'n'], 'AUTOTRANSFORMER' => ['a', 'tap'],
     ];
 
     /**
@@ -202,7 +203,7 @@ class ac_simulator {
         foreach ($circuit['nodes'] as $node) {
             if (isset(self::BRANCH_PINS[$node['type']])) {
                 $rows[] = ['node' => $node, 'row' => $next];
-                $next += $node['type'] === 'TRANSFORMER' ? 2 : 1;
+                $next += part_models::is_transformer($node) ? 2 : 1;
             }
         }
         $size = $next;
@@ -292,11 +293,10 @@ class ac_simulator {
             $node = $entry['node'];
             $row = $entry['row'];
             $p = dc_simulator::props($node);
-            if ($node['type'] === 'TRANSFORMER') {
-                $p1 = $net($node, 'p1');
-                $p2 = $net($node, 'p2');
-                $s1 = $net($node, 's1');
-                $s2 = $net($node, 's2');
+            if (part_models::is_transformer($node)) {
+                $windings = part_models::winding_pins($node);
+                [$p1, $p2, $s1, $s2] = array_map(static fn(string $pin): int => $net($node, $pin), $windings);
+                $p = part_models::winding_props($node);
                 $r2 = $row + 1;
                 $couple($p1, $p2, $row);
                 $couple($s1, $s2, $r2);
@@ -354,7 +354,10 @@ class ac_simulator {
             $nn = $net($node, $pinn);
             $couple($np, $nn, $row);
             $voltagerow($row, $np, $nn, 1.0);
-            if ($node['type'] === 'INDUCTOR') {
+            if ($node['type'] === 'BATTERY') {
+                // Small signal: the EMF is constant, only the internal resistance remains.
+                $are[$row][$row] -= $p['rint'];
+            } else if ($node['type'] === 'INDUCTOR') {
                 $aim[$row][$row] -= $w * $p['inductance'];
             } else if ($node['type'] === 'WAVE_SOURCE') {
                 $ph = $p['phase'] * M_PI / 180;
@@ -370,7 +373,7 @@ class ac_simulator {
         foreach ($rows as $entry) {
             $row = $entry['row'];
             $cur[$entry['node']['id']] = [[$sol[0][$row], $sol[1][$row]]];
-            if ($entry['node']['type'] === 'TRANSFORMER') {
+            if (part_models::is_transformer($entry['node'])) {
                 $cur[$entry['node']['id']][] = [$sol[0][$row + 1], $sol[1][$row + 1]];
             }
         }
@@ -440,6 +443,7 @@ class ac_simulator {
                     break;
                 case 'VOLTAGE_SOURCE':
                 case 'WAVE_SOURCE':
+                case 'BATTERY':
                     $v = $vof('p', 'n');
                     $i = [-$branch[0][0], -$branch[0][1]];
                     break;
@@ -477,9 +481,11 @@ class ac_simulator {
                     $i = $branch[0];
                     break;
                 case 'TRANSFORMER':
-                    $v = $vof('p1', 'p2');
+                case 'AUTOTRANSFORMER':
+                    [$p1, $p2, $s1, $s2] = part_models::winding_pins($node);
+                    $v = $vof($p1, $p2);
                     $i = $branch[0];
-                    $vs = $vof('s1', 's2');
+                    $vs = $vof($s1, $s2);
                     $out['voltages'][$id . ':s'] = self::phasor($vs[0], $vs[1]);
                     $out['currents'][$id . ':s'] = self::phasor($branch[1][0], $branch[1][1]);
                     break;

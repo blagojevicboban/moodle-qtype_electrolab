@@ -1,0 +1,70 @@
+{
+  "name": "resistor-ntc-cold",
+  "description": "NTC thermistor below zero",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 10
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 1000,
+          "beta": 3950,
+          "temp": -20
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "v1:n"
+      },
+      {
+        "id": "w3",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 10,
+      "r1": 10
+    },
+    "currents": {
+      "v1": 0.000949,
+      "r1": 0.000949
+    },
+    "powers": {
+      "v1": 0.00949,
+      "r1": 0.00949
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {}
+  }
+}

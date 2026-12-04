@@ -1,0 +1,67 @@
+{
+  "name": "battery-ohmmeter",
+  "description": "An ohmmeter sees the internal resistance",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "g1",
+        "type": "BATTERY",
+        "label": "G1",
+        "props": {
+          "emf": 9,
+          "rint": 4.7
+        }
+      },
+      {
+        "id": "om",
+        "type": "OHMMETER",
+        "label": "OM",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "om:p",
+        "to": "g1:p"
+      },
+      {
+        "id": "w2",
+        "from": "om:n",
+        "to": "g1:n"
+      },
+      {
+        "id": "w3",
+        "from": "g1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "g1": 9
+    },
+    "currents": {
+      "g1": 0
+    },
+    "powers": {
+      "g1": 0
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "resistances": {
+      "om": 4.7
+    }
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "name": "battery-matched",
+  "description": "Matched load receives the largest power",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "g1",
+        "type": "BATTERY",
+        "label": "G1",
+        "props": {
+          "emf": 12,
+          "rint": 2
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 2
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "g1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "g1:n"
+      },
+      {
+        "id": "w3",
+        "from": "g1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "g1": 6,
+      "r1": 6
+    },
+    "currents": {
+      "g1": 3,
+      "r1": 3
+    },
+    "powers": {
+      "g1": 18,
+      "r1": 18
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {}
+  }
+}

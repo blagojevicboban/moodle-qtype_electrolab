@@ -93,10 +93,11 @@ class tran_simulator {
                     $i = $dc['sol'][$dc['setup']['branchidx'][$id]];
                 }
                 $ind[$id] = ['v' => 0.0, 'i' => $i];
-            } else if ($node['type'] === 'TRANSFORMER') {
+            } else if (part_models::is_transformer($node)) {
+                [$p1, $p2, $s1, $s2] = part_models::winding_pins($node);
                 $tr[$id] = [
                     'v1' => 0.0, 'v2' => 0.0,
-                    'i1' => self::winding_current($dc, $id, 'p1', 'p2'), 'i2' => self::winding_current($dc, $id, 's1', 's2'),
+                    'i1' => self::winding_current($dc, $id, $p1, $p2), 'i2' => self::winding_current($dc, $id, $s1, $s2),
                 ];
             }
         }
@@ -167,7 +168,7 @@ class tran_simulator {
         $recorded = [];
         foreach ($circuit['nodes'] as $node) {
             if (!in_array($node['type'], ['GROUND', 'NOTE', 'OHMMETER'], true)) {
-                foreach ($node['type'] === 'TRANSFORMER' ? ['', ':s'] : [''] as $side) {
+                foreach (part_models::is_transformer($node) ? ['', ':s'] : [''] as $side) {
                     $key = $node['id'] . $side;
                     $recorded[] = $key;
                     $out['voltages'][$key] = [];
@@ -211,7 +212,7 @@ class tran_simulator {
                     $states['tran']['cap'][$id] = ['v' => $res['voltages'][$id], 'i' => $res['currents'][$id]];
                 } else if ($node['type'] === 'INDUCTOR') {
                     $states['tran']['ind'][$id] = ['v' => $res['voltages'][$id], 'i' => $res['currents'][$id]];
-                } else if ($node['type'] === 'TRANSFORMER') {
+                } else if (part_models::is_transformer($node)) {
                     $states['tran']['tr'][$id] = [
                         'v1' => $res['voltages'][$id], 'i1' => $res['currents'][$id],
                         'v2' => $res['voltages'][$id . ':s'], 'i2' => $res['currents'][$id . ':s'],

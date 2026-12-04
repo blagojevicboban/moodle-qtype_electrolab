@@ -44,11 +44,11 @@ class faults {
         'PNP' => ['b', 'c', 'e'], 'NMOS' => ['g', 'd', 's'], 'PMOS' => ['g', 'd', 's'],
         'VOLTAGE_SOURCE' => ['p', 'n'], 'WAVE_SOURCE' => ['p', 'n'],
         'OPAMP' => ['inp', 'inn', 'out'], 'REGULATOR' => ['in', 'out'], 'THREE_PHASE_SOURCE' => ['a', 'b', 'c', 'n'],
-        'THREE_PHASE_LOAD' => ['a', 'b', 'c', 'n'],
+        'THREE_PHASE_LOAD' => ['a', 'b', 'c', 'n'], 'BATTERY' => ['p', 'n'],
     ];
 
     /** @var string[] Parts that cannot be shorted. */
-    public const NO_SHORT = ['VOLTAGE_SOURCE', 'WAVE_SOURCE', 'THREE_PHASE_SOURCE', 'REGULATOR'];
+    public const NO_SHORT = ['VOLTAGE_SOURCE', 'WAVE_SOURCE', 'THREE_PHASE_SOURCE', 'REGULATOR', 'BATTERY'];
 
     /** @var array<string, array> The value a drift multiplies: property key, minimum and maximum of the result. */
     public const DRIFT = [
@@ -57,6 +57,7 @@ class faults {
         'INDUCTOR' => ['inductance', 1e-9, 100.0], 'VOLTAGE_SOURCE' => ['voltage', 0.0, 100.0],
         'WAVE_SOURCE' => ['amplitude', 0.0, 1000.0], 'ZENER' => ['vz', 0.5, 200.0], 'LED' => ['vf', 0.1, 10.0],
         'THREE_PHASE_LOAD' => ['resistance', 0.1, 10000000.0], 'THREE_PHASE_SOURCE' => ['vline', 1.0, 1000.0],
+        'BATTERY' => ['rint', 0.001, 10000.0],
     ];
 
     /** @var string[] Two-terminal parts: an open fault turns them into an open switch. */

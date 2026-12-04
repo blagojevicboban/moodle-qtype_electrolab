@@ -1,0 +1,193 @@
+{
+  "name": "auto-ac-ideal",
+  "description": "Ideal autotransformer 4:1 in AC analysis",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "w1",
+        "type": "WAVE_SOURCE",
+        "label": "W1",
+        "props": {
+          "amplitude": 100,
+          "frequency": 50
+        }
+      },
+      {
+        "id": "rs",
+        "type": "RESISTOR",
+        "label": "RS",
+        "props": {
+          "resistance": 1
+        }
+      },
+      {
+        "id": "t1",
+        "type": "AUTOTRANSFORMER",
+        "label": "T1",
+        "props": {
+          "l": 10,
+          "ratio": 4,
+          "k": 0.999,
+          "ideal": 1
+        }
+      },
+      {
+        "id": "rl",
+        "type": "RESISTOR",
+        "label": "RL",
+        "props": {
+          "resistance": 100
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "w1:p",
+        "to": "rs:a"
+      },
+      {
+        "id": "w2",
+        "from": "rs:b",
+        "to": "t1:a"
+      },
+      {
+        "id": "w3",
+        "from": "t1:b",
+        "to": "w1:n"
+      },
+      {
+        "id": "w4",
+        "from": "t1:tap",
+        "to": "rl:a"
+      },
+      {
+        "id": "w5",
+        "from": "rl:b",
+        "to": "w1:n"
+      },
+      {
+        "id": "w6",
+        "from": "w1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "point",
+    "frequency": 50
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "w1": {
+        "re": 100,
+        "im": 0,
+        "mag": 100,
+        "deg": 0
+      },
+      "rs": {
+        "re": 0.062460962,
+        "im": 0,
+        "mag": 0.062460962,
+        "deg": 0
+      },
+      "t1:s": {
+        "re": 24.9843848,
+        "im": 0,
+        "mag": 24.9843848,
+        "deg": 0
+      },
+      "t1": {
+        "re": 74.9531543,
+        "im": 0,
+        "mag": 74.9531543,
+        "deg": 0
+      },
+      "rl": {
+        "re": 24.9843848,
+        "im": 0,
+        "mag": 24.9843848,
+        "deg": 0
+      }
+    },
+    "currents": {
+      "w1": {
+        "re": 0.0624609621,
+        "im": 0,
+        "mag": 0.0624609621,
+        "deg": 0
+      },
+      "rs": {
+        "re": 0.062460962,
+        "im": 0,
+        "mag": 0.062460962,
+        "deg": 0
+      },
+      "t1:s": {
+        "re": -0.187382886,
+        "im": 0,
+        "mag": 0.187382886,
+        "deg": 180
+      },
+      "t1": {
+        "re": 0.0624609619,
+        "im": 0,
+        "mag": 0.0624609619,
+        "deg": 0
+      },
+      "rl": {
+        "re": 0.249843848,
+        "im": 0,
+        "mag": 0.249843848,
+        "deg": 0
+      }
+    },
+    "impedances": {
+      "rs": {
+        "re": 1,
+        "im": 0,
+        "mag": 1,
+        "deg": 0
+      },
+      "rl": {
+        "re": 100,
+        "im": 0,
+        "mag": 100,
+        "deg": 0
+      }
+    },
+    "powers": {
+      "w1": {
+        "p": 3.12304811,
+        "q": 0,
+        "s": 3.12304811,
+        "pf": 1
+      },
+      "rs": {
+        "p": 0.00195068589,
+        "q": 0,
+        "s": 0.00195068589,
+        "pf": 1
+      },
+      "t1": {
+        "p": 2.34082306,
+        "q": 0,
+        "s": 2.34082306,
+        "pf": 1
+      },
+      "rl": {
+        "p": 3.12109741,
+        "q": 0,
+        "s": 3.12109741,
+        "pf": 1
+      }
+    }
+  }
+}

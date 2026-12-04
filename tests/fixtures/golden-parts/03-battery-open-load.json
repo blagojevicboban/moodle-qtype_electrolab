@@ -1,0 +1,69 @@
+{
+  "name": "battery-open-load",
+  "description": "An open load: the terminal voltage equals the EMF",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "g1",
+        "type": "BATTERY",
+        "label": "G1",
+        "props": {
+          "emf": 9,
+          "rint": 1
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "g1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "g1:n"
+      },
+      {
+        "id": "w3",
+        "from": "g1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "g1": 8.991009,
+      "r1": 8.991009
+    },
+    "currents": {
+      "g1": 0.008991,
+      "r1": 0.008991
+    },
+    "powers": {
+      "g1": 0.080838,
+      "r1": 0.080838
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {}
+  }
+}
