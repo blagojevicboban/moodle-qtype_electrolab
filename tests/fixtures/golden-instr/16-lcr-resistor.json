@@ -1,0 +1,61 @@
+{
+  "name": "lcr-resistor",
+  "description": "LCR meter on a resistor",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "lcr1",
+        "type": "LCR_METER",
+        "label": "LCR1",
+        "props": {
+          "f": 1000
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 4700
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "lcr1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "lcr1:n"
+      },
+      {
+        "id": "w3",
+        "from": "lcr1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "lcr",
+    "id": "lcr1"
+  },
+  "expected": {
+    "status": "ok",
+    "frequency": 1000,
+    "r": 4699.99998,
+    "x": 0,
+    "mag": 4699.99998,
+    "deg": 0,
+    "capacitance": null,
+    "inductance": null
+  }
+}

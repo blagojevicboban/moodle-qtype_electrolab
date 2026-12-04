@@ -1,0 +1,116 @@
+{
+  "name": "counter",
+  "description": "Frequency counter on a 500 Hz sine",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "preset": "freq_counter",
+      "tran": {
+        "tstop": 0.2,
+        "dt": 0.0001,
+        "method": "trap",
+        "ic": "zero"
+      }
+    },
+    "nodes": [
+      {
+        "id": "g1",
+        "type": "WAVE_SOURCE",
+        "label": "G1",
+        "x": 60,
+        "y": 140,
+        "props": {
+          "shape": 0,
+          "amplitude": 5,
+          "offset": 0,
+          "frequency": 500,
+          "phase": 0
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "x": 220,
+        "y": 60,
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "fc1",
+        "type": "FREQ_COUNTER",
+        "label": "Hz",
+        "x": 360,
+        "y": 140,
+        "props": {
+          "gate": 0.1
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND",
+        "x": 180,
+        "y": 280
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "g1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "fc1:p"
+      },
+      {
+        "id": "w3",
+        "from": "fc1:n",
+        "to": "g1:n"
+      },
+      {
+        "id": "w4",
+        "from": "g1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "tran",
+    "tstop": 0.2,
+    "dt": 0.0001,
+    "method": "trap",
+    "ic": "zero",
+    "at": [
+      0.2
+    ]
+  },
+  "expected": {
+    "status": "ok",
+    "steps": 2001,
+    "samples": [
+      {
+        "t": 0.2,
+        "voltages": {
+          "g1": 0,
+          "r1": 0,
+          "fc1": 0
+        },
+        "currents": {
+          "g1": 0,
+          "r1": 0,
+          "fc1": 0
+        }
+      }
+    ],
+    "counters": {
+      "fc1": {
+        "count": 50,
+        "frequency": 500,
+        "resolution": 10
+      }
+    }
+  }
+}

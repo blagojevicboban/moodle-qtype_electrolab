@@ -794,6 +794,51 @@ final class verifier_test extends \basic_testcase {
     }
 
     /**
+     * Instrument values: the error of a meter with a class, the reading of an LCR meter and of a frequency counter.
+     */
+    public function test_instrument_grading(): void {
+        $circuit = [
+            'schema' => 'electrolab-v1', 'meta' => [],
+            'nodes' => [
+                ['id' => 'g1', 'type' => 'WAVE_SOURCE', 'props' => ['amplitude' => 5, 'frequency' => 500]],
+                ['id' => 'r1', 'type' => 'RESISTOR'],
+                ['id' => 'fc', 'type' => 'FREQ_COUNTER'],
+                ['id' => 'v1', 'type' => 'VOLTAGE_SOURCE', 'props' => ['voltage' => 5]],
+                ['id' => 'vm', 'type' => 'VOLTMETER', 'props' => ['range' => 10, 'class' => 1.5]],
+                ['id' => 'lc', 'type' => 'LCR_METER'],
+                ['id' => 'c1', 'type' => 'CAPACITOR', 'props' => ['capacitance' => 2.2e-6]],
+                ['id' => 'gnd', 'type' => 'GROUND'],
+            ],
+            'wires' => [
+                ['id' => 'w1', 'from' => 'g1:p', 'to' => 'r1:a'],
+                ['id' => 'w2', 'from' => 'r1:b', 'to' => 'fc:p'],
+                ['id' => 'w3', 'from' => 'fc:n', 'to' => 'gnd:gnd'],
+                ['id' => 'w4', 'from' => 'g1:n', 'to' => 'gnd:gnd'],
+                ['id' => 'w5', 'from' => 'v1:p', 'to' => 'vm:p'],
+                ['id' => 'w6', 'from' => 'vm:n', 'to' => 'gnd:gnd'],
+                ['id' => 'w7', 'from' => 'v1:n', 'to' => 'gnd:gnd'],
+                ['id' => 'w8', 'from' => 'lc:p', 'to' => 'c1:a'],
+                ['id' => 'w9', 'from' => 'c1:b', 'to' => 'lc:n'],
+                ['id' => 'w10', 'from' => 'lc:n', 'to' => 'gnd:gnd'],
+            ],
+        ];
+        $checks = [
+            ['type' => 'dc_measure', 'expectations' => [
+                ['node' => 'vm', 'metric' => 'abs_error', 'expected' => 0.15],
+                ['node' => 'vm', 'metric' => 'rel_error', 'expected' => 3],
+                ['node' => 'lc', 'metric' => 'capacitance', 'expected' => 2.2e-6, 'tolerancePct' => 1],
+                ['node' => 'c1', 'metric' => 'charge', 'expected' => 0],
+            ]],
+            ['type' => 'tran_measure', 'run' => ['tstop' => 0.2, 'dt' => 0.0001, 'method' => 'trap', 'ic' => 'zero'],
+                'expectations' => [['signal' => 'v:fc', 'measure' => 'counter', 'expected' => 500]]],
+        ];
+        $this->assertNull(verifier::validate_checks($checks, $circuit));
+        $this->assertEquals(1.0, verifier::grade($circuit, $checks, json_encode($circuit))['fraction']);
+        $checks[0]['expectations'][0]['expected'] = 0.5;
+        $this->assertEquals(0.5, verifier::grade($circuit, $checks, json_encode($circuit))['fraction']);
+    }
+
+    /**
      * The state of a thyristor: on only with gate current.
      */
     public function test_thyristor_state_grading(): void {

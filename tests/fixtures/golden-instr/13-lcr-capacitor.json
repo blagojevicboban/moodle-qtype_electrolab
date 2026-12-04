@@ -1,0 +1,61 @@
+{
+  "name": "lcr-capacitor",
+  "description": "LCR meter on a capacitor",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "lcr1",
+        "type": "LCR_METER",
+        "label": "LCR1",
+        "props": {
+          "f": 1000
+        }
+      },
+      {
+        "id": "c1",
+        "type": "CAPACITOR",
+        "label": "C1",
+        "props": {
+          "capacitance": 0.000001
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "lcr1:p",
+        "to": "c1:a"
+      },
+      {
+        "id": "w2",
+        "from": "c1:b",
+        "to": "lcr1:n"
+      },
+      {
+        "id": "w3",
+        "from": "lcr1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "lcr",
+    "id": "lcr1"
+  },
+  "expected": {
+    "status": "ok",
+    "frequency": 1000,
+    "r": 0,
+    "x": -159.154943,
+    "mag": 159.154943,
+    "deg": -89.999999991,
+    "capacitance": 0.000001,
+    "inductance": null
+  }
+}

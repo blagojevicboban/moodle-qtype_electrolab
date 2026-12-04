@@ -1,0 +1,81 @@
+{
+  "name": "ammeter-ideal",
+  "description": "An ammeter without a range has no accuracy",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 5
+        }
+      },
+      {
+        "id": "am",
+        "type": "AMMETER",
+        "label": "AM",
+        "props": {}
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 100
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "am:p"
+      },
+      {
+        "id": "w2",
+        "from": "am:n",
+        "to": "r1:a"
+      },
+      {
+        "id": "w3",
+        "from": "r1:b",
+        "to": "v1:n"
+      },
+      {
+        "id": "w4",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 5,
+      "am": 0,
+      "r1": 5
+    },
+    "currents": {
+      "v1": 0.05,
+      "am": 0.05,
+      "r1": 0.05
+    },
+    "powers": {
+      "v1": 0.25,
+      "r1": 0.25
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {}
+  }
+}

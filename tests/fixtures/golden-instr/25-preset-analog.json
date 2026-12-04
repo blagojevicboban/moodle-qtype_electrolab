@@ -1,0 +1,128 @@
+{
+  "name": "preset-analog",
+  "description": "Preset analog_loading",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "preset": "analog_loading"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "x": 40,
+        "y": 140,
+        "props": {
+          "voltage": 10
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "x": 160,
+        "y": 40,
+        "props": {
+          "resistance": 100000
+        }
+      },
+      {
+        "id": "r2",
+        "type": "RESISTOR",
+        "label": "R2",
+        "x": 300,
+        "y": 140,
+        "props": {
+          "resistance": 100000
+        }
+      },
+      {
+        "id": "vm1",
+        "type": "VOLTMETER",
+        "label": "V",
+        "x": 440,
+        "y": 140,
+        "props": {
+          "display": 1,
+          "range": 10,
+          "class": 1.5,
+          "rv": 200000
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND",
+        "x": 180,
+        "y": 280
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "r2:a"
+      },
+      {
+        "id": "w3",
+        "from": "r2:b",
+        "to": "v1:n"
+      },
+      {
+        "id": "w4",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "r1:b",
+        "to": "vm1:p"
+      },
+      {
+        "id": "w6",
+        "from": "vm1:n",
+        "to": "v1:n"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 10,
+      "r1": 6,
+      "r2": 4,
+      "vm1": 4
+    },
+    "currents": {
+      "v1": 0.00006,
+      "r1": 0.00006,
+      "r2": 0.00004,
+      "vm1": 0.00002
+    },
+    "powers": {
+      "v1": 0.0006,
+      "r1": 0.00036,
+      "r2": 0.00016
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "meters": {
+      "vm1": {
+        "range": 10,
+        "class": 1.5,
+        "absError": 0.15,
+        "relError": 3.75,
+        "over": false
+      }
+    }
+  }
+}

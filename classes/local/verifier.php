@@ -61,13 +61,16 @@ class verifier {
     public const AC_SWEEP_MEASURES = ['gain', 'db', 'phase', 'f3db', 'f3dbhigh', 'fpeak', 'bandwidth', 'q'];
 
     /** @var string[] Measurements of a tran_measure expectation. */
-    public const TRAN_MEASURES = ['at', 'min', 'max', 'pp', 'mean', 'rms', 'final', 'rise_time', 'tau'];
+    public const TRAN_MEASURES = ['at', 'min', 'max', 'pp', 'mean', 'rms', 'final', 'rise_time', 'tau', 'counter'];
+
+    /** @var string[] Metrics of a dc_measure expectation that read an instrument or a capacitor. */
+    private const INSTRUMENT_METRICS = ['abs_error', 'rel_error', 'charge', 'energy', 'capacitance', 'inductance', 'impedance'];
 
     /** @var string[] Metrics of a dc_measure expectation. */
     public const METRICS = [
         'voltage', 'current', 'power', 'resistance', 'pin_voltage', 'led_lit', 'led_safe', 'fuse_blown', 'lamp_lit', 'lamp_safe',
         'region', 'semi_value', 'opamp_state', 'regulator_state', 'diode_test',
-        'thyristor_state',
+        'thyristor_state', 'abs_error', 'rel_error', 'charge', 'energy', 'capacitance', 'inductance', 'impedance',
     ];
 
     /**
@@ -587,6 +590,32 @@ class verifier {
     }
 
     /**
+     * A value of an instrument or a capacitor: the error of a meter with a range, the charge or energy of a capacitor, or a
+     * reading of an LCR meter.
+     *
+     * @param array $circuit validated circuit
+     * @param array $solved result of dc_simulator::solve() on that circuit
+     * @param string $id node id
+     * @param string $metric abs_error, rel_error, charge, energy, capacitance, inductance or impedance
+     * @return float|null null when the part has no such value
+     */
+    private static function instrument_value(array $circuit, array $solved, string $id, string $metric): ?float {
+        $tables = [
+            'abs_error' => ['meters', 'absError'], 'rel_error' => ['meters', 'relError'], 'charge' => ['charges', null],
+            'energy' => ['energies', null],
+        ];
+        if (isset($tables[$metric])) {
+            [$table, $key] = $tables[$metric];
+            $value = $solved[$table][$id] ?? null;
+            $value = $key === null || $value === null ? $value : $value[$key];
+        } else {
+            $reading = ac_simulator::lcr_reading($circuit, $id);
+            $value = $reading[$metric === 'impedance' ? 'mag' : $metric] ?? null;
+        }
+        return $value === null ? null : (float) $value;
+    }
+
+    /**
      * Run a tran_measure check: one transient run, then every expectation is measured on its signal.
      *
      * @param array $check check definition
@@ -602,7 +631,9 @@ class verifier {
         foreach ($check['expectations'] as $exp) {
             $y = tran_simulator::signal($run, $exp['signal']);
             $value = null;
-            if ($y !== null && $exp['measure'] === 'at') {
+            if ($exp['measure'] === 'counter') {
+                $value = $run['counters'][explode(':', $exp['signal'])[1]]['frequency'] ?? null;
+            } else if ($y !== null && $exp['measure'] === 'at') {
                 $value = tran_simulator::value_at($run['t'], $y, (float) $exp['time']);
             } else if ($y !== null) {
                 $m = tran_simulator::measure($run['t'], $y);
@@ -1033,6 +1064,9 @@ class verifier {
                 $ok = $solved['regulators'][$id]['state'] === (string) $exp['expected'];
             } else if ($metric === 'thyristor_state' && isset($solved['thyristors'][$id]['state'])) {
                 $ok = $solved['thyristors'][$id]['state'] === (string) $exp['expected'];
+            } else if (in_array($metric, self::INSTRUMENT_METRICS, true)) {
+                $value = self::instrument_value($circuit, $solved, $id, $metric);
+                $ok = $value !== null && self::within($value, (float) $exp['expected'], $exp, $defaulttol);
             } else if ($metric === 'semi_value') {
                 [$part, $key] = array_pad(explode(':', $id, 2), 2, '');
                 $value = $solved['semis'][$part][$key] ?? null;

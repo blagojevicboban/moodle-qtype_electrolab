@@ -221,6 +221,12 @@ class tran_simulator {
             }
             $out['final'] = $res;
         }
+        foreach ($circuit['nodes'] as $node) {
+            if ($node['type'] === 'FREQ_COUNTER') {
+                $gate = (float) dc_simulator::props($node)['gate'];
+                $out['counters'][$node['id']] = instruments::count_frequency($out['t'], $out['voltages'][$node['id']], $gate);
+            }
+        }
         return $out;
     }
 
@@ -373,6 +379,9 @@ class tran_simulator {
                 $sample['currents'][$id] = self::value_at($run['t'], $run['currents'][$id], (float) $at);
             }
             $out['samples'][] = $sample;
+        }
+        if (!empty($run['counters'])) {
+            $out['counters'] = $run['counters'];
         }
         return $out;
     }
