@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<quiz>
+  <question type="category">
+    <category>
+      <text>$course$/top/ElectroLab/Osnove elektrotehnike/4 Trofazni sistemi</text>
+    </category>
+  </question>
+  <question type="electrolab">
+    <name>
+      <text><![CDATA[Simetričan potrošač u zvezdi: linijska struja]]></text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Trofazni izvor 400 V napaja simetričan omski potrošač u zvezdi. Izaberite otpornost po fazi tako da linijska struja bude 5 A (efektivno).</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text><![CDATA[<p>I<sub>L</sub> = U<sub>f</sub> / R = 231 V / R, pa je R ≈ 46 Ω.</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <startcircuit>
+      <text><![CDATA[{"schema":"electrolab-v1","meta":{"ac":{"frequency":50,"out":"v:l:a","phasors":["v:s:a","v:s:b","v:s:c","i:s:a"],"fstart":1,"fstop":1000,"perDecade":20}},"nodes":[{"id":"s","type":"THREE_PHASE_SOURCE","label":"G1","x":40,"y":100,"props":{"vline":400,"frequency":50,"sequence":0,"delta":0},"locked":true},{"id":"l","type":"THREE_PHASE_LOAD","label":"Z1","x":360,"y":100,"props":{"resistance":100,"delta":0},"locked":false},{"id":"gnd","type":"GROUND","x":60,"y":240,"locked":true}],"wires":[{"id":"w1","from":"s:a","to":"l:a","locked":true},{"id":"w2","from":"s:b","to":"l:b","locked":true},{"id":"w3","from":"s:c","to":"l:c","locked":true},{"id":"w4","from":"s:n","to":"l:n","locked":true},{"id":"w5","from":"s:n","to":"gnd:gnd","locked":true}]}]]></text>
+    </startcircuit>
+    <checks>
+      <text><![CDATA[[{"type":"ac_measure","weight":1,"label":"Linijska struja je 5 A","run":{"frequency":50},"expectations":[{"signal":"i:s:a","measure":"rms","expected":5.0204,"tolerancePct":2}]}]]]></text>
+    </checks>
+    <showanalyzer>1</showanalyzer>
+    <correctfeedback format="html">
+      <text><![CDATA[<p>Tačno.</p>]]></text>
+    </correctfeedback>
+    <partiallycorrectfeedback format="html">
+      <text><![CDATA[<p>Delimično tačno.</p>]]></text>
+    </partiallycorrectfeedback>
+    <incorrectfeedback format="html">
+      <text><![CDATA[<p>Netačno.</p>]]></text>
+    </incorrectfeedback>
+  </question>
+  <question type="electrolab">
+    <name>
+      <text><![CDATA[Potrošač u trouglu: fazna i linijska struja]]></text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Povećajte otpornost po fazi potrošača u trouglu na 200 Ω (induktivnost ostaje 0,1 H) i izmerite faznu i linijsku struju. Koliki je njihov odnos?</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text><![CDATA[<p>U simetričnom trouglu je I<sub>L</sub> = √3·I<sub>f</sub>.</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <startcircuit>
+      <text><![CDATA[{"schema":"electrolab-v1","meta":{"ac":{"frequency":50,"out":"v:l:a","phasors":["v:l:a","i:l:pa","i:l:a","v:l:bc"],"fstart":1,"fstop":1000,"perDecade":20}},"nodes":[{"id":"s","type":"THREE_PHASE_SOURCE","label":"G1","x":40,"y":100,"props":{"vline":400,"frequency":50,"sequence":0,"delta":0},"locked":true},{"id":"l","type":"THREE_PHASE_LOAD","label":"Z1","x":360,"y":100,"props":{"resistance":100,"inductance":0.1,"delta":1},"locked":false},{"id":"gnd","type":"GROUND","x":60,"y":240,"locked":true}],"wires":[{"id":"w1","from":"s:a","to":"l:a","locked":true},{"id":"w2","from":"s:b","to":"l:b","locked":true},{"id":"w3","from":"s:c","to":"l:c","locked":true},{"id":"w4","from":"s:n","to":"gnd:gnd","locked":true}]}]]></text>
+    </startcircuit>
+    <checks>
+      <text><![CDATA[[{"type":"ac_measure","weight":1,"label":"Fazna i linijska struja","run":{"frequency":50},"expectations":[{"signal":"i:l:pa","measure":"rms","expected":1.9758,"tolerancePct":2},{"signal":"i:s:a","measure":"rms","expected":3.4221,"tolerancePct":2}]}]]]></text>
+    </checks>
+    <showanalyzer>1</showanalyzer>
+    <correctfeedback format="html">
+      <text><![CDATA[<p>Tačno.</p>]]></text>
+    </correctfeedback>
+    <partiallycorrectfeedback format="html">
+      <text><![CDATA[<p>Delimično tačno.</p>]]></text>
+    </partiallycorrectfeedback>
+    <incorrectfeedback format="html">
+      <text><![CDATA[<p>Netačno.</p>]]></text>
+    </incorrectfeedback>
+  </question>
+  <question type="electrolab">
+    <name>
+      <text><![CDATA[Nesimetrično opterećenje i nulti provodnik]]></text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Promenite otpornike R<sub>b</sub> i R<sub>c</sub> tako da kroz nulti provodnik ne teče struja.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text><![CDATA[<p>Struja nultog provodnika je nula kada je opterećenje simetrično: R<sub>b</sub> = R<sub>c</sub> = R<sub>a</sub> = 50 Ω.</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <startcircuit>
+      <text><![CDATA[{"schema":"electrolab-v1","meta":{"ac":{"frequency":50,"out":"v:ra","phasors":["v:s:a","v:s:b","v:s:c","i:s:n"],"fstart":1,"fstop":1000,"perDecade":20}},"nodes":[{"id":"s","type":"THREE_PHASE_SOURCE","label":"G1","x":40,"y":100,"props":{"vline":400,"frequency":50,"sequence":0,"delta":0},"locked":true},{"id":"ra","type":"RESISTOR","label":"Ra","x":280,"y":60,"props":{"resistance":50},"locked":true},{"id":"rb","type":"RESISTOR","label":"Rb","x":280,"y":140,"props":{"resistance":100},"locked":false},{"id":"rc","type":"RESISTOR","label":"Rc","x":280,"y":220,"props":{"resistance":200},"locked":false},{"id":"sw","type":"SWITCH","label":"S1","x":300,"y":300,"props":{"closed":1},"locked":true},{"id":"am","type":"AMMETER","label":"AN","x":180,"y":300,"locked":true},{"id":"gnd","type":"GROUND","x":60,"y":240,"locked":true}],"wires":[{"id":"w1","from":"s:a","to":"ra:a","locked":true},{"id":"w2","from":"s:b","to":"rb:a","locked":true},{"id":"w3","from":"s:c","to":"rc:a","locked":true},{"id":"w4","from":"ra:b","to":"rb:b","locked":true},{"id":"w5","from":"rb:b","to":"rc:b","locked":true},{"id":"w6","from":"rc:b","to":"sw:b","locked":true},{"id":"w7","from":"sw:a","to":"am:n","locked":true},{"id":"w8","from":"am:p","to":"s:n","locked":true},{"id":"w9","from":"s:n","to":"gnd:gnd","locked":true}]}]]></text>
+    </startcircuit>
+    <checks>
+      <text><![CDATA[[{"type":"ac_measure","weight":1,"label":"Struja nultog provodnika je nula","run":{"frequency":50},"expectations":[{"signal":"i:am","measure":"mag","expected":0,"tolerance":0.05}]}]]]></text>
+    </checks>
+    <showanalyzer>1</showanalyzer>
+    <correctfeedback format="html">
+      <text><![CDATA[<p>Tačno.</p>]]></text>
+    </correctfeedback>
+    <partiallycorrectfeedback format="html">
+      <text><![CDATA[<p>Delimično tačno.</p>]]></text>
+    </partiallycorrectfeedback>
+    <incorrectfeedback format="html">
+      <text><![CDATA[<p>Netačno.</p>]]></text>
+    </incorrectfeedback>
+  </question>
+  <question type="electrolab">
+    <name>
+      <text><![CDATA[Prekid u jednoj fazi]]></text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Jedan od tri fazna potrošača je neispravan. Fazorskim dijagramom i merenjem struja pronađite ga i navedite vrstu kvara.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text><![CDATA[<p>Kroz granu R<sub>b</sub> ne teče struja: otpornik je u prekidu.</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <startcircuit>
+      <text><![CDATA[{"schema":"electrolab-v1","meta":{"ac":{"frequency":50,"out":"v:ra","phasors":["v:s:a","v:s:b","v:s:c","i:s:n"],"fstart":1,"fstop":1000,"perDecade":20},"diagnose":{"parts":["ra","rb","rc"]}},"nodes":[{"id":"s","type":"THREE_PHASE_SOURCE","label":"G1","x":40,"y":100,"props":{"vline":400,"frequency":50,"sequence":0,"delta":0},"locked":true},{"id":"ra","type":"RESISTOR","label":"Ra","x":280,"y":60,"props":{"resistance":50},"locked":true},{"id":"rb","type":"RESISTOR","label":"Rb","x":280,"y":140,"props":{"resistance":100},"locked":true,"fault":{"kind":"open"}},{"id":"rc","type":"RESISTOR","label":"Rc","x":280,"y":220,"props":{"resistance":200},"locked":true},{"id":"sw","type":"SWITCH","label":"S1","x":300,"y":300,"props":{"closed":1},"locked":true},{"id":"am","type":"AMMETER","label":"AN","x":180,"y":300,"locked":true},{"id":"gnd","type":"GROUND","x":60,"y":240,"locked":true}],"wires":[{"id":"w1","from":"s:a","to":"ra:a","locked":true},{"id":"w2","from":"s:b","to":"rb:a","locked":true},{"id":"w3","from":"s:c","to":"rc:a","locked":true},{"id":"w4","from":"ra:b","to":"rb:b","locked":true},{"id":"w5","from":"rb:b","to":"rc:b","locked":true},{"id":"w6","from":"rc:b","to":"sw:b","locked":true},{"id":"w7","from":"sw:a","to":"am:n","locked":true},{"id":"w8","from":"am:p","to":"s:n","locked":true},{"id":"w9","from":"s:n","to":"gnd:gnd","locked":true}]}]]></text>
+    </startcircuit>
+    <checks>
+      <text><![CDATA[[{"type":"diagnose","weight":1,"label":"Neispravan deo i vrsta kvara","partial":true}]]]></text>
+    </checks>
+    <showanalyzer>1</showanalyzer>
+    <correctfeedback format="html">
+      <text><![CDATA[<p>Tačno.</p>]]></text>
+    </correctfeedback>
+    <partiallycorrectfeedback format="html">
+      <text><![CDATA[<p>Delimično tačno.</p>]]></text>
+    </partiallycorrectfeedback>
+    <incorrectfeedback format="html">
+      <text><![CDATA[<p>Netačno.</p>]]></text>
+    </incorrectfeedback>
+  </question>
+  <question type="electrolab">
+    <name>
+      <text><![CDATA[Aronova metoda dva vatmetra]]></text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Povećajte otpornost po fazi potrošača na 80 Ω (L = 0,1 H). Očitajte oba vatmetra; njihov zbir je ukupna aktivna snaga.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text><![CDATA[<p>P = P1 + P2; za induktivni potrošač dva vatmetra pokazuju različite vrednosti.</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <startcircuit>
+      <text><![CDATA[{"schema":"electrolab-v1","meta":{"ac":{"frequency":50,"out":"v:l:a","phasors":["v:s:a","i:s:a","v:s:ab","i:s:b"],"fstart":1,"fstop":1000,"perDecade":20}},"nodes":[{"id":"s","type":"THREE_PHASE_SOURCE","label":"G1","x":40,"y":100,"props":{"vline":400,"frequency":50,"sequence":0,"delta":0},"locked":true},{"id":"w1","type":"WATTMETER","label":"W1","x":220,"y":40,"locked":true},{"id":"w2","type":"WATTMETER","label":"W2","x":220,"y":220,"locked":true},{"id":"l","type":"THREE_PHASE_LOAD","label":"Z1","x":440,"y":100,"props":{"resistance":40,"inductance":0.1,"delta":0},"locked":false},{"id":"gnd","type":"GROUND","x":60,"y":240,"locked":true}],"wires":[{"id":"w1","from":"s:a","to":"w1:ip","locked":true},{"id":"w2","from":"w1:in","to":"l:a","locked":true},{"id":"w3","from":"s:b","to":"w2:ip","locked":true},{"id":"w4","from":"w2:in","to":"l:b","locked":true},{"id":"w5","from":"s:c","to":"l:c","locked":true},{"id":"w6","from":"w1:vp","to":"s:a","locked":true},{"id":"w7","from":"w1:vn","to":"s:c","locked":true},{"id":"w8","from":"w2:vp","to":"s:b","locked":true},{"id":"w9","from":"w2:vn","to":"s:c","locked":true},{"id":"w10","from":"s:n","to":"gnd:gnd","locked":true}]}]]></text>
+    </startcircuit>
+    <checks>
+      <text><![CDATA[[{"type":"ac_measure","weight":1,"label":"Snage na vatmetrima","run":{"frequency":50},"expectations":[{"signal":"p:w1","measure":"p","expected":1062.8,"tolerancePct":2},{"signal":"p:w2","measure":"p","expected":669.96,"tolerancePct":2}]}]]]></text>
+    </checks>
+    <showanalyzer>1</showanalyzer>
+    <correctfeedback format="html">
+      <text><![CDATA[<p>Tačno.</p>]]></text>
+    </correctfeedback>
+    <partiallycorrectfeedback format="html">
+      <text><![CDATA[<p>Delimično tačno.</p>]]></text>
+    </partiallycorrectfeedback>
+    <incorrectfeedback format="html">
+      <text><![CDATA[<p>Netačno.</p>]]></text>
+    </incorrectfeedback>
+  </question>
+  <question type="electrolab">
+    <name>
+      <text><![CDATA[Popravka faktora snage trofaznog potrošača]]></text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Kondenzatorskoj bateriji u trouglu povećajte kapacitivnost po fazi na 50 µF i uporedite linijsku struju pre i posle.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text><![CDATA[<p>Kondenzatori daju reaktivnu snagu potrošaču, pa se linijska struja smanjuje.</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <startcircuit>
+      <text><![CDATA[{"schema":"electrolab-v1","meta":{"ac":{"frequency":50,"out":"v:l:a","phasors":["v:s:a","i:s:a","i:l:a","i:lc:a"],"fstart":1,"fstop":1000,"perDecade":20}},"nodes":[{"id":"s","type":"THREE_PHASE_SOURCE","label":"G1","x":40,"y":100,"props":{"vline":400,"frequency":50,"sequence":0,"delta":0},"locked":true},{"id":"l","type":"THREE_PHASE_LOAD","label":"Z1","x":320,"y":20,"props":{"resistance":20,"inductance":0.05,"delta":0},"locked":true},{"id":"lc","type":"THREE_PHASE_LOAD","label":"C1","x":320,"y":200,"props":{"resistance":0.1,"capacitance":2.5e-5,"delta":1},"locked":false},{"id":"gnd","type":"GROUND","x":60,"y":240,"locked":true}],"wires":[{"id":"w1","from":"s:a","to":"l:a","locked":true},{"id":"w2","from":"s:b","to":"l:b","locked":true},{"id":"w3","from":"s:c","to":"l:c","locked":true},{"id":"w4","from":"s:a","to":"lc:a","locked":true},{"id":"w5","from":"s:b","to":"lc:b","locked":true},{"id":"w6","from":"s:c","to":"lc:c","locked":true},{"id":"w7","from":"s:n","to":"l:n","locked":true},{"id":"w8","from":"s:n","to":"gnd:gnd","locked":true}]}]]></text>
+    </startcircuit>
+    <checks>
+      <text><![CDATA[[{"type":"ac_measure","weight":1,"label":"Linijska struja posle popravke","run":{"frequency":50},"expectations":[{"signal":"i:s:a","measure":"rms","expected":8.8916,"tolerancePct":2}]}]]]></text>
+    </checks>
+    <showanalyzer>1</showanalyzer>
+    <correctfeedback format="html">
+      <text><![CDATA[<p>Tačno.</p>]]></text>
+    </correctfeedback>
+    <partiallycorrectfeedback format="html">
+      <text><![CDATA[<p>Delimično tačno.</p>]]></text>
+    </partiallycorrectfeedback>
+    <incorrectfeedback format="html">
+      <text><![CDATA[<p>Netačno.</p>]]></text>
+    </incorrectfeedback>
+  </question>
+</quiz>
