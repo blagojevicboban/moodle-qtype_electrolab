@@ -74,6 +74,16 @@ class verifier {
     ];
 
     /**
+     * Notes and junctions only belong to the drawing: they do not count as parts of a circuit.
+     *
+     * @param array $node circuit node
+     * @return bool
+     */
+    private static function is_drawing_only(array $node): bool {
+        return in_array($node['type'] ?? '', ['JUNCTION', 'NOTE'], true);
+    }
+
+    /**
      * Do the checks need the analyzer panels during the attempt? A table check grades the measurement table, which the
      * student only has when the analyzer is shown.
      *
@@ -517,7 +527,7 @@ class verifier {
             return $failed + ['error' => $tamper];
         }
         $solved = dc_simulator::solve($circuit);
-        $count = count(array_filter($circuit['nodes'], static fn($n) => ($n['type'] ?? '') !== 'NOTE'));
+        $count = count(array_filter($circuit['nodes'], static fn($n) => !self::is_drawing_only($n)));
         $results = [];
         $earned = 0.0;
         $total = 0.0;
@@ -1017,7 +1027,7 @@ class verifier {
         if ($check['type'] === 'allowed_parts' || $check['type'] === 'forbidden_parts') {
             $used = [];
             foreach ($circuit['nodes'] as $node) {
-                if (($node['type'] ?? '') === 'NOTE') {
+                if (self::is_drawing_only($node)) {
                     continue;
                 }
                 $listed = in_array($node['type'], $check['types'], true);

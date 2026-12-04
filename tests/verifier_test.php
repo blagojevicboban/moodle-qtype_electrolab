@@ -905,4 +905,32 @@ final class verifier_test extends \basic_testcase {
         $this->assertFalse(verifier::needs_analyzer([['type' => 'dc']]));
         $this->assertFalse(verifier::needs_analyzer([]));
     }
+
+    /**
+     * Junctions only belong to the drawing: they do not count as parts.
+     */
+    public function test_junctions_are_not_parts(): void {
+        $circuit = [
+            'schema' => 'electrolab-v1',
+            'nodes' => [
+                ['id' => 'v1', 'type' => 'VOLTAGE_SOURCE', 'props' => ['voltage' => 5]],
+                ['id' => 'r1', 'type' => 'RESISTOR', 'props' => ['resistance' => 100]],
+                ['id' => 'j1', 'type' => 'JUNCTION'],
+                ['id' => 'gnd', 'type' => 'GROUND'],
+            ],
+            'wires' => [
+                ['id' => 'w1', 'from' => 'v1:p', 'to' => 'j1:n'],
+                ['id' => 'w2', 'from' => 'j1:n', 'to' => 'r1:a'],
+                ['id' => 'w3', 'from' => 'r1:b', 'to' => 'v1:n'],
+                ['id' => 'w4', 'from' => 'v1:n', 'to' => 'gnd:gnd'],
+            ],
+        ];
+        $checks = [
+            ['type' => 'max_parts', 'max' => 3],
+            ['type' => 'allowed_parts', 'types' => ['VOLTAGE_SOURCE', 'RESISTOR', 'GROUND']],
+        ];
+        $report = verifier::grade($circuit, $checks, json_encode($circuit));
+        $this->assertEquals(1.0, $report['fraction']);
+        $this->assertEquals(3, $report['parts']);
+    }
 }

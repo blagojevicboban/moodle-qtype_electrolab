@@ -167,7 +167,7 @@ class tran_simulator {
         }
         $recorded = [];
         foreach ($circuit['nodes'] as $node) {
-            if (!in_array($node['type'], ['GROUND', 'NOTE', 'OHMMETER'], true)) {
+            if (!in_array($node['type'], ['GROUND', 'JUNCTION', 'NOTE', 'OHMMETER'], true)) {
                 foreach (part_models::is_transformer($node) ? ['', ':s'] : [''] as $side) {
                     $key = $node['id'] . $side;
                     $recorded[] = $key;
