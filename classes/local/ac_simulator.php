@@ -49,7 +49,7 @@ class ac_simulator {
     private const NONLINEAR = ['LED', 'SCR', 'TRIAC', 'DIAC'];
     /** @var string[] Parts that need the DC operating point before the small-signal analysis. */
     private const BIASED = [
-        'DIODE', 'SCHOTTKY', 'ZENER', 'NPN', 'PNP', 'NMOS', 'PMOS', 'NJFET', 'PJFET', 'OPAMP', 'REGULATOR',
+        'DIODE', 'SCHOTTKY', 'ZENER', 'PHOTODIODE', 'NPN', 'PNP', 'NMOS', 'PMOS', 'NJFET', 'PJFET', 'OPAMP', 'REGULATOR',
     ];
     /** @var array<string, string[]> Parts with a branch current row and the pins of their first current. */
     private const BRANCH_PINS = [

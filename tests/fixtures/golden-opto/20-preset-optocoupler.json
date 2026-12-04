@@ -1,0 +1,221 @@
+{
+  "name": "preset-optocoupler",
+  "description": "Preset optocoupler_switch",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "preset": "optocoupler_switch"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "x": 40,
+        "y": 160,
+        "props": {
+          "voltage": 5
+        }
+      },
+      {
+        "id": "s1",
+        "type": "SWITCH",
+        "label": "S1",
+        "x": 120,
+        "y": 40,
+        "props": {
+          "closed": 1
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "x": 220,
+        "y": 40,
+        "props": {
+          "resistance": 470
+        }
+      },
+      {
+        "id": "ok1",
+        "type": "OPTOCOUPLER",
+        "label": "OK1",
+        "x": 340,
+        "y": 100,
+        "props": {
+          "model": "PC817",
+          "vf": 1.2,
+          "rOn": 15,
+          "maxCurrent": 0.05,
+          "ctr": 1,
+          "is": 1e-14,
+          "bf": 300,
+          "br": 1,
+          "va": 0,
+          "temp": 27
+        }
+      },
+      {
+        "id": "rl",
+        "type": "RESISTOR",
+        "label": "RL",
+        "x": 460,
+        "y": 40,
+        "props": {
+          "resistance": 2200
+        }
+      },
+      {
+        "id": "v2",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V2",
+        "x": 580,
+        "y": 160,
+        "props": {
+          "voltage": 12
+        }
+      },
+      {
+        "id": "vm1",
+        "type": "VOLTMETER",
+        "label": "VM1",
+        "x": 480,
+        "y": 220
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND",
+        "x": 60,
+        "y": 300
+      },
+      {
+        "id": "gnd2",
+        "type": "GROUND",
+        "x": 320,
+        "y": 300
+      },
+      {
+        "id": "gnd3",
+        "type": "GROUND",
+        "x": 600,
+        "y": 300
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "s1:a"
+      },
+      {
+        "id": "w2",
+        "from": "s1:b",
+        "to": "r1:a"
+      },
+      {
+        "id": "w3",
+        "from": "r1:b",
+        "to": "ok1:a"
+      },
+      {
+        "id": "w4",
+        "from": "ok1:k",
+        "to": "gnd2:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "v2:p",
+        "to": "rl:a"
+      },
+      {
+        "id": "w6",
+        "from": "rl:b",
+        "to": "ok1:c"
+      },
+      {
+        "id": "w7",
+        "from": "ok1:e",
+        "to": "gnd3:gnd"
+      },
+      {
+        "id": "w8",
+        "from": "vm1:p",
+        "to": "ok1:c"
+      },
+      {
+        "id": "w9",
+        "from": "vm1:n",
+        "to": "ok1:e"
+      },
+      {
+        "id": "w10",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w11",
+        "from": "v2:n",
+        "to": "gnd3:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 5,
+      "s1": 0.000008,
+      "r1": 3.682467,
+      "ok1": 0.168042,
+      "ok1.led": 1.317526,
+      "ok1.f": -0.69871,
+      "rl": 11.831958,
+      "v2": 12,
+      "vm1": 0.168042
+    },
+    "currents": {
+      "v1": 0.007835,
+      "s1": 0.007835,
+      "r1": 0.007835,
+      "ok1": 0.005378163,
+      "ok1.led": 0.007835,
+      "ok1.f": 0.000026117,
+      "rl": 0.005378,
+      "v2": 0.005378,
+      "vm1": 0
+    },
+    "powers": {
+      "v1": 0.039175,
+      "s1": 0,
+      "r1": 0.028852,
+      "ok1": 0.000922005,
+      "ok1.led": 0.010323,
+      "ok1.f": -0.000018,
+      "rl": 0.063632,
+      "v2": 0.064536
+    },
+    "leds": {
+      "ok1.led": {
+        "on": true,
+        "lit": true,
+        "overcurrent": false
+      }
+    },
+    "lamps": {},
+    "fuses": {},
+    "semis": {
+      "ok1": {
+        "ib": 0.000026117,
+        "ic": 0.005378163,
+        "ie": 0.00540428,
+        "vbe": 0.69871,
+        "vce": 0.168042,
+        "beta": 205.927,
+        "region": "saturation"
+      }
+    }
+  }
+}

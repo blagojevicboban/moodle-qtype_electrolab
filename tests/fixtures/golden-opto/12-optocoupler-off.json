@@ -1,0 +1,151 @@
+{
+  "name": "optocoupler-off",
+  "description": "Without LED current the output blocks",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 0
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 470
+        }
+      },
+      {
+        "id": "ok",
+        "type": "OPTOCOUPLER",
+        "label": "OK",
+        "props": {}
+      },
+      {
+        "id": "v2",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V2",
+        "props": {
+          "voltage": 12
+        }
+      },
+      {
+        "id": "rl",
+        "type": "RESISTOR",
+        "label": "RL",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      },
+      {
+        "id": "gnd2",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "ok:a"
+      },
+      {
+        "id": "w3",
+        "from": "ok:k",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "v2:p",
+        "to": "rl:a"
+      },
+      {
+        "id": "w6",
+        "from": "rl:b",
+        "to": "ok:c"
+      },
+      {
+        "id": "w7",
+        "from": "ok:e",
+        "to": "gnd2:gnd"
+      },
+      {
+        "id": "w8",
+        "from": "v2:n",
+        "to": "gnd2:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 0,
+      "r1": 0,
+      "ok": 12,
+      "ok.led": 0,
+      "ok.f": -0.009984,
+      "v2": 12,
+      "rl": 0
+    },
+    "currents": {
+      "v1": 0,
+      "r1": 0,
+      "ok": 0,
+      "ok.led": 0,
+      "ok.f": 0,
+      "v2": 0,
+      "rl": 0
+    },
+    "powers": {
+      "v1": 0,
+      "r1": 0,
+      "ok": 0,
+      "ok.led": 0,
+      "ok.f": 0,
+      "v2": 0,
+      "rl": 0
+    },
+    "leds": {
+      "ok.led": {
+        "on": false,
+        "lit": false,
+        "overcurrent": false
+      }
+    },
+    "lamps": {},
+    "fuses": {},
+    "semis": {
+      "ok": {
+        "ib": 0,
+        "ic": 0,
+        "ie": 0,
+        "vbe": 0.009984,
+        "vce": 12,
+        "beta": null,
+        "region": "cutoff"
+      }
+    }
+  }
+}

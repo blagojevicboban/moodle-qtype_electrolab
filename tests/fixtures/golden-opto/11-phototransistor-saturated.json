@@ -1,0 +1,98 @@
+{
+  "name": "phototransistor-saturated",
+  "description": "Strong light saturates the transistor",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 12
+        }
+      },
+      {
+        "id": "rl",
+        "type": "RESISTOR",
+        "label": "RL",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "pt",
+        "type": "PHOTOTRANSISTOR",
+        "label": "PT",
+        "props": {
+          "lux": 10000
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "rl:a"
+      },
+      {
+        "id": "w2",
+        "from": "rl:b",
+        "to": "pt:c"
+      },
+      {
+        "id": "w3",
+        "from": "pt:e",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 12,
+      "rl": 11.835211,
+      "pt": 0.164789,
+      "pt.ph": 0.719121
+    },
+    "currents": {
+      "v1": 0.011835,
+      "rl": 0.011835,
+      "pt": 0.011835211,
+      "pt.ph": 0.00005
+    },
+    "powers": {
+      "v1": 0.14202,
+      "rl": 0.14007,
+      "pt": 0.001986265,
+      "pt.ph": 0.000036
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "semis": {
+      "pt": {
+        "ib": 0.00005,
+        "ic": 0.011835211,
+        "ie": 0.011885211,
+        "vbe": 0.719121,
+        "vce": 0.164789,
+        "beta": 236.704,
+        "region": "saturation"
+      }
+    }
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "name": "optocoupler-saturated",
+  "description": "A large load resistor saturates the output",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 5
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 470
+        }
+      },
+      {
+        "id": "ok",
+        "type": "OPTOCOUPLER",
+        "label": "OK",
+        "props": {}
+      },
+      {
+        "id": "v2",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V2",
+        "props": {
+          "voltage": 12
+        }
+      },
+      {
+        "id": "rl",
+        "type": "RESISTOR",
+        "label": "RL",
+        "props": {
+          "resistance": 4700
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      },
+      {
+        "id": "gnd2",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "ok:a"
+      },
+      {
+        "id": "w3",
+        "from": "ok:k",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "v2:p",
+        "to": "rl:a"
+      },
+      {
+        "id": "w6",
+        "from": "rl:b",
+        "to": "ok:c"
+      },
+      {
+        "id": "w7",
+        "from": "ok:e",
+        "to": "gnd2:gnd"
+      },
+      {
+        "id": "w8",
+        "from": "v2:n",
+        "to": "gnd2:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 5,
+      "r1": 3.682474,
+      "ok": 0.128842,
+      "ok.led": 1.317526,
+      "ok.f": -0.679441,
+      "v2": 12,
+      "rl": 11.871158
+    },
+    "currents": {
+      "v1": 0.007835,
+      "r1": 0.007835,
+      "ok": 0.002525778,
+      "ok.led": 0.007835,
+      "ok.f": 0.000026117,
+      "v2": 0.002526,
+      "rl": 0.002526
+    },
+    "powers": {
+      "v1": 0.039175,
+      "r1": 0.028852,
+      "ok": 0.000343172,
+      "ok.led": 0.010323,
+      "ok.f": -0.000018,
+      "v2": 0.030312,
+      "rl": 0.029987
+    },
+    "leds": {
+      "ok.led": {
+        "on": true,
+        "lit": true,
+        "overcurrent": false
+      }
+    },
+    "lamps": {},
+    "fuses": {},
+    "semis": {
+      "ok": {
+        "ib": 0.000026117,
+        "ic": 0.002525778,
+        "ie": 0.002551895,
+        "vbe": 0.679441,
+        "vce": 0.128842,
+        "beta": 96.711,
+        "region": "saturation"
+      }
+    }
+  }
+}

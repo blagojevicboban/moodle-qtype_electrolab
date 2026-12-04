@@ -1,0 +1,98 @@
+{
+  "name": "phototransistor-lit",
+  "description": "The collector current is beta times the photocurrent",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 12
+        }
+      },
+      {
+        "id": "rl",
+        "type": "RESISTOR",
+        "label": "RL",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "pt",
+        "type": "PHOTOTRANSISTOR",
+        "label": "PT",
+        "props": {
+          "lux": 500
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "rl:a"
+      },
+      {
+        "id": "w2",
+        "from": "rl:b",
+        "to": "pt:c"
+      },
+      {
+        "id": "w3",
+        "from": "pt:e",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 12,
+      "rl": 1,
+      "pt": 11,
+      "pt.ph": 0.655118
+    },
+    "currents": {
+      "v1": 0.001,
+      "rl": 0.001,
+      "pt": 0.001,
+      "pt.ph": 0.000003
+    },
+    "powers": {
+      "v1": 0.012,
+      "rl": 0.001,
+      "pt": 0.011001635,
+      "pt.ph": 0.000002
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "semis": {
+      "pt": {
+        "ib": 0.0000025,
+        "ic": 0.001,
+        "ie": 0.0010025,
+        "vbe": 0.655118,
+        "vce": 11,
+        "beta": 400,
+        "region": "active"
+      }
+    }
+  }
+}

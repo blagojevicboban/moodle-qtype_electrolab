@@ -1,0 +1,118 @@
+{
+  "name": "photodiode-ac",
+  "description": "Small-signal analysis of a photodiode circuit",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "w1",
+        "type": "WAVE_SOURCE",
+        "label": "W1",
+        "props": {
+          "amplitude": 0.1,
+          "offset": 5
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 10000
+        }
+      },
+      {
+        "id": "pd",
+        "type": "PHOTODIODE",
+        "label": "PD",
+        "props": {
+          "lux": 100
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "w1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "pd:k"
+      },
+      {
+        "id": "w3",
+        "from": "pd:a",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "w1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "point",
+    "frequency": 1000
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "w1": {
+        "re": 0.1,
+        "im": 0,
+        "mag": 0.1,
+        "deg": 0
+      },
+      "r1": {
+        "re": 9.99999999e-10,
+        "im": 0,
+        "mag": 9.99999999e-10,
+        "deg": 0
+      }
+    },
+    "currents": {
+      "w1": {
+        "re": 2e-13,
+        "im": 0,
+        "mag": 2e-13,
+        "deg": 0
+      },
+      "r1": {
+        "re": 9.99999999e-14,
+        "im": 0,
+        "mag": 9.99999999e-14,
+        "deg": 0
+      }
+    },
+    "impedances": {
+      "r1": {
+        "re": 10000,
+        "im": 0,
+        "mag": 10000,
+        "deg": 0
+      }
+    },
+    "powers": {
+      "w1": {
+        "p": 9.99999999e-15,
+        "q": 0,
+        "s": 9.99999999e-15,
+        "pf": 1
+      },
+      "r1": {
+        "p": 4.99999999e-23,
+        "q": 0,
+        "s": 4.99999999e-23,
+        "pf": 1
+      }
+    }
+  }
+}

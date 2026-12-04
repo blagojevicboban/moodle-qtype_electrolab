@@ -1,0 +1,90 @@
+{
+  "name": "photodiode-reverse",
+  "description": "The photocurrent of a reverse biased photodiode is proportional to the light",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 9
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 100000
+        }
+      },
+      {
+        "id": "pd",
+        "type": "PHOTODIODE",
+        "label": "PD",
+        "props": {
+          "lux": 1000
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "pd:k"
+      },
+      {
+        "id": "w3",
+        "from": "pd:a",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 9,
+      "r1": 7.0002,
+      "pd": -1.9998
+    },
+    "currents": {
+      "v1": 0.00007,
+      "r1": 0.00007,
+      "pd": -0.000070002
+    },
+    "powers": {
+      "v1": 0.00063,
+      "r1": 0.00049,
+      "pd": 0.00013999
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "semis": {
+      "pd": {
+        "region": "reverse",
+        "overload": false
+      }
+    }
+  }
+}

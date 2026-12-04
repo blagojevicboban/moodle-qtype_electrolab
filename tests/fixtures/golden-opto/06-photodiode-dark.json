@@ -1,0 +1,90 @@
+{
+  "name": "photodiode-dark",
+  "description": "A dark reverse biased photodiode carries only the saturation current",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 9
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 100000
+        }
+      },
+      {
+        "id": "pd",
+        "type": "PHOTODIODE",
+        "label": "PD",
+        "props": {
+          "lux": 0
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "pd:k"
+      },
+      {
+        "id": "w3",
+        "from": "pd:a",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 9,
+      "r1": 0.000201,
+      "pd": -8.999799
+    },
+    "currents": {
+      "v1": 0,
+      "r1": 0,
+      "pd": -2e-9
+    },
+    "powers": {
+      "v1": 0,
+      "r1": 0,
+      "pd": 1.8e-8
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "semis": {
+      "pd": {
+        "region": "reverse",
+        "overload": false
+      }
+    }
+  }
+}

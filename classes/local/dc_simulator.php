@@ -100,6 +100,7 @@ class dc_simulator {
         ...semi_models::PINS,
         ...three_phase::PINS,
         ...thyristor_model::PINS,
+        ...opto_model::PINS,
     ];
 
     /** @var array<string, string[]> Parts that need a branch current row in the MNA matrix. */
@@ -148,7 +149,8 @@ class dc_simulator {
             }
             return $out;
         }
-        $added = part_models::DEFAULTS + dependent_sources::DEFAULTS + thyristor_model::DEFAULTS;
+        $added = part_models::DEFAULTS + dependent_sources::DEFAULTS + thyristor_model::DEFAULTS
+            + opto_model::DEFAULTS;
         if (isset($added[$type])) {
             $out = [];
             foreach ($added[$type] as $key => $default) {
@@ -283,8 +285,9 @@ class dc_simulator {
         if (isset(dependent_sources::RANGES[$type])) {
             return self::ranges_ok($p, dependent_sources::RANGES[$type]) ? null : 'bad_prop';
         }
-        if (isset(thyristor_model::RANGES[$type])) {
-            return self::ranges_ok($p, thyristor_model::RANGES[$type]) ? null : 'bad_prop';
+        $stateful = thyristor_model::RANGES + opto_model::RANGES;
+        if (isset($stateful[$type])) {
+            return self::ranges_ok($p, $stateful[$type]) ? null : 'bad_prop';
         }
         if (isset(part_models::RANGES[$type])) {
             if (isset($p['ideal']) && $p['ideal'] !== 0 && $p['ideal'] !== 1) {
@@ -763,7 +766,7 @@ class dc_simulator {
         $p = self::props($node);
         $type = $node['type'];
         $s = self::polarity($type);
-        if ($type === 'DIODE' || $type === 'SCHOTTKY' || $type === 'ZENER') {
+        if (count(semi_models::PINS[$type]) === 2) {
             [$i, $g] = semi_models::diode_eval($type, $p, $v[0]);
             self::stamp_conductance($a, $net('a'), $net('k'), $g);
             self::stamp_current($b, $net('a'), $net('k'), -($i - $g * $v[0]));
@@ -2116,7 +2119,7 @@ class dc_simulator {
      * @return array circuit the analyses run on
      */
     public static function expand_circuit(array $input): array {
-        return three_phase::expand(faults::apply(part_models::apply_derived($input)));
+        return three_phase::expand(opto_model::expand(faults::apply(part_models::apply_derived($input))));
     }
 
     /**

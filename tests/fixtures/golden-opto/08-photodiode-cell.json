@@ -1,0 +1,74 @@
+{
+  "name": "photodiode-cell",
+  "description": "Without a source the photodiode feeds the load",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "pd",
+        "type": "PHOTODIODE",
+        "label": "PD",
+        "props": {
+          "lux": 1000
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 1000000
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "pd:a",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "pd:k",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w3",
+        "from": "r1:b",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "pd": 0.405717,
+      "r1": 0.405717
+    },
+    "currents": {
+      "pd": -4.06e-7,
+      "r1": 0
+    },
+    "powers": {
+      "pd": -1.65e-7,
+      "r1": 0
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "semis": {
+      "pd": {
+        "region": "reverse",
+        "overload": false
+      }
+    }
+  }
+}
