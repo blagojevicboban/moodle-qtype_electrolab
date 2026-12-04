@@ -1021,6 +1021,7 @@ class dc_simulator {
      * @param array|null $tran transient context (t, dt, trap, cap, ind, op, init) or null for a DC solution
      * @param array|null $ops op-amp state by id (0 linear, 1 saturated high, -1 saturated low)
      * @param int $unit when not negative, solve for a unit right-hand side in this row only (stability test of an op-amp)
+     * @param array|null $regs state of each voltage regulator by id
      * @return array|null solution vector or null
      */
     private static function solve_step(
