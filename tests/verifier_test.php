@@ -792,4 +792,35 @@ final class verifier_test extends \basic_testcase {
         $this->assertEquals(1.0, verifier::grade($meter('e', 'b'), $open, $reverse)['fraction']);
         $this->assertEquals(0.0, verifier::grade($meter('e', 'b'), $voltage, $reverse)['fraction']);
     }
+
+    /**
+     * The state of a thyristor: on only with gate current.
+     */
+    public function test_thyristor_state_grading(): void {
+        $circuit = static fn(int $closed): array => [
+            'schema' => 'electrolab-v1', 'meta' => [],
+            'nodes' => [
+                ['id' => 'v1', 'type' => 'VOLTAGE_SOURCE', 'props' => ['voltage' => 12]],
+                ['id' => 'rl', 'type' => 'RESISTOR', 'props' => ['resistance' => 120]],
+                ['id' => 's1', 'type' => 'SWITCH', 'props' => ['closed' => $closed]],
+                ['id' => 'rg', 'type' => 'RESISTOR', 'props' => ['resistance' => 2200]],
+                ['id' => 't1', 'type' => 'SCR'],
+                ['id' => 'gnd', 'type' => 'GROUND'],
+            ],
+            'wires' => [
+                ['id' => 'w1', 'from' => 'v1:p', 'to' => 'rl:a'],
+                ['id' => 'w2', 'from' => 'rl:b', 'to' => 't1:a'],
+                ['id' => 'w3', 'from' => 'v1:p', 'to' => 's1:a'],
+                ['id' => 'w4', 'from' => 's1:b', 'to' => 'rg:a'],
+                ['id' => 'w5', 'from' => 'rg:b', 'to' => 't1:g'],
+                ['id' => 'w6', 'from' => 't1:k', 'to' => 'gnd:gnd'],
+                ['id' => 'w7', 'from' => 'v1:n', 'to' => 'gnd:gnd'],
+            ],
+        ];
+        $expected = ['node' => 't1', 'metric' => 'thyristor_state', 'expected' => 'on'];
+        $checks = [['type' => 'dc_measure', 'expectations' => [$expected]]];
+        $this->assertNull(verifier::validate_checks($checks, $circuit(0)));
+        $this->assertEquals(1.0, verifier::grade($circuit(0), $checks, json_encode($circuit(1)))['fraction']);
+        $this->assertEquals(0.0, verifier::grade($circuit(0), $checks, json_encode($circuit(0)))['fraction']);
+    }
 }

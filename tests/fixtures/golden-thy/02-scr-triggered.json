@@ -1,0 +1,120 @@
+{
+  "name": "scr-triggered",
+  "description": "Gate current turns the thyristor on",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 12
+        }
+      },
+      {
+        "id": "rl",
+        "type": "RESISTOR",
+        "label": "RL",
+        "props": {
+          "resistance": 120
+        }
+      },
+      {
+        "id": "rg",
+        "type": "RESISTOR",
+        "label": "RG",
+        "props": {
+          "resistance": 2200
+        }
+      },
+      {
+        "id": "t1",
+        "type": "SCR",
+        "label": "T1",
+        "props": {
+          "model": "C106D",
+          "igt": 0.0002,
+          "ih": 0.003,
+          "vbo": 400,
+          "vt": 1.2,
+          "ron": 0.1,
+          "vgt": 0.7,
+          "rg": 50
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "rl:a"
+      },
+      {
+        "id": "w2",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w3",
+        "from": "rl:b",
+        "to": "t1:a"
+      },
+      {
+        "id": "w4",
+        "from": "t1:k",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "rg:a",
+        "to": "rl:a"
+      },
+      {
+        "id": "w6",
+        "from": "rg:b",
+        "to": "t1:g"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 12,
+      "rl": 10.791007,
+      "rg": 11.048889,
+      "t1": 1.208993
+    },
+    "currents": {
+      "v1": 0.094947,
+      "rl": 0.089925,
+      "rg": 0.005022,
+      "t1": 0.089925062
+    },
+    "powers": {
+      "v1": 1.139364,
+      "rl": 0.970381,
+      "rg": 0.055488,
+      "t1": 0.113495418
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "thyristors": {
+      "t1": {
+        "state": "on",
+        "ia": 0.089925062,
+        "ig": 0.005022222,
+        "vak": 1.208993
+      }
+    }
+  }
+}

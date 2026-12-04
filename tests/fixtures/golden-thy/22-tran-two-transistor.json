@@ -1,0 +1,280 @@
+{
+  "name": "tran-two-transistor",
+  "description": "Preset scr_two_transistor: the pair latches",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "preset": "scr_two_transistor",
+      "tran": {
+        "tstop": 0.004,
+        "dt": 0.00001,
+        "method": "be",
+        "ic": "zero",
+        "probes": [
+          "v:rl",
+          "n:q2:b"
+        ]
+      }
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "x": 40,
+        "y": 160,
+        "props": {
+          "voltage": 12
+        }
+      },
+      {
+        "id": "rl",
+        "type": "RESISTOR",
+        "label": "RL",
+        "x": 280,
+        "y": 20,
+        "props": {
+          "resistance": 470
+        }
+      },
+      {
+        "id": "q1",
+        "type": "PNP",
+        "label": "Q1",
+        "x": 360,
+        "y": 100,
+        "props": {
+          "model": "BC557",
+          "is": 4e-14,
+          "bf": 250,
+          "br": 5,
+          "va": 50,
+          "temp": 27
+        }
+      },
+      {
+        "id": "q2",
+        "type": "NPN",
+        "label": "Q2",
+        "x": 460,
+        "y": 220,
+        "props": {
+          "model": "BC547",
+          "is": 7e-15,
+          "bf": 300,
+          "br": 5,
+          "va": 80,
+          "temp": 27
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "x": 240,
+        "y": 100,
+        "props": {
+          "resistance": 10000
+        }
+      },
+      {
+        "id": "r2",
+        "type": "RESISTOR",
+        "label": "R2",
+        "x": 340,
+        "y": 300,
+        "props": {
+          "resistance": 10000
+        }
+      },
+      {
+        "id": "s2",
+        "type": "SWITCH_TIMED",
+        "label": "S2",
+        "x": 80,
+        "y": 260,
+        "props": {
+          "closed": 0,
+          "t1": 0.001,
+          "t2": 0.002
+        }
+      },
+      {
+        "id": "rg",
+        "type": "RESISTOR",
+        "label": "RG",
+        "x": 200,
+        "y": 240,
+        "props": {
+          "resistance": 10000
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND",
+        "x": 60,
+        "y": 340
+      },
+      {
+        "id": "gnd2",
+        "type": "GROUND",
+        "x": 480,
+        "y": 380
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "rl:a"
+      },
+      {
+        "id": "w2",
+        "from": "rl:b",
+        "to": "q1:e"
+      },
+      {
+        "id": "w3",
+        "from": "q1:c",
+        "to": "q2:b"
+      },
+      {
+        "id": "w4",
+        "from": "q1:b",
+        "to": "q2:c"
+      },
+      {
+        "id": "w5",
+        "from": "r1:a",
+        "to": "q1:e"
+      },
+      {
+        "id": "w6",
+        "from": "r1:b",
+        "to": "q1:b"
+      },
+      {
+        "id": "w7",
+        "from": "r2:a",
+        "to": "q2:b"
+      },
+      {
+        "id": "w8",
+        "from": "r2:b",
+        "to": "gnd2:gnd"
+      },
+      {
+        "id": "w9",
+        "from": "q2:e",
+        "to": "gnd2:gnd"
+      },
+      {
+        "id": "w10",
+        "from": "v1:p",
+        "to": "s2:a"
+      },
+      {
+        "id": "w11",
+        "from": "s2:b",
+        "to": "rg:a"
+      },
+      {
+        "id": "w12",
+        "from": "rg:b",
+        "to": "q2:b"
+      },
+      {
+        "id": "w13",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "tran",
+    "tstop": 0.004,
+    "dt": 0.00001,
+    "method": "be",
+    "ic": "zero",
+    "at": [
+      0.0005,
+      0.0015,
+      0.0038
+    ]
+  },
+  "expected": {
+    "status": "ok",
+    "steps": 401,
+    "samples": [
+      {
+        "t": 0.0005,
+        "voltages": {
+          "v1": 12,
+          "rl": 0,
+          "q1": 12,
+          "q2": 12,
+          "r1": 0,
+          "r2": 0,
+          "s2": 12,
+          "rg": 0
+        },
+        "currents": {
+          "v1": 0,
+          "rl": 0,
+          "q1": 0,
+          "q2": 0,
+          "r1": 0,
+          "r2": 0,
+          "s2": 0,
+          "rg": 0
+        }
+      },
+      {
+        "t": 0.0015,
+        "voltages": {
+          "v1": 12,
+          "rl": 11.232983,
+          "q1": 0.005346,
+          "q2": 0.022513,
+          "r1": 0.744504,
+          "r2": 0.761671,
+          "s2": 0.000001,
+          "rg": 11.238328
+        },
+        "currents": {
+          "v1": 0.025024,
+          "rl": 0.0239,
+          "q1": 0.002703538,
+          "q2": 0.021196425,
+          "r1": 0.000074,
+          "r2": 0.000076,
+          "s2": 0.001124,
+          "rg": 0.001124
+        }
+      },
+      {
+        "t": 0.0038,
+        "voltages": {
+          "v1": 12,
+          "rl": 11.233944,
+          "q1": 0.005579,
+          "q2": 0.022518,
+          "r1": 0.743538,
+          "r2": 0.760477,
+          "s2": 11.239523,
+          "rg": 0
+        },
+        "currents": {
+          "v1": 0.023902,
+          "rl": 0.023902,
+          "q1": 0.003657466,
+          "q2": 0.020244543,
+          "r1": 0.000074,
+          "r2": 0.000076,
+          "s2": 0,
+          "rg": 0
+        }
+      }
+    ]
+  }
+}

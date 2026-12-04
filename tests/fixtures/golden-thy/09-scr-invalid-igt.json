@@ -1,0 +1,92 @@
+{
+  "name": "scr-invalid-igt",
+  "description": "The gate current is positive",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 12
+        }
+      },
+      {
+        "id": "rl",
+        "type": "RESISTOR",
+        "label": "RL",
+        "props": {
+          "resistance": 120
+        }
+      },
+      {
+        "id": "rg",
+        "type": "RESISTOR",
+        "label": "RG",
+        "props": {
+          "resistance": 2200
+        }
+      },
+      {
+        "id": "t1",
+        "type": "SCR",
+        "label": "T1",
+        "props": {
+          "model": "C106D",
+          "igt": 0,
+          "ih": 0.003,
+          "vbo": 400,
+          "vt": 1.2,
+          "ron": 0.1,
+          "vgt": 0.7,
+          "rg": 50
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "rl:a"
+      },
+      {
+        "id": "w2",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w3",
+        "from": "rl:b",
+        "to": "t1:a"
+      },
+      {
+        "id": "w4",
+        "from": "t1:k",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "rg:a",
+        "to": "rl:a"
+      },
+      {
+        "id": "w6",
+        "from": "rg:b",
+        "to": "t1:g"
+      }
+    ]
+  },
+  "run": {
+    "type": "validate"
+  },
+  "expected": {
+    "valid": false,
+    "error": "bad_prop"
+  }
+}

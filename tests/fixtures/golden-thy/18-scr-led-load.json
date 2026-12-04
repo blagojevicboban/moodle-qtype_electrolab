@@ -1,0 +1,140 @@
+{
+  "name": "scr-led-load",
+  "description": "A thyristor feeding an LED",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 12
+        }
+      },
+      {
+        "id": "rl",
+        "type": "RESISTOR",
+        "label": "RL",
+        "props": {
+          "resistance": 470
+        }
+      },
+      {
+        "id": "d1",
+        "type": "LED",
+        "label": "D1",
+        "props": {}
+      },
+      {
+        "id": "rg",
+        "type": "RESISTOR",
+        "label": "RG",
+        "props": {
+          "resistance": 2200
+        }
+      },
+      {
+        "id": "t1",
+        "type": "SCR",
+        "label": "T1",
+        "props": {
+          "model": "C106D",
+          "igt": 0.0002,
+          "ih": 0.003,
+          "vbo": 400,
+          "vt": 1.2,
+          "ron": 0.1,
+          "vgt": 0.7,
+          "rg": 50
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "rl:a"
+      },
+      {
+        "id": "w2",
+        "from": "rl:b",
+        "to": "d1:a"
+      },
+      {
+        "id": "w3",
+        "from": "d1:k",
+        "to": "t1:a"
+      },
+      {
+        "id": "w4",
+        "from": "t1:k",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "rg:a",
+        "to": "v1:p"
+      },
+      {
+        "id": "w6",
+        "from": "rg:b",
+        "to": "t1:g"
+      },
+      {
+        "id": "w7",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 12,
+      "rl": 8.439094,
+      "d1": 2.35911,
+      "rg": 11.048889,
+      "t1": 1.201796
+    },
+    "currents": {
+      "v1": 0.022978,
+      "rl": 0.017956,
+      "d1": 0.017956,
+      "rg": 0.005022,
+      "t1": 0.017955519
+    },
+    "powers": {
+      "v1": 0.275736,
+      "rl": 0.151532,
+      "d1": 0.04236,
+      "rg": 0.055488,
+      "t1": 0.026355555
+    },
+    "leds": {
+      "d1": {
+        "on": true,
+        "lit": true,
+        "overcurrent": false
+      }
+    },
+    "lamps": {},
+    "fuses": {},
+    "thyristors": {
+      "t1": {
+        "state": "on",
+        "ia": 0.017955519,
+        "ig": 0.005022222,
+        "vak": 1.201796
+      }
+    }
+  }
+}
