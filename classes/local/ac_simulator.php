@@ -46,7 +46,7 @@ class ac_simulator {
     /** @var float Smallest accepted pivot. */
     private const PIVOT_EPS = 1e-30;
     /** @var string[] Parts that cannot be linearised (the LED model is piecewise linear). */
-    private const NONLINEAR = ['LED', 'SCR', 'TRIAC', 'DIAC'];
+    private const NONLINEAR = ['LED', 'SCR', 'TRIAC', 'DIAC', 'LOGIC_GATE'];
     /** @var string[] Parts that need the DC operating point before the small-signal analysis. */
     private const BIASED = [
         'DIODE', 'SCHOTTKY', 'ZENER', 'PHOTODIODE', 'NPN', 'PNP', 'NMOS', 'PMOS', 'NJFET', 'PJFET', 'OPAMP', 'REGULATOR',

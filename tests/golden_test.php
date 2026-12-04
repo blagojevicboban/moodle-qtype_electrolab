@@ -187,6 +187,20 @@ final class golden_test extends \basic_testcase {
     }
 
     /**
+     * Golden corpus of the logic gate.
+     */
+    public function test_golden_logic(): void {
+        $files = glob(__DIR__ . '/fixtures/golden-logic/*.json');
+        $this->assertGreaterThan(20, count($files));
+        $runners = ['point' => ac_simulator::class, 'tran' => tran_simulator::class];
+        foreach ($files as $file) {
+            $case = json_decode(file_get_contents($file), true);
+            $runner = $runners[$case['run']['type'] ?? ''] ?? dc_simulator::class;
+            $this->assert_near($case['expected'], $runner::run_case($case), basename($file));
+        }
+    }
+
+    /**
      * Compare decoded JSON, allowing numbers a small tolerance.
      *
      * @param mixed $expected expected value

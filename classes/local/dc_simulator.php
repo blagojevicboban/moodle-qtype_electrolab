@@ -101,6 +101,7 @@ class dc_simulator {
         ...three_phase::PINS,
         ...thyristor_model::PINS,
         ...opto_model::PINS,
+        ...logic_model::PINS,
     ];
 
     /** @var array<string, string[]> Parts that need a branch current row in the MNA matrix. */
@@ -150,7 +151,7 @@ class dc_simulator {
             return $out;
         }
         $added = part_models::DEFAULTS + dependent_sources::DEFAULTS + thyristor_model::DEFAULTS
-            + opto_model::DEFAULTS;
+            + opto_model::DEFAULTS + logic_model::DEFAULTS;
         if (isset($added[$type])) {
             $out = [];
             foreach ($added[$type] as $key => $default) {
@@ -284,6 +285,9 @@ class dc_simulator {
         }
         if (isset(dependent_sources::RANGES[$type])) {
             return self::ranges_ok($p, dependent_sources::RANGES[$type]) ? null : 'bad_prop';
+        }
+        if ($type === 'LOGIC_GATE') {
+            return self::ranges_ok($p, logic_model::RANGES[$type]) && logic_model::ok($p) ? null : 'bad_prop';
         }
         $stateful = thyristor_model::RANGES + opto_model::RANGES;
         if (isset($stateful[$type])) {
@@ -1018,6 +1022,25 @@ class dc_simulator {
     }
 
     /**
+     * Stamp the output of a logic gate and the pull-ups of its TTL inputs; with all sources zeroed only the resistances.
+     *
+     * @param array $a MNA matrix (by reference)
+     * @param array $b right-hand side (by reference)
+     * @param array $node circuit node
+     * @param callable $net pin name to net index
+     * @param array|null $st state of the gate, or null for the initial one
+     * @param bool $zero true when all sources are zeroed
+     */
+    private static function stamp_gate(array &$a, array &$b, array $node, callable $net, ?array $st, bool $zero): void {
+        foreach (logic_model::branches(self::props($node), $st ?? logic_model::new_state()) as $branch) {
+            self::stamp_conductance($a, $net($branch['pin']), 0, $branch['g']);
+            if (!$zero) {
+                self::stamp_current($b, $net($branch['pin']), 0, $branch['g'] * $branch['v']);
+            }
+        }
+    }
+
+    /**
      * Stamp the conductances and sources of one non-branch part.
      *
      * @param array $a MNA matrix (by reference)
@@ -1029,7 +1052,7 @@ class dc_simulator {
      * @param bool $zero true to leave the independent current sources out (resistance probe)
      * @param array|null $nl junction voltages of the nonlinear parts by id, or null
      * @param array|null $tran transient context (t, dt, trap, cap, ind) or null for DC
-     * @param array|null $thy state of each thyristor, triac and diac by id
+     * @param array|null $thy state of each thyristor, triac, diac and logic gate by id
      */
     private static function stamp_node(
         array &$a,
@@ -1102,6 +1125,9 @@ class dc_simulator {
                     self::stamp_conductance($a, $net('a'), $net('k'), 1.0 / $p['rOn']);
                     self::stamp_current($b, $net('a'), $net('k'), $p['vf'] / $p['rOn']);
                 }
+                break;
+            case 'LOGIC_GATE':
+                self::stamp_gate($a, $b, $node, $net, $thy[$id] ?? null, $zero);
                 break;
             case 'SCR':
             case 'TRIAC':
@@ -1607,7 +1633,45 @@ class dc_simulator {
                 }
             }
         }
+        $changed = self::update_gates($circuit, $setup, $sol, $states) || $changed;
         return self::update_thyristors($circuit, $setup, $sol, $states, $changed);
+    }
+
+    /**
+     * Let the first logic gate whose input levels changed take them over: one gate per pass.
+     *
+     * @param array $circuit validated circuit
+     * @param array $setup result of prepare()
+     * @param array $sol solution vector
+     * @param array $states thy (by reference)
+     * @return bool whether a state changed
+     */
+    private static function update_gates(array $circuit, array $setup, array $sol, array &$states): bool {
+        foreach ($circuit['nodes'] as $node) {
+            if ($node['type'] !== 'LOGIC_GATE') {
+                continue;
+            }
+            $vof = self::ground_voltage($node['id'], $setup['pinnet'], $sol);
+            if (logic_model::update(self::props($node), $states['thy'][$node['id']], $vof)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Voltage against ground of the pins of one node.
+     *
+     * @param string $id node id
+     * @param array $pinnet net index by pin key
+     * @param array $sol solution vector
+     * @return callable pin name to volts
+     */
+    private static function ground_voltage(string $id, array $pinnet, array $sol): callable {
+        return static function (string $pin) use ($id, $pinnet, $sol): float {
+            $net = $pinnet[$id . ':' . $pin];
+            return $net === 0 ? 0.0 : $sol[$net - 1];
+        };
     }
 
     /**
@@ -1623,7 +1687,7 @@ class dc_simulator {
     private static function update_thyristors(array $circuit, array $setup, array $sol, array &$states, bool $before): bool {
         $parts = [];
         foreach ($circuit['nodes'] as $node) {
-            if (isset($states['thy'][$node['id']])) {
+            if (isset(thyristor_model::PINS[$node['type']])) {
                 $parts[] = self::thyristor_part($node, $setup['pinnet'], $sol);
             }
         }
@@ -1870,6 +1934,8 @@ class dc_simulator {
                 $states['fuses'][$node['id']] = false;
             } else if (isset(thyristor_model::PINS[$node['type']])) {
                 $states['thy'][$node['id']] = thyristor_model::new_state();
+            } else if ($node['type'] === 'LOGIC_GATE') {
+                $states['thy'][$node['id']] = logic_model::new_state();
             } else if (isset(semi_models::PINS[$node['type']])) {
                 $two = count(semi_models::PINS[$node['type']]) === 3;
                 $states['nl'][$node['id']] = $two ? [0.0, 0.0] : [0.0];
@@ -1973,6 +2039,15 @@ class dc_simulator {
                     'state' => $r['on'] ? 'on' : 'off', 'ia' => self::round9($r['i']), 'ig' => self::round9($r['ig']),
                     'vak' => self::round6($r['v']),
                 ];
+                continue;
+            }
+            if ($node['type'] === 'LOGIC_GATE') {
+                $id = $node['id'];
+                $r = logic_model::read(self::props($node), $states['thy'][$id], self::ground_voltage($id, $pinnet, $sol));
+                $out['voltages'][$id] = self::round6($r['v']);
+                $out['currents'][$id] = self::round9($r['i']);
+                $out['powers'][$id] = self::round9($r['v'] * $r['i']);
+                $out['gates'][$id] = ['inputs' => $r['inputs'], 'output' => $r['output'], 'vout' => self::round6($r['v'])];
                 continue;
             }
             if ($node['type'] === 'OHMMETER') {
@@ -2187,6 +2262,9 @@ class dc_simulator {
         }
         if (!empty($res['thyristors'])) {
             $out['thyristors'] = $res['thyristors'];
+        }
+        if (!empty($res['gates'])) {
+            $out['gates'] = $res['gates'];
         }
         return $out;
     }
