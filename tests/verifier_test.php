@@ -898,7 +898,7 @@ final class verifier_test extends \basic_testcase {
     /**
      * Only a table check needs the analyzer panels during the attempt.
      *
-     * @covers \qtype_electrolab\localerifier::needs_analyzer
+     * @covers \qtype_electrolab\local\verifier::needs_analyzer
      */
     public function test_needs_analyzer(): void {
         $this->assertTrue(verifier::needs_analyzer([['type' => 'dc'], ['type' => 'table']]));
