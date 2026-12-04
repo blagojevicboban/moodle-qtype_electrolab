@@ -32,6 +32,8 @@ namespace qtype_electrolab\local;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class dc_simulator {
+    /** @var float Conductance from each secondary pin of a coupled transformer to ground in a transient step. */
+    private const G_SECONDARY = 1e-8;
     /** @var string Schema name of the circuit JSON. */
     public const SCHEMA = 'electrolab-v1';
     /** @var int Largest number of components. */
@@ -89,6 +91,7 @@ class dc_simulator {
         'SWITCH_TIMED' => ['a', 'b'],
         'TRANSFORMER' => ['p1', 'p2', 's1', 's2'],
         ...opamp_model::PINS,
+        ...regulator_model::PINS,
         ...semi_models::PINS,
         ...three_phase::PINS,
     ];
@@ -101,6 +104,7 @@ class dc_simulator {
         'WAVE_SOURCE' => ['p', 'n'],
         'INDUCTOR' => ['a', 'b'],
         'OPAMP' => ['out', null],
+        'REGULATOR' => ['in', 'out'],
     ];
 
     /** @var string[] Names of the wave source shapes, indexed by the shape property. */
@@ -174,6 +178,13 @@ class dc_simulator {
         }
         if (isset(three_phase::DEFAULTS[$type])) {
             return three_phase::props($node);
+        }
+        if (isset(regulator_model::DEFAULTS[$type])) {
+            $out = [];
+            foreach (regulator_model::DEFAULTS[$type] as $key => $default) {
+                $out[$key] = array_key_exists($key, $p) ? $p[$key] : $default;
+            }
+            return $out;
         }
         if (isset(opamp_model::DEFAULTS[$type])) {
             $out = [];
@@ -284,6 +295,14 @@ class dc_simulator {
             if (!self::in_range($p[$key], (float) $range[0], (float) $range[1])) {
                 return 'bad_prop';
             }
+        }
+        if ($type === 'REGULATOR') {
+            foreach (regulator_model::RANGES[$type] as $key => $range) {
+                if (!self::in_range($p[$key], $range[0], $range[1])) {
+                    return 'bad_prop';
+                }
+            }
+            return regulator_model::ok($p) ? null : 'bad_prop';
         }
         if ($type === 'OPAMP') {
             if ($p['ideal'] !== 0 && $p['ideal'] !== 1) {
@@ -702,6 +721,201 @@ class dc_simulator {
     }
 
     /**
+     * Companion model of the coupled coils of a transformer in a transient step: i = ieq + g v for the two windings.
+     *
+     * @param array $tran transient context (dt, trap, tr)
+     * @param array $node TRANSFORMER node
+     * @return array g11, g12, g22, i1 and i2
+     */
+    private static function coupled(array $tran, array $node): array {
+        $p = self::props($node);
+        $l2 = $p['l1'] / ($p['ratio'] * $p['ratio']);
+        $m = $p['k'] * sqrt($p['l1'] * $l2);
+        $h = ($tran['trap'] ? $tran['dt'] / 2 : $tran['dt']) / ($p['l1'] * $l2 - $m * $m);
+        $g11 = $h * $l2;
+        $g12 = -$h * $m;
+        $g22 = $h * $p['l1'];
+        $st = $tran['tr'][$node['id']];
+        $t = $tran['trap'] ? 1 : 0;
+        return [
+            'g11' => $g11, 'g12' => $g12, 'g22' => $g22,
+            'i1' => $st['i1'] + $t * ($g11 * $st['v1'] + $g12 * $st['v2']),
+            'i2' => $st['i2'] + $t * ($g12 * $st['v1'] + $g22 * $st['v2']),
+        ];
+    }
+
+    /**
+     * Stamp a transformer: plain wire in DC, coupled coils in a transient step (the ideal model is a branch row).
+     *
+     * @param array $a MNA matrix (by reference)
+     * @param array $b right-hand side (by reference)
+     * @param array $node TRANSFORMER node
+     * @param callable $net pin name to net index
+     * @param array|null $tran transient context or null
+     */
+    private static function stamp_transformer(array &$a, array &$b, array $node, callable $net, ?array $tran): void {
+        if ($tran === null) {
+            self::stamp_conductance($a, $net('p1'), $net('p2'), 1.0 / self::R_SWITCH_CLOSED);
+            self::stamp_conductance($a, $net('s1'), $net('s2'), 1.0 / self::R_SWITCH_CLOSED);
+            return;
+        }
+        if (self::props($node)['ideal'] === 1) {
+            return;
+        }
+        $c = self::coupled($tran, $node);
+        self::stamp_conductance($a, $net('p1'), $net('p2'), $c['g11']);
+        self::stamp_conductance($a, $net('s1'), $net('s2'), $c['g22']);
+        // An isolated secondary has no defined potential while the parts behind it block: a weak path to ground fixes it.
+        self::stamp_conductance($a, $net('s1'), 0, self::G_SECONDARY);
+        self::stamp_conductance($a, $net('s2'), 0, self::G_SECONDARY);
+        // The mutual terms: the current of one winding that the voltage of the other one drives.
+        foreach ([[['p1', 'p2'], ['s1', 's2']], [['s1', 's2'], ['p1', 'p2']]] as [$winding, $other]) {
+            foreach ([[$net($winding[0]), 1], [$net($winding[1]), -1]] as [$row, $rs]) {
+                foreach ([[$net($other[0]), 1], [$net($other[1]), -1]] as [$col, $cs]) {
+                    if ($row > 0 && $col > 0) {
+                        $a[$row - 1][$col - 1] += $rs * $cs * $c['g12'];
+                    }
+                }
+            }
+        }
+        self::stamp_current($b, $net('p1'), $net('p2'), -$c['i1']);
+        self::stamp_current($b, $net('s1'), $net('s2'), -$c['i2']);
+    }
+
+    /**
+     * Branch row of an ideal transformer in a transient step.
+     *
+     * @param array $a MNA matrix (by reference)
+     * @param array $node TRANSFORMER node
+     * @param array $pinnet net index by pin key
+     * @param int $row index of its branch row (the primary current)
+     */
+    private static function stamp_ideal_transformer(array &$a, array $node, array $pinnet, int $row): void {
+        $n = self::props($node)['ratio'];
+        foreach ([['p1', 1], ['p2', -1], ['s1', -$n], ['s2', $n]] as [$pin, $k]) {
+            $net = $pinnet[$node['id'] . ':' . $pin];
+            if ($net > 0) {
+                $a[$net - 1][$row] += $k;
+                $a[$row][$net - 1] += $k;
+            }
+        }
+    }
+
+    /**
+     * Stamp the output branch of a regulator and its quiescent current from in to gnd.
+     *
+     * @param array $a MNA matrix (by reference)
+     * @param array $b right-hand side (by reference)
+     * @param array $node REGULATOR node
+     * @param array $pinnet net index by pin key
+     * @param int $row index of its branch row (the output current)
+     * @param int $state regulator state
+     * @param bool $zeroed true when all sources are zeroed: the regulator is then open
+     */
+    private static function stamp_regulator(
+        array &$a,
+        array &$b,
+        array $node,
+        array $pinnet,
+        int $row,
+        int $state,
+        bool $zeroed
+    ): void {
+        $p = self::props($node);
+        $s = regulator_model::sign($p);
+        $vin = $pinnet[$node['id'] . ':in'];
+        $vgnd = $pinnet[$node['id'] . ':gnd'];
+        $vout = $pinnet[$node['id'] . ':out'];
+        $add = static function (int $r, int $c, float $k) use (&$a): void {
+            if ($r >= 0 && $c >= 0) {
+                $a[$r][$c] += $k;
+            }
+        };
+        $add($vin - 1, $row, 1.0);
+        $add($vout - 1, $row, -1.0);
+        $use = $zeroed ? regulator_model::OFF : $state;
+        if ($use === regulator_model::ON) {
+            $add($row, $vout - 1, 1.0);
+            $add($row, $vgnd - 1, -1.0);
+            $b[$row] = (float) $p['vout'];
+        } else if ($use === regulator_model::DROPOUT) {
+            $add($row, $vout - 1, 1.0);
+            $add($row, $vin - 1, -1.0);
+            $b[$row] = (float) (-$s * $p['vdrop']);
+        } else {
+            $a[$row][$row] = 1.0;
+            $b[$row] = $use === regulator_model::LIMIT ? (float) ($s * $p['ilim']) : 0.0;
+        }
+        if ($use !== regulator_model::OFF) {
+            self::stamp_current($b, $vgnd, $vin, (float) ($s * $p['iq']));
+        }
+    }
+
+    /**
+     * Readings of a regulator.
+     *
+     * @param array $node REGULATOR node
+     * @param array $pinnet net index by pin key
+     * @param array $sol solution vector
+     * @param array $branchidx branch row by id
+     * @param int $state regulator state
+     * @return array v, i, power and regulator
+     */
+    private static function read_regulator(array $node, array $pinnet, array $sol, array $branchidx, int $state): array {
+        $id = $node['id'];
+        $v = static function (string $pin) use ($pinnet, $id, $sol): float {
+            $net = $pinnet[$id . ':' . $pin];
+            return $net === 0 ? 0.0 : $sol[$net - 1];
+        };
+        $p = self::props($node);
+        $io = $sol[$branchidx[$id]];
+        $vin = $v('in') - $v('gnd');
+        $vout = $v('out') - $v('gnd');
+        $iq = $state === regulator_model::OFF ? 0.0 : regulator_model::sign($p) * $p['iq'];
+        return [
+            'v' => self::round6($vout),
+            'i' => self::round6($io),
+            'power' => self::round6(($v('in') - $v('out')) * $io + $vin * $iq),
+            'regulator' => [
+                'state' => regulator_model::NAMES[$state], 'vin' => self::round6($vin), 'vout' => self::round6($vout),
+                'iout' => self::round6($io),
+            ],
+        ];
+    }
+
+    /**
+     * Winding readings of a transformer in a transient step.
+     *
+     * @param array $node TRANSFORMER node
+     * @param array $pinnet net index by pin key
+     * @param array $sol solution vector
+     * @param array $branchidx branch row by id
+     * @param array $tran transient context
+     * @return array v, i and secondary
+     */
+    private static function read_transformer(array $node, array $pinnet, array $sol, array $branchidx, array $tran): array {
+        $id = $node['id'];
+        $v = static function (string $pin) use ($pinnet, $id, $sol): float {
+            $net = $pinnet[$id . ':' . $pin];
+            return $net === 0 ? 0.0 : $sol[$net - 1];
+        };
+        $v1 = $v('p1') - $v('p2');
+        $v2 = $v('s1') - $v('s2');
+        if (self::props($node)['ideal'] === 1) {
+            $i1 = $sol[$branchidx[$id]];
+            $i2 = -self::props($node)['ratio'] * $i1;
+        } else {
+            $c = self::coupled($tran, $node);
+            $i1 = $c['i1'] + $c['g11'] * $v1 + $c['g12'] * $v2;
+            $i2 = $c['i2'] + $c['g12'] * $v1 + $c['g22'] * $v2;
+        }
+        return [
+            'v' => self::round6($v1), 'i' => self::round9($i1),
+            'secondary' => ['v' => self::round6($v2), 'i' => self::round9($i2)],
+        ];
+    }
+
+    /**
      * Stamp the conductances and sources of one non-branch part.
      *
      * @param array $a MNA matrix (by reference)
@@ -763,9 +977,7 @@ class dc_simulator {
                 }
                 break;
             case 'TRANSFORMER':
-                // Without AC the windings are plain wire (AC analysis is in ac_simulator).
-                self::stamp_conductance($a, $net('p1'), $net('p2'), $gclosed);
-                self::stamp_conductance($a, $net('s1'), $net('s2'), $gclosed);
+                self::stamp_transformer($a, $b, $node, $net, $tran);
                 break;
             case 'SWITCH_SPDT':
                 self::stamp_conductance($a, $net('c'), $net($p['pos'] === 0 ? 'a' : 'b'), $gclosed);
@@ -823,7 +1035,8 @@ class dc_simulator {
         float $shunt = 0.0,
         ?array $tran = null,
         ?array $ops = null,
-        int $unit = -1
+        int $unit = -1,
+        ?array $regs = null
     ): ?array {
         $size = $netcount + count($branches);
         $a = array_fill(0, $size, array_fill(0, $size, 0.0));
@@ -838,6 +1051,15 @@ class dc_simulator {
             $row = $netcount + $idx;
             if ($node['type'] === 'OPAMP') {
                 self::stamp_opamp($a, $b, $node, $pinnet, $row, $ops[$node['id']] ?? 0, $probe !== null, $tran);
+                continue;
+            }
+            if ($node['type'] === 'REGULATOR') {
+                $state = $regs[$node['id']] ?? regulator_model::ON;
+                self::stamp_regulator($a, $b, $node, $pinnet, $row, $state, $probe !== null);
+                continue;
+            }
+            if ($node['type'] === 'TRANSFORMER') {
+                self::stamp_ideal_transformer($a, $node, $pinnet, $row);
                 continue;
             }
             [$pinp, $pinn] = self::BRANCH_PINS[$node['type']];
@@ -1116,7 +1338,8 @@ class dc_simulator {
             0.0,
             $states['tran'] ?? null,
             $states['ops'],
-            $setup['branchidx'][$node['id']]
+            $setup['branchidx'][$node['id']],
+            $states['regs']
         );
         return $sol === null || $sol[$out - 1] > 0;
     }
@@ -1173,6 +1396,21 @@ class dc_simulator {
                 }
                 if ($next !== $states['ops'][$id]) {
                     $states['ops'][$id] = $next;
+                    $changed = true;
+                }
+            } else if ($node['type'] === 'REGULATOR') {
+                $p = self::props($node);
+                $s = regulator_model::sign($p);
+                $vgnd = $netv($pinnet[$id . ':gnd']);
+                $next = regulator_model::next_state(
+                    $p,
+                    $states['regs'][$id],
+                    $s * ($netv($pinnet[$id . ':in']) - $vgnd),
+                    $s * ($netv($pinnet[$id . ':out']) - $vgnd),
+                    $s * $sol[$setup['branchidx'][$id]]
+                );
+                if ($next !== $states['regs'][$id]) {
+                    $states['regs'][$id] = $next;
                     $changed = true;
                 }
             } else if ($node['type'] === 'FUSE' && !$fuses[$id]) {
@@ -1286,7 +1524,9 @@ class dc_simulator {
                 $states['nl'],
                 $shunt,
                 $states['tran'] ?? null,
-                $states['ops']
+                $states['ops'],
+                -1,
+                $states['regs']
             );
             if ($sol === null) {
                 return ['sol' => null, 'noconv' => false, 'problem' => ''];
@@ -1362,7 +1602,8 @@ class dc_simulator {
         }
         $branches = [];
         foreach ($circuit['nodes'] as $node) {
-            if (isset(self::BRANCH_PINS[$node['type']]) && !($transient && $node['type'] === 'INDUCTOR')) {
+            $ideal = $transient && $node['type'] === 'TRANSFORMER' && self::props($node)['ideal'] === 1;
+            if ($ideal || (isset(self::BRANCH_PINS[$node['type']]) && !($transient && $node['type'] === 'INDUCTOR'))) {
                 $branches[] = $node;
             }
         }
@@ -1382,10 +1623,12 @@ class dc_simulator {
      * @return array leds, fuses, nl and ops
      */
     public static function new_states(array $circuit): array {
-        $states = ['leds' => [], 'fuses' => [], 'nl' => [], 'ops' => []];
+        $states = ['leds' => [], 'fuses' => [], 'nl' => [], 'ops' => [], 'regs' => []];
         foreach ($circuit['nodes'] as $node) {
             if ($node['type'] === 'OPAMP') {
                 $states['ops'][$node['id']] = 0;
+            } else if ($node['type'] === 'REGULATOR') {
+                $states['regs'][$node['id']] = regulator_model::ON;
             } else if ($node['type'] === 'LED') {
                 $states['leds'][$node['id']] = false;
             } else if ($node['type'] === 'FUSE') {
@@ -1410,7 +1653,8 @@ class dc_simulator {
         $pinnet = $setup['pinnet'];
         $netcount = $setup['netcount'];
         $branches = $setup['branches'];
-        $maxiter = max(20, 2 * (count($states['leds']) + count($states['fuses']) + count($states['ops'])) + 4);
+        $parts = count($states['leds']) + count($states['fuses']) + count($states['ops']) + count($states['regs']);
+        $maxiter = max(20, 2 * $parts + 4);
         $sol = null;
         for ($iter = 0; $iter < $maxiter; $iter++) {
             if ($states['nl']) {
@@ -1432,7 +1676,9 @@ class dc_simulator {
                     null,
                     0.0,
                     $states['tran'] ?? null,
-                    $states['ops']
+                    $states['ops'],
+                    -1,
+                    $states['regs']
                 );
             }
             if ($sol === null) {
@@ -1471,7 +1717,7 @@ class dc_simulator {
         $out = [
             'status' => 'ok', 'voltages' => [], 'currents' => [], 'powers' => [], 'pinVoltages' => $pinvoltages,
             'leds' => [], 'lamps' => [], 'fuses' => [], 'resistances' => [], 'semis' => [], 'opamps' => [],
-            'problem' => '',
+            'regulators' => [], 'problem' => '',
         ];
         $rctx = [
             'pinnet' => $pinnet, 'netcount' => $setup['netcount'], 'branches' => $setup['branches'], 'leds' => $leds,
@@ -1484,7 +1730,13 @@ class dc_simulator {
                 }
                 continue;
             }
-            $r = self::read_part($node, $pinnet, $sol, $setup['branchidx'], $leds, $fuses, $tran);
+            if ($node['type'] === 'REGULATOR') {
+                $r = self::read_regulator($node, $pinnet, $sol, $setup['branchidx'], $states['regs'][$node['id']]);
+            } else if ($node['type'] === 'TRANSFORMER' && $tran !== null) {
+                $r = self::read_transformer($node, $pinnet, $sol, $setup['branchidx'], $tran);
+            } else {
+                $r = self::read_part($node, $pinnet, $sol, $setup['branchidx'], $leds, $fuses, $tran);
+            }
             if ($r === null) {
                 continue;
             }
@@ -1494,6 +1746,15 @@ class dc_simulator {
             $out['currents'][$id] = $r['i'];
             if (isset($r['semi'])) {
                 $out['semis'][$id] = $r['semi'];
+            }
+            if (isset($r['regulator'])) {
+                $out['regulators'][$id] = $r['regulator'];
+            }
+            if (isset($r['secondary'])) {
+                $out['voltages'][$id . ':s'] = $r['secondary']['v'];
+                $out['currents'][$id . ':s'] = $r['secondary']['i'];
+                $out['powers'][$id . ':s'] = self::round6($r['secondary']['v'] * $r['secondary']['i']);
+                $out['powers'][$id] = self::round6($r['v'] * $r['i']);
             }
             if (isset($r['power'])) {
                 $out['powers'][$id] = $r['power'];
@@ -1578,12 +1839,12 @@ class dc_simulator {
         }
         $setup = self::prepare($quiet, false);
         if ($setup === null) {
-            return ['status' => 'no_ground', 'small' => [], 'saturated' => []];
+            return ['status' => 'no_ground', 'small' => [], 'saturated' => [], 'regs' => []];
         }
         $states = self::new_states($quiet);
         $r = self::settle($quiet, $setup, $states);
         if ($r['status'] !== 'ok') {
-            return ['status' => $r['status'], 'small' => [], 'saturated' => []];
+            return ['status' => $r['status'], 'small' => [], 'saturated' => [], 'regs' => []];
         }
         $small = [];
         $saturated = [];
@@ -1594,7 +1855,7 @@ class dc_simulator {
                 $saturated[] = $node['id'];
             }
         }
-        return ['status' => 'ok', 'small' => $small, 'saturated' => $saturated];
+        return ['status' => 'ok', 'small' => $small, 'saturated' => $saturated, 'regs' => $states['regs']];
     }
 
     /**
@@ -1618,7 +1879,7 @@ class dc_simulator {
         $empty = static fn(string $status): array => [
             'status' => $status, 'voltages' => [], 'currents' => [], 'powers' => [], 'pinVoltages' => [],
             'leds' => [], 'lamps' => [], 'fuses' => [], 'resistances' => [], 'semis' => [], 'opamps' => [],
-            'problem' => '',
+            'regulators' => [], 'problem' => '',
         ];
         $setup = self::prepare($circuit);
         if ($setup === null) {
@@ -1666,6 +1927,9 @@ class dc_simulator {
         }
         if (!empty($res['opamps'])) {
             $out['opamps'] = $res['opamps'];
+        }
+        if (!empty($res['regulators'])) {
+            $out['regulators'] = $res['regulators'];
         }
         return $out;
     }

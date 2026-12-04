@@ -65,13 +65,14 @@ class tran_simulator {
     private static function initial_states(array $circuit, string $ic): array {
         $cap = [];
         $ind = [];
+        $tr = [];
         $dc = null;
         if ($ic === 'dc') {
             $setup = dc_simulator::prepare($circuit, false);
             $states = dc_simulator::new_states($circuit);
             $r = dc_simulator::settle($circuit, $setup, $states);
             if ($r['status'] !== 'ok') {
-                return ['cap' => $cap, 'ind' => $ind, 'status' => $r['status']];
+                return ['cap' => $cap, 'ind' => $ind, 'tr' => $tr, 'status' => $r['status']];
             }
             $dc = ['setup' => $setup, 'sol' => $r['sol'], 'states' => $states];
         }
@@ -92,9 +93,34 @@ class tran_simulator {
                     $i = $dc['sol'][$dc['setup']['branchidx'][$id]];
                 }
                 $ind[$id] = ['v' => 0.0, 'i' => $i];
+            } else if ($node['type'] === 'TRANSFORMER') {
+                $tr[$id] = [
+                    'v1' => 0.0, 'v2' => 0.0,
+                    'i1' => self::winding_current($dc, $id, 'p1', 'p2'), 'i2' => self::winding_current($dc, $id, 's1', 's2'),
+                ];
             }
         }
-        return ['cap' => $cap, 'ind' => $ind, 'status' => 'ok', 'start' => $dc !== null ? $dc['states'] : null];
+        return ['cap' => $cap, 'ind' => $ind, 'tr' => $tr, 'status' => 'ok', 'start' => $dc !== null ? $dc['states'] : null];
+    }
+
+    /**
+     * Initial current of a transformer winding: in the DC operating point the windings are 1 mOhm wires.
+     *
+     * @param array|null $dc operating point (setup, sol) or null for zero initial conditions
+     * @param string $id node id
+     * @param string $a first pin of the winding
+     * @param string $b second pin
+     * @return float
+     */
+    private static function winding_current(?array $dc, string $id, string $a, string $b): float {
+        if ($dc === null) {
+            return 0.0;
+        }
+        $v = static function (string $pin) use ($dc, $id): float {
+            $net = $dc['setup']['pinnet'][$id . ':' . $pin];
+            return $net === 0 ? 0.0 : $dc['sol'][$net - 1];
+        };
+        return ($v($a) - $v($b)) / 0.001;
     }
 
     /**
@@ -129,7 +155,7 @@ class tran_simulator {
         $states = $init['start'] ?? dc_simulator::new_states($circuit);
         $states['tran'] = [
             't' => 0.0, 'ts' => 0.0, 'dt' => $opts['dt'] * self::START_FRACTION, 'trap' => false,
-            'cap' => $init['cap'], 'ind' => $init['ind'], 'op' => [], 'init' => true,
+            'cap' => $init['cap'], 'ind' => $init['ind'], 'tr' => $init['tr'], 'op' => [], 'init' => true,
         ];
         $out = $empty('ok');
         $out['dt'] = $opts['dt'];
@@ -141,10 +167,13 @@ class tran_simulator {
         $recorded = [];
         foreach ($circuit['nodes'] as $node) {
             if (!in_array($node['type'], ['GROUND', 'NOTE', 'OHMMETER'], true)) {
-                $recorded[] = $node['id'];
-                $out['voltages'][$node['id']] = [];
-                $out['currents'][$node['id']] = [];
-                $out['powers'][$node['id']] = [];
+                foreach ($node['type'] === 'TRANSFORMER' ? ['', ':s'] : [''] as $side) {
+                    $key = $node['id'] . $side;
+                    $recorded[] = $key;
+                    $out['voltages'][$key] = [];
+                    $out['currents'][$key] = [];
+                    $out['powers'][$key] = [];
+                }
             }
         }
         for ($n = 0; $n <= $steps; $n++) {
@@ -182,6 +211,11 @@ class tran_simulator {
                     $states['tran']['cap'][$id] = ['v' => $res['voltages'][$id], 'i' => $res['currents'][$id]];
                 } else if ($node['type'] === 'INDUCTOR') {
                     $states['tran']['ind'][$id] = ['v' => $res['voltages'][$id], 'i' => $res['currents'][$id]];
+                } else if ($node['type'] === 'TRANSFORMER') {
+                    $states['tran']['tr'][$id] = [
+                        'v1' => $res['voltages'][$id], 'i1' => $res['currents'][$id],
+                        'v2' => $res['voltages'][$id . ':s'], 'i2' => $res['currents'][$id . ':s'],
+                    ];
                 }
             }
             $out['final'] = $res;
@@ -205,6 +239,9 @@ class tran_simulator {
             return $net === null ? null : $run['net'][$net];
         }
         $table = ['v' => 'voltages', 'i' => 'currents', 'p' => 'powers'][$kind] ?? null;
+        if (($parts[2] ?? '') === 's') {
+            $id .= ':s';
+        }
         return $table !== null && isset($run[$table][$id]) ? $run[$table][$id] : null;
     }
 

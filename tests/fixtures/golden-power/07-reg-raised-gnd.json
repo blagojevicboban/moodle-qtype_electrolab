@@ -1,0 +1,111 @@
+{
+  "name": "reg-raised-gnd",
+  "description": "A resistor under the gnd pin raises the output by the drop of the quiescent current",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 15
+        }
+      },
+      {
+        "id": "u1",
+        "type": "REGULATOR",
+        "label": "U1",
+        "props": {}
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "r2",
+        "type": "RESISTOR",
+        "label": "R2",
+        "props": {
+          "resistance": 200
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "u1:in"
+      },
+      {
+        "id": "w2",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w3",
+        "from": "u1:gnd",
+        "to": "r2:a"
+      },
+      {
+        "id": "w4",
+        "from": "r2:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "u1:out",
+        "to": "r1:a"
+      },
+      {
+        "id": "w6",
+        "from": "r1:b",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 15,
+      "u1": 5,
+      "r1": 6,
+      "r2": 1
+    },
+    "currents": {
+      "v1": 0.011,
+      "u1": 0.006,
+      "r1": 0.006,
+      "r2": 0.005
+    },
+    "powers": {
+      "v1": 0.165,
+      "u1": 0.124,
+      "r1": 0.036,
+      "r2": 0.005
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "regulators": {
+      "u1": {
+        "state": "regulating",
+        "vin": 14,
+        "vout": 5,
+        "iout": 0.006
+      }
+    }
+  }
+}

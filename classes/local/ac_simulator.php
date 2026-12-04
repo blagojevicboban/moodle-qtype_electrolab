@@ -48,11 +48,11 @@ class ac_simulator {
     /** @var string[] Parts that cannot be linearised (the LED model is piecewise linear). */
     private const NONLINEAR = ['LED'];
     /** @var string[] Parts that need the DC operating point before the small-signal analysis. */
-    private const BIASED = ['DIODE', 'SCHOTTKY', 'ZENER', 'NPN', 'PNP', 'NMOS', 'PMOS', 'OPAMP'];
+    private const BIASED = ['DIODE', 'SCHOTTKY', 'ZENER', 'NPN', 'PNP', 'NMOS', 'PMOS', 'OPAMP', 'REGULATOR'];
     /** @var array<string, string[]> Parts with a branch current row and the pins of their first current. */
     private const BRANCH_PINS = [
         'VOLTAGE_SOURCE' => ['p', 'n'], 'WAVE_SOURCE' => ['p', 'n'], 'AMMETER' => ['p', 'n'], 'WATTMETER' => ['ip', 'in'],
-        'INDUCTOR' => ['a', 'b'], 'TRANSFORMER' => ['p1', 'p2'], 'OPAMP' => ['out', null],
+        'INDUCTOR' => ['a', 'b'], 'TRANSFORMER' => ['p1', 'p2'], 'OPAMP' => ['out', null], 'REGULATOR' => ['in', 'out'],
     ];
 
     /**
@@ -335,6 +335,20 @@ class ac_simulator {
                 }
                 continue;
             }
+            if ($node['type'] === 'REGULATOR') {
+                // Small signal: regulating holds out against gnd, dropout holds out against in, otherwise no signal current.
+                $out = $net($node, 'out');
+                $couple($net($node, 'in'), $out, $row);
+                $state = $bias['regs'][$node['id']] ?? regulator_model::ON;
+                if ($state === regulator_model::ON) {
+                    $voltagerow($row, $out, $net($node, 'gnd'), 1.0);
+                } else if ($state === regulator_model::DROPOUT) {
+                    $voltagerow($row, $out, $net($node, 'in'), 1.0);
+                } else {
+                    $are[$row][$row] = 1.0;
+                }
+                continue;
+            }
             [$pinp, $pinn] = self::BRANCH_PINS[$node['type']];
             $np = $net($node, $pinp);
             $nn = $net($node, $pinn);
@@ -458,6 +472,10 @@ class ac_simulator {
                         ($vo[1] * -$branch[0][0] - $vo[0] * -$branch[0][1]) / 2,
                     ]);
                     continue 2;
+                case 'REGULATOR':
+                    $v = $vof('out', 'gnd');
+                    $i = $branch[0];
+                    break;
                 case 'TRANSFORMER':
                     $v = $vof('p1', 'p2');
                     $i = $branch[0];

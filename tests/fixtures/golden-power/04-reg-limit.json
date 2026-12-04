@@ -1,0 +1,95 @@
+{
+  "name": "reg-limit",
+  "description": "A 1 ohm load draws the limit current",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 12
+        }
+      },
+      {
+        "id": "u1",
+        "type": "REGULATOR",
+        "label": "U1",
+        "props": {}
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 1
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "u1:in"
+      },
+      {
+        "id": "w2",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w3",
+        "from": "u1:gnd",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "u1:out",
+        "to": "r1:a"
+      },
+      {
+        "id": "w5",
+        "from": "r1:b",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 12,
+      "u1": 1.5,
+      "r1": 1.5
+    },
+    "currents": {
+      "v1": 1.505,
+      "u1": 1.5,
+      "r1": 1.5
+    },
+    "powers": {
+      "v1": 18.06,
+      "u1": 15.81,
+      "r1": 2.25
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "regulators": {
+      "u1": {
+        "state": "limit",
+        "vin": 12,
+        "vout": 1.5,
+        "iout": 1.5
+      }
+    }
+  }
+}

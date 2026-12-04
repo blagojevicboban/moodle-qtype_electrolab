@@ -1,0 +1,190 @@
+{
+  "name": "trafo-ideal",
+  "description": "Ideal transformer 2:1 in a transient",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "w1",
+        "type": "WAVE_SOURCE",
+        "label": "W1",
+        "props": {
+          "amplitude": 10,
+          "frequency": 1000
+        }
+      },
+      {
+        "id": "rs",
+        "type": "RESISTOR",
+        "label": "RS",
+        "props": {
+          "resistance": 10
+        }
+      },
+      {
+        "id": "t1",
+        "type": "TRANSFORMER",
+        "label": "T1",
+        "props": {
+          "l1": 1,
+          "ratio": 2,
+          "k": 0.99,
+          "ideal": 1
+        }
+      },
+      {
+        "id": "rl",
+        "type": "RESISTOR",
+        "label": "RL",
+        "props": {
+          "resistance": 100
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "w1:p",
+        "to": "rs:a"
+      },
+      {
+        "id": "w2",
+        "from": "rs:b",
+        "to": "t1:p1"
+      },
+      {
+        "id": "w3",
+        "from": "t1:p2",
+        "to": "w1:n"
+      },
+      {
+        "id": "w4",
+        "from": "w1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "t1:s1",
+        "to": "rl:a"
+      },
+      {
+        "id": "w6",
+        "from": "rl:b",
+        "to": "t1:s2"
+      },
+      {
+        "id": "w7",
+        "from": "t1:s2",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "tstop": 0.002,
+    "dt": 0.00001,
+    "method": "trap",
+    "at": [
+      0,
+      0.00025,
+      0.0005,
+      0.00125,
+      0.002
+    ]
+  },
+  "expected": {
+    "status": "ok",
+    "steps": 201,
+    "samples": [
+      {
+        "t": 0,
+        "voltages": {
+          "w1": 0,
+          "rs": 0,
+          "t1": 0,
+          "t1:s": 0,
+          "rl": 0
+        },
+        "currents": {
+          "w1": 0,
+          "rs": 0,
+          "t1": 0,
+          "t1:s": 0,
+          "rl": 0
+        }
+      },
+      {
+        "t": 0.00025,
+        "voltages": {
+          "w1": 10,
+          "rs": 0.243902,
+          "t1": 9.756098,
+          "t1:s": 4.878049,
+          "rl": 4.878049
+        },
+        "currents": {
+          "w1": 0.02439,
+          "rs": 0.02439,
+          "t1": 0.024390244,
+          "t1:s": -0.048780488,
+          "rl": 0.04878
+        }
+      },
+      {
+        "t": 0.0005,
+        "voltages": {
+          "w1": 0,
+          "rs": 0,
+          "t1": 0,
+          "t1:s": 0,
+          "rl": 0
+        },
+        "currents": {
+          "w1": 0,
+          "rs": 0,
+          "t1": 0,
+          "t1:s": 0,
+          "rl": 0
+        }
+      },
+      {
+        "t": 0.00125,
+        "voltages": {
+          "w1": 10,
+          "rs": 0.243902,
+          "t1": 9.756098,
+          "t1:s": 4.878049,
+          "rl": 4.878049
+        },
+        "currents": {
+          "w1": 0.02439,
+          "rs": 0.02439,
+          "t1": 0.024390244,
+          "t1:s": -0.048780488,
+          "rl": 0.04878
+        }
+      },
+      {
+        "t": 0.002,
+        "voltages": {
+          "w1": 0,
+          "rs": 0,
+          "t1": 0,
+          "t1:s": 0,
+          "rl": 0
+        },
+        "currents": {
+          "w1": 0,
+          "rs": 0,
+          "t1": 0,
+          "t1:s": 0,
+          "rl": 0
+        }
+      }
+    ]
+  }
+}

@@ -92,6 +92,19 @@ final class golden_test extends \basic_testcase {
     }
 
     /**
+     * Every power supply case (regulators and transformers in transients) gives the expected result within the tolerance.
+     */
+    public function test_golden_power(): void {
+        $files = glob(__DIR__ . '/fixtures/golden-power/*.json');
+        $this->assertGreaterThan(15, count($files));
+        foreach ($files as $file) {
+            $case = json_decode(file_get_contents($file), true);
+            $actual = isset($case['run']['tstop']) ? tran_simulator::run_case($case) : dc_simulator::run_case($case);
+            $this->assert_near($case['expected'], $actual, basename($file));
+        }
+    }
+
+    /**
      * Compare decoded JSON, allowing numbers a small tolerance.
      *
      * @param mixed $expected expected value

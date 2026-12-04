@@ -43,12 +43,12 @@ class faults {
         'DIODE' => ['a', 'k'], 'SCHOTTKY' => ['a', 'k'], 'ZENER' => ['a', 'k'], 'NPN' => ['b', 'c', 'e'],
         'PNP' => ['b', 'c', 'e'], 'NMOS' => ['g', 'd', 's'], 'PMOS' => ['g', 'd', 's'],
         'VOLTAGE_SOURCE' => ['p', 'n'], 'WAVE_SOURCE' => ['p', 'n'],
-        'OPAMP' => ['inp', 'inn', 'out'], 'THREE_PHASE_SOURCE' => ['a', 'b', 'c', 'n'],
+        'OPAMP' => ['inp', 'inn', 'out'], 'REGULATOR' => ['in', 'out'], 'THREE_PHASE_SOURCE' => ['a', 'b', 'c', 'n'],
         'THREE_PHASE_LOAD' => ['a', 'b', 'c', 'n'],
     ];
 
     /** @var string[] Parts that cannot be shorted. */
-    public const NO_SHORT = ['VOLTAGE_SOURCE', 'WAVE_SOURCE', 'THREE_PHASE_SOURCE'];
+    public const NO_SHORT = ['VOLTAGE_SOURCE', 'WAVE_SOURCE', 'THREE_PHASE_SOURCE', 'REGULATOR'];
 
     /** @var array<string, array> The value a drift multiplies: property key, minimum and maximum of the result. */
     public const DRIFT = [
