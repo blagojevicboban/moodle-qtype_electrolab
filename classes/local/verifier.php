@@ -74,6 +74,22 @@ class verifier {
     ];
 
     /**
+     * Do the checks need the analyzer panels during the attempt? A table check grades the measurement table, which the
+     * student only has when the analyzer is shown.
+     *
+     * @param array $checks check definitions
+     * @return bool
+     */
+    public static function needs_analyzer(array $checks): bool {
+        foreach ($checks as $check) {
+            if (is_array($check) && ($check['type'] ?? '') === 'table') {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * Validate the checks of a question when the teacher saves it.
      *
      * @param mixed $checks decoded JSON

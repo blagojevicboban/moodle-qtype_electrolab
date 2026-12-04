@@ -98,6 +98,7 @@ $string['error_forbidden_type'] = 'Kolo koristi komponentu koja nije dozvoljena 
 $string['error_locked_node'] = 'Zaključana komponenta je izmenjena ili uklonjena: {$a}';
 $string['error_locked_wire'] = 'Zaključana žica je uklonjena: {$a}';
 $string['error_predict_meta'] = 'Procene ili podešavanja dijagnoze u početnom kolu nisu ispravni: {$a}';
+$string['error_table_analyzer'] = 'Provera tabele ocenjuje tabelu merenja, pa student mora da vidi panele za analizu. Uključite ovu opciju ili uklonite proveru tabele.';
 $string['noresponse'] = 'Kolo nije predato.';
 $string['parts_used'] = 'Korišćeno komponenti: {$a}';
 $string['pleasebuildcircuit'] = 'Nacrtajte kolo.';
