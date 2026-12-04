@@ -42,6 +42,7 @@ class faults {
         'SWITCH' => ['a', 'b'], 'LED' => ['a', 'k'], 'CAPACITOR' => ['a', 'b'], 'INDUCTOR' => ['a', 'b'],
         'DIODE' => ['a', 'k'], 'SCHOTTKY' => ['a', 'k'], 'ZENER' => ['a', 'k'], 'NPN' => ['b', 'c', 'e'],
         'PNP' => ['b', 'c', 'e'], 'NMOS' => ['g', 'd', 's'], 'PMOS' => ['g', 'd', 's'],
+        'NJFET' => ['g', 'd', 's'], 'PJFET' => ['g', 'd', 's'],
         'VOLTAGE_SOURCE' => ['p', 'n'], 'WAVE_SOURCE' => ['p', 'n'],
         'OPAMP' => ['inp', 'inn', 'out'], 'REGULATOR' => ['in', 'out'], 'THREE_PHASE_SOURCE' => ['a', 'b', 'c', 'n'],
         'THREE_PHASE_LOAD' => ['a', 'b', 'c', 'n'], 'BATTERY' => ['p', 'n'],

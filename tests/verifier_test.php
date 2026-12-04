@@ -762,4 +762,34 @@ final class verifier_test extends \basic_testcase {
         $empty = [['type' => 'table', 'columns' => []]];
         $this->assertSame('error_check_params', verifier::validate_checks($empty, $template)['key']);
     }
+
+    /**
+     * The diode test of a multimeter: a voltage for a conducting junction, ol for the reverse direction.
+     */
+    public function test_diode_test_grading(): void {
+        $meter = static fn(string $plus, string $minus): array => [
+            'schema' => 'electrolab-v1', 'meta' => [],
+            'nodes' => [
+                ['id' => 'om', 'type' => 'OHMMETER', 'props' => ['mode' => 1]],
+                ['id' => 'q1', 'type' => 'NPN'],
+                ['id' => 'gnd', 'type' => 'GROUND'],
+            ],
+            'wires' => [
+                ['id' => 'w1', 'from' => 'om:p', 'to' => 'q1:' . $plus],
+                ['id' => 'w2', 'from' => 'om:n', 'to' => 'q1:' . $minus],
+                ['id' => 'w3', 'from' => 'q1:e', 'to' => 'gnd:gnd'],
+            ],
+        ];
+        $voltage = [['type' => 'dc_measure', 'expectations' => [
+            ['node' => 'om', 'metric' => 'diode_test', 'expected' => 0.7, 'tolerance' => 0.1],
+        ]]];
+        $open = [['type' => 'dc_measure', 'expectations' => [['node' => 'om', 'metric' => 'diode_test', 'expected' => 'ol']]]];
+        $this->assertNull(verifier::validate_checks($voltage, $meter('b', 'e')));
+        $forward = json_encode($meter('b', 'e'));
+        $reverse = json_encode($meter('e', 'b'));
+        $this->assertEquals(1.0, verifier::grade($meter('b', 'e'), $voltage, $forward)['fraction']);
+        $this->assertEquals(0.0, verifier::grade($meter('b', 'e'), $open, $forward)['fraction']);
+        $this->assertEquals(1.0, verifier::grade($meter('e', 'b'), $open, $reverse)['fraction']);
+        $this->assertEquals(0.0, verifier::grade($meter('e', 'b'), $voltage, $reverse)['fraction']);
+    }
 }

@@ -1,0 +1,133 @@
+{
+  "name": "forward-gate",
+  "description": "A forward biased gate draws current",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "vg",
+        "type": "VOLTAGE_SOURCE",
+        "label": "VG",
+        "props": {
+          "voltage": 5
+        }
+      },
+      {
+        "id": "vd",
+        "type": "VOLTAGE_SOURCE",
+        "label": "VD",
+        "props": {
+          "voltage": 10
+        }
+      },
+      {
+        "id": "rg",
+        "type": "RESISTOR",
+        "label": "RG",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "rd",
+        "type": "RESISTOR",
+        "label": "RD",
+        "props": {
+          "resistance": 100
+        }
+      },
+      {
+        "id": "j1",
+        "type": "NJFET",
+        "label": "J1",
+        "props": {
+          "idss": 0.004,
+          "vp": -2,
+          "lambda": 0.01,
+          "is": 1e-14
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "vd:p",
+        "to": "rd:a"
+      },
+      {
+        "id": "w2",
+        "from": "vd:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w3",
+        "from": "vg:p",
+        "to": "rg:a"
+      },
+      {
+        "id": "w4",
+        "from": "vg:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "rg:b",
+        "to": "j1:g"
+      },
+      {
+        "id": "w6",
+        "from": "rd:b",
+        "to": "j1:d"
+      },
+      {
+        "id": "w7",
+        "from": "j1:s",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "vg": 5,
+      "vd": 10,
+      "rg": 4.307112,
+      "rd": 0.791938,
+      "j1": 9.208062
+    },
+    "currents": {
+      "vg": 0.004307,
+      "vd": 0.007919,
+      "rg": 0.004307,
+      "rd": 0.007919,
+      "j1": 0.007919381
+    },
+    "powers": {
+      "vg": 0.021535,
+      "vd": 0.07919,
+      "rg": 0.018551,
+      "rd": 0.006271,
+      "j1": 0.075906495
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "semis": {
+      "j1": {
+        "id": 0.007919381,
+        "ig": 0.004307112,
+        "vgs": 0.692888,
+        "vds": 9.208062,
+        "region": "saturation"
+      }
+    }
+  }
+}

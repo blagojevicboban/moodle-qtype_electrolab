@@ -171,5 +171,18 @@ foreach ($sweepfiles as $file) {
     }
 }
 $files = array_merge($files, $sweepfiles);
+$jfetfiles = glob(dirname($dir) . '/golden-jfet/*.json');
+sort($jfetfiles);
+foreach ($jfetfiles as $file) {
+    $case = json_decode(file_get_contents($file), true);
+    $actual = ($case['run']['type'] ?? '') === 'point' ? \qtype_electrolab\local\ac_simulator::run_case($case)
+        : \qtype_electrolab\local\dc_simulator::run_case($case);
+    if (!electrolab_dc_near($actual, $case['expected'])) {
+        $failed++;
+        echo 'FAIL ' . basename($file) . "\n  expected " . electrolab_dc_canon($case['expected']) .
+            "\n  actual   " . electrolab_dc_canon($actual) . "\n";
+    }
+}
+$files = array_merge($files, $jfetfiles);
 echo (count($files) - $failed) . '/' . count($files) . " DC cases passed\n";
 exit($failed ? 1 : 0);

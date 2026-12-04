@@ -4,7 +4,7 @@
 
 Version 1.0.0 (stable) requires `filter_electrolab` 1.0.0 (`2026120310`) and mirrors the full simulator engine in PHP:
 
-- `dc_measure`: voltages, currents, powers, resistances, fuse/lamp/LED states, semiconductor operating regions and values, op-amp output voltage and state.
+- `dc_measure`: voltages, currents, powers, resistances, fuse/lamp/LED states, semiconductor operating regions and values, op-amp output voltage and state; `diode_test` reads a multimeter in diode test mode (volts or `ol`).
 - `tran_measure`: transient waveform measurements (min, max, final, RMS, rise time, tau).
 - `ac_measure`: AC and three-phase phasors, impedance, power factor and Bode -3 dB cutoff frequency.
 - `dc_sweep_measure`: values, slopes, crossings, minima and maxima on the characteristics of a DC sweep.

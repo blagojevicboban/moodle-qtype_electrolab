@@ -1,0 +1,101 @@
+{
+  "name": "invalid-vp",
+  "description": "The pinch-off voltage of an N-channel part is negative",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "vg",
+        "type": "VOLTAGE_SOURCE",
+        "label": "VG",
+        "props": {
+          "voltage": 0
+        }
+      },
+      {
+        "id": "vd",
+        "type": "VOLTAGE_SOURCE",
+        "label": "VD",
+        "props": {
+          "voltage": 10
+        }
+      },
+      {
+        "id": "rg",
+        "type": "RESISTOR",
+        "label": "RG",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "rd",
+        "type": "RESISTOR",
+        "label": "RD",
+        "props": {
+          "resistance": 100
+        }
+      },
+      {
+        "id": "j1",
+        "type": "NJFET",
+        "label": "J1",
+        "props": {
+          "idss": 0.004,
+          "vp": 2,
+          "lambda": 0.01,
+          "is": 1e-14
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "vd:p",
+        "to": "rd:a"
+      },
+      {
+        "id": "w2",
+        "from": "vd:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w3",
+        "from": "vg:n",
+        "to": "rg:a"
+      },
+      {
+        "id": "w4",
+        "from": "vg:p",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "rg:b",
+        "to": "j1:g"
+      },
+      {
+        "id": "w6",
+        "from": "rd:b",
+        "to": "j1:d"
+      },
+      {
+        "id": "w7",
+        "from": "j1:s",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "validate"
+  },
+  "expected": {
+    "valid": false,
+    "error": "bad_prop"
+  }
+}

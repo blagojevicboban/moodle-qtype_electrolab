@@ -37,7 +37,8 @@ import {sweepSettings} from 'filter_electrolab/ui/sweeppanel';
 import {sweepables} from 'filter_electrolab/ui/signals';
 
 // Operating-point values the builder records for each semiconductor (currents are small, so a percent tolerance is forced).
-const SEMI_KEYS = {NPN: ['ic', 'vce'], PNP: ['ic', 'vce'], NMOS: ['id', 'vds'], PMOS: ['id', 'vds']};
+const SEMI_KEYS = {NPN: ['ic', 'vce'], PNP: ['ic', 'vce'], NMOS: ['id', 'vds'], PMOS: ['id', 'vds'],
+    NJFET: ['id', 'vds'], PJFET: ['id', 'vds']};
 
 const STRUCTURAL = [
     {value: 'max_parts', number: true},
@@ -406,6 +407,10 @@ export async function init() {
                         expectations.push(withPct({node: n.id, metric: 'current', expected: solved.currents[n.id]}));
                     } else if (n.type === 'WATTMETER') {
                         expectations.push(withPct({node: n.id, metric: 'power', expected: solved.powers[n.id]}));
+                    } else if (n.type === 'OHMMETER' && n.props && n.props.mode === 1) {
+                        const reading = solved.resistances[n.id];
+                        expectations.push(reading === null ? {node: n.id, metric: 'diode_test', expected: 'ol'} :
+                            {node: n.id, metric: 'diode_test', expected: reading, tolerance: 0.05});
                     } else if (n.type === 'OHMMETER' && solved.resistances[n.id] !== null) {
                         expectations.push(withPct({node: n.id, metric: 'resistance', expected: solved.resistances[n.id]}));
                     } else if (n.type === 'FUSE') {

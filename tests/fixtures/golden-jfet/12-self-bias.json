@@ -1,0 +1,266 @@
+{
+  "name": "self-bias",
+  "description": "Preset jfet_self_bias: operating point",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "preset": "jfet_self_bias",
+      "tran": {
+        "tstop": 0.004,
+        "dt": 0.000005,
+        "method": "be",
+        "ic": "dc",
+        "probes": [
+          "v:vs",
+          "n:j1:d"
+        ]
+      },
+      "ac": {
+        "frequency": 1000,
+        "out": "n:j1:d",
+        "phasors": [
+          "v:vs",
+          "n:j1:d"
+        ],
+        "fstart": 10,
+        "fstop": 1000000,
+        "perDecade": 20
+      }
+    },
+    "nodes": [
+      {
+        "id": "vdd",
+        "type": "VOLTAGE_SOURCE",
+        "label": "Vdd",
+        "x": 40,
+        "y": 140,
+        "props": {
+          "voltage": 15
+        }
+      },
+      {
+        "id": "rd",
+        "type": "RESISTOR",
+        "label": "Rd",
+        "x": 300,
+        "y": 40,
+        "props": {
+          "resistance": 4700
+        }
+      },
+      {
+        "id": "j1",
+        "type": "NJFET",
+        "label": "J1",
+        "x": 320,
+        "y": 140,
+        "props": {
+          "model": "2N5457",
+          "idss": 0.003,
+          "vp": -2,
+          "lambda": 0.005,
+          "is": 1e-14
+        }
+      },
+      {
+        "id": "rg",
+        "type": "RESISTOR",
+        "label": "Rg",
+        "x": 160,
+        "y": 200,
+        "props": {
+          "resistance": 1000000
+        }
+      },
+      {
+        "id": "rs",
+        "type": "RESISTOR",
+        "label": "Rs",
+        "x": 320,
+        "y": 260,
+        "props": {
+          "resistance": 680
+        }
+      },
+      {
+        "id": "cs",
+        "type": "CAPACITOR",
+        "label": "Cs",
+        "x": 460,
+        "y": 260,
+        "props": {
+          "capacitance": 0.0001
+        }
+      },
+      {
+        "id": "ci",
+        "type": "CAPACITOR",
+        "label": "Ci",
+        "x": 160,
+        "y": 100,
+        "props": {
+          "capacitance": 0.000001
+        }
+      },
+      {
+        "id": "vs",
+        "type": "WAVE_SOURCE",
+        "label": "Vs",
+        "x": 40,
+        "y": 300,
+        "props": {
+          "shape": 0,
+          "amplitude": 0.05,
+          "frequency": 1000
+        }
+      },
+      {
+        "id": "vm1",
+        "type": "VOLTMETER",
+        "label": "Vds",
+        "x": 460,
+        "y": 160
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND",
+        "x": 80,
+        "y": 220
+      },
+      {
+        "id": "gnd2",
+        "type": "GROUND",
+        "x": 200,
+        "y": 340
+      },
+      {
+        "id": "gnd3",
+        "type": "GROUND",
+        "x": 360,
+        "y": 340
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "vdd:p",
+        "to": "rd:a"
+      },
+      {
+        "id": "w2",
+        "from": "rd:b",
+        "to": "j1:d"
+      },
+      {
+        "id": "w3",
+        "from": "j1:s",
+        "to": "rs:a"
+      },
+      {
+        "id": "w4",
+        "from": "rs:b",
+        "to": "gnd3:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "cs:a",
+        "to": "j1:s"
+      },
+      {
+        "id": "w6",
+        "from": "cs:b",
+        "to": "gnd3:gnd"
+      },
+      {
+        "id": "w7",
+        "from": "rg:a",
+        "to": "j1:g"
+      },
+      {
+        "id": "w8",
+        "from": "rg:b",
+        "to": "gnd2:gnd"
+      },
+      {
+        "id": "w9",
+        "from": "vs:p",
+        "to": "ci:a"
+      },
+      {
+        "id": "w10",
+        "from": "ci:b",
+        "to": "j1:g"
+      },
+      {
+        "id": "w11",
+        "from": "vs:n",
+        "to": "gnd2:gnd"
+      },
+      {
+        "id": "w12",
+        "from": "vdd:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w13",
+        "from": "vm1:p",
+        "to": "j1:d"
+      },
+      {
+        "id": "w14",
+        "from": "vm1:n",
+        "to": "j1:s"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "vdd": 15,
+      "rd": 5.428594,
+      "j1": 8.785993,
+      "rg": 0,
+      "rs": 0.785414,
+      "cs": 0.785414,
+      "ci": 0,
+      "vs": 0,
+      "vm1": 8.785993
+    },
+    "currents": {
+      "vdd": 0.001155,
+      "rd": 0.001155,
+      "j1": 0.00115502,
+      "rg": 0,
+      "rs": 0.001155,
+      "cs": 0,
+      "ci": 0,
+      "vs": 0,
+      "vm1": 0
+    },
+    "powers": {
+      "vdd": 0.017325,
+      "rd": 0.00627,
+      "j1": 0.010147997,
+      "rg": 0,
+      "rs": 0.000907,
+      "cs": 0,
+      "ci": 0,
+      "vs": 0
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "semis": {
+      "j1": {
+        "id": 0.00115502,
+        "ig": 0,
+        "vgs": -0.785414,
+        "vds": 8.785993,
+        "region": "saturation"
+      }
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "name": "test-invalid-mode",
+  "description": "The mode is 0 or 1",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "om",
+        "type": "OHMMETER",
+        "label": "OM",
+        "props": {
+          "mode": 2
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 100
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "om:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "om:n",
+        "to": "r1:b"
+      },
+      {
+        "id": "w3",
+        "from": "r1:b",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "validate"
+  },
+  "expected": {
+    "valid": false,
+    "error": "bad_prop"
+  }
+}

@@ -66,7 +66,7 @@ class verifier {
     /** @var string[] Metrics of a dc_measure expectation. */
     public const METRICS = [
         'voltage', 'current', 'power', 'resistance', 'pin_voltage', 'led_lit', 'led_safe', 'fuse_blown', 'lamp_lit', 'lamp_safe',
-        'region', 'semi_value', 'opamp_state', 'regulator_state',
+        'region', 'semi_value', 'opamp_state', 'regulator_state', 'diode_test',
     ];
 
     /**
@@ -927,6 +927,25 @@ class verifier {
     }
 
     /**
+     * Does the reading of a meter in diode test mode match: a voltage within the tolerance, or `ol` for an open reading?
+     *
+     * @param array $readings readings of the ohmmeters by id
+     * @param array $exp expectation
+     * @param float $default absolute tolerance of the check
+     * @return bool
+     */
+    private static function diode_reading_ok(array $readings, array $exp, float $default): bool {
+        if (!array_key_exists($exp['node'], $readings)) {
+            return false;
+        }
+        $value = $readings[$exp['node']];
+        if ($exp['expected'] === 'ol') {
+            return $value === null;
+        }
+        return $value !== null && self::within((float) $value, (float) $exp['expected'], $exp, $default);
+    }
+
+    /**
      * Run one check on a solved circuit.
      *
      * @param array $check check definition
@@ -993,6 +1012,8 @@ class verifier {
             if (isset($numeric[$metric])) {
                 $table = $solved[$numeric[$metric]];
                 $ok = isset($table[$id]) && self::within($table[$id], (float) $exp['expected'], $exp, $defaulttol);
+            } else if ($metric === 'diode_test') {
+                $ok = self::diode_reading_ok($solved['resistances'], $exp, $defaulttol);
             } else if ($metric === 'led_lit' && isset($solved['leds'][$id])) {
                 $ok = $solved['leds'][$id]['lit'] === (bool) $exp['expected'];
             } else if ($metric === 'led_safe' && isset($solved['leds'][$id])) {

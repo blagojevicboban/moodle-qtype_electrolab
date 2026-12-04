@@ -1,0 +1,75 @@
+{
+  "name": "test-zener",
+  "description": "A 2.4 V Zener diode tested in reverse reads its voltage",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "om",
+        "type": "OHMMETER",
+        "label": "OM",
+        "props": {
+          "mode": 1
+        }
+      },
+      {
+        "id": "z1",
+        "type": "ZENER",
+        "label": "Z1",
+        "props": {
+          "vz": 2.4,
+          "izt": 0.005
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "om:p",
+        "to": "z1:k"
+      },
+      {
+        "id": "w2",
+        "from": "om:n",
+        "to": "z1:a"
+      },
+      {
+        "id": "w3",
+        "from": "z1:a",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "z1": 0
+    },
+    "currents": {
+      "z1": 0
+    },
+    "powers": {
+      "z1": 0
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "resistances": {
+      "om": 2.265
+    },
+    "semis": {
+      "z1": {
+        "region": "reverse",
+        "overload": false
+      }
+    }
+  }
+}
