@@ -1,0 +1,98 @@
+{
+  "name": "fuse-stays-blown",
+  "description": "A fuse blown on the way up stays blown on the way down",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 1
+        }
+      },
+      {
+        "id": "f1",
+        "type": "FUSE",
+        "label": "F1",
+        "props": {
+          "ratedCurrent": 0.5
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 10
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "f1:a"
+      },
+      {
+        "id": "w2",
+        "from": "f1:b",
+        "to": "r1:a"
+      },
+      {
+        "id": "w3",
+        "from": "r1:b",
+        "to": "v1:n"
+      },
+      {
+        "id": "w4",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "source": "v1",
+    "start": 0,
+    "stop": 10,
+    "step": 1,
+    "points": [
+      0,
+      4,
+      6,
+      10
+    ],
+    "signals": [
+      "i:r1"
+    ]
+  },
+  "expected": {
+    "status": "ok",
+    "count": 11,
+    "x": [
+      0,
+      4,
+      6,
+      10
+    ],
+    "curves": [
+      {
+        "param": null,
+        "values": [
+          [
+            0,
+            0.39996,
+            0,
+            0
+          ]
+        ]
+      }
+    ]
+  }
+}

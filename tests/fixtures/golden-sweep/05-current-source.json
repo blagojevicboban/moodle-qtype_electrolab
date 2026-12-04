@@ -1,0 +1,82 @@
+{
+  "name": "current-source",
+  "description": "Voltage against the current of a source",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "i1",
+        "type": "CURRENT_SOURCE",
+        "label": "I1",
+        "props": {
+          "current": 0.001
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 4700
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "i1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w3",
+        "from": "i1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "source": "i1",
+    "start": 0,
+    "stop": 0.002,
+    "step": 0.0005,
+    "points": [
+      0,
+      2,
+      4
+    ],
+    "signals": [
+      "v:r1"
+    ]
+  },
+  "expected": {
+    "status": "ok",
+    "count": 5,
+    "x": [
+      0,
+      0.001,
+      0.002
+    ],
+    "curves": [
+      {
+        "param": null,
+        "values": [
+          [
+            0,
+            4.7,
+            9.4
+          ]
+        ]
+      }
+    ]
+  }
+}

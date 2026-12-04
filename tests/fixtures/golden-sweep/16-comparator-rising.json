@@ -1,0 +1,130 @@
+{
+  "name": "comparator-rising",
+  "description": "A comparator with positive feedback, input rising",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 0
+        }
+      },
+      {
+        "id": "vr",
+        "type": "VOLTAGE_SOURCE",
+        "label": "VR",
+        "props": {
+          "voltage": 8
+        }
+      },
+      {
+        "id": "u1",
+        "type": "OPAMP",
+        "label": "U1",
+        "props": {}
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 30000
+        }
+      },
+      {
+        "id": "r2",
+        "type": "RESISTOR",
+        "label": "R2",
+        "props": {
+          "resistance": 10000
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "u1:inn"
+      },
+      {
+        "id": "w2",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w3",
+        "from": "vr:p",
+        "to": "r2:a"
+      },
+      {
+        "id": "w4",
+        "from": "vr:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "u1:out",
+        "to": "r1:a"
+      },
+      {
+        "id": "w6",
+        "from": "r1:b",
+        "to": "u1:inp"
+      },
+      {
+        "id": "w7",
+        "from": "r2:b",
+        "to": "u1:inp"
+      }
+    ]
+  },
+  "run": {
+    "source": "v1",
+    "start": 0,
+    "stop": 10,
+    "step": 1,
+    "points": [
+      0,
+      3,
+      5,
+      8,
+      10
+    ],
+    "signals": [
+      "n:u1:out"
+    ]
+  },
+  "expected": {
+    "status": "ok",
+    "count": 11,
+    "x": [
+      0,
+      3,
+      5,
+      8,
+      10
+    ],
+    "curves": [
+      {
+        "param": null,
+        "values": [
+          [
+            12,
+            12,
+            12,
+            12,
+            -12
+          ]
+        ]
+      }
+    ]
+  }
+}

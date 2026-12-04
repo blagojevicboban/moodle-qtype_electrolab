@@ -681,4 +681,85 @@ final class verifier_test extends \basic_testcase {
         $healthy = $this->divider(null);
         $this->assertEquals(0.0, verifier::grade($healthy, $checks, json_encode($healthy))['fraction']);
     }
+
+    /**
+     * A resistor of 1 kOhm on an adjustable source, for the sweep and table checks.
+     *
+     * @param array $meta meta of the circuit
+     * @return array circuit
+     */
+    private function resistor(array $meta = []): array {
+        return [
+            'schema' => 'electrolab-v1', 'meta' => $meta,
+            'nodes' => [
+                ['id' => 'v1', 'type' => 'VOLTAGE_SOURCE', 'props' => ['voltage' => 5]],
+                ['id' => 'r1', 'type' => 'RESISTOR', 'locked' => true, 'props' => ['resistance' => 1000]],
+                ['id' => 'gnd', 'type' => 'GROUND'],
+            ],
+            'wires' => [
+                ['id' => 'w1', 'from' => 'v1:p', 'to' => 'r1:a'],
+                ['id' => 'w2', 'from' => 'r1:b', 'to' => 'v1:n'],
+                ['id' => 'w3', 'from' => 'v1:n', 'to' => 'gnd:gnd'],
+            ],
+        ];
+    }
+
+    /**
+     * Measurements on the curves of a DC sweep.
+     */
+    public function test_dc_sweep_grading(): void {
+        $template = $this->resistor();
+        $run = ['source' => 'v1', 'start' => 0, 'stop' => 10, 'step' => 1];
+        $checks = [['type' => 'dc_sweep_measure', 'run' => $run, 'partial' => true, 'expectations' => [
+            ['signal' => 'i:r1', 'measure' => 'at', 'at' => 2.5, 'expected' => 0.0025],
+            ['signal' => 'i:r1', 'measure' => 'slope', 'at' => 4, 'expected' => 0.001],
+            ['signal' => 'v:r1', 'x' => 'i:r1', 'measure' => 'crossing', 'level' => 6, 'expected' => 0.006],
+            ['signal' => 'i:r1', 'measure' => 'max', 'expected' => 0.02],
+        ]]];
+        $this->assertNull(verifier::validate_checks($checks, $template));
+        $report = verifier::grade($template, $checks, json_encode($template));
+        $this->assertEqualsWithDelta(0.75, $report['fraction'], 0.001);
+        $bad = $checks;
+        $bad[0]['run']['source'] = 'r1';
+        $this->assertSame('error_check_params', verifier::validate_checks($bad, $template)['key']);
+        $bad = $checks;
+        $bad[0]['expectations'][0] = ['signal' => 'i:r1', 'measure' => 'at', 'expected' => 1];
+        $this->assertSame('error_check_params', verifier::validate_checks($bad, $template)['key']);
+    }
+
+    /**
+     * The measurement table: correct readings at the required points, nothing for invented numbers.
+     */
+    public function test_table_grading(): void {
+        $template = $this->resistor();
+        $checks = [['type' => 'table', 'columns' => ['v:r1', 'i:r1'], 'partial' => true,
+            'points' => [['set' => ['v1' => 2]], ['set' => ['v1' => 4]]]]];
+        $this->assertNull(verifier::validate_checks($checks, $template));
+        $rows = [
+            ['set' => ['v1' => 2], 'values' => [0.002, 2]],
+            ['set' => ['v1' => 4], 'values' => [0.004, 4]],
+        ];
+        // The student may order the columns differently.
+        $answer = $this->resistor(['table' => ['columns' => ['i:r1', 'v:r1'], 'rows' => $rows]]);
+        $this->assertEquals(1.0, verifier::grade($template, $checks, json_encode($answer))['fraction']);
+        $answer['meta']['table']['rows'][1]['values'] = [0.007, 4];
+        $this->assertEquals(0.5, verifier::grade($template, $checks, json_encode($answer))['fraction']);
+        $this->assertEquals(0.0, verifier::grade($template, $checks, json_encode($template))['fraction']);
+
+        // A number of different settings: the same point recorded twice counts once.
+        $count = [['type' => 'table', 'columns' => ['v:r1'], 'rows' => 2, 'partial' => true]];
+        $this->assertNull(verifier::validate_checks($count, $template));
+        $answer['meta']['table'] = ['columns' => ['v:r1'], 'rows' => [
+            ['set' => ['v1' => 3], 'values' => [3]], ['set' => ['v1' => 3], 'values' => [3]],
+        ]];
+        $this->assertEquals(0.5, verifier::grade($template, $count, json_encode($answer))['fraction']);
+
+        // A row cannot change a locked value.
+        $locked = $this->resistor();
+        $locked['nodes'][0]['locked'] = true;
+        $answer['nodes'][0]['locked'] = true;
+        $this->assertEquals(0.0, verifier::grade($locked, $count, json_encode($answer))['fraction']);
+        $empty = [['type' => 'table', 'columns' => []]];
+        $this->assertSame('error_check_params', verifier::validate_checks($empty, $template)['key']);
+    }
 }

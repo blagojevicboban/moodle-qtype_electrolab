@@ -1,0 +1,100 @@
+{
+  "name": "resistor",
+  "description": "Current and power of a resistor against the source voltage",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 5
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 100
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "v1:n"
+      },
+      {
+        "id": "w3",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "source": "v1",
+    "start": 0,
+    "stop": 10,
+    "step": 1,
+    "points": [
+      0,
+      5,
+      10
+    ],
+    "signals": [
+      "x",
+      "i:r1",
+      "p:r1",
+      "v:r1"
+    ]
+  },
+  "expected": {
+    "status": "ok",
+    "count": 11,
+    "x": [
+      0,
+      5,
+      10
+    ],
+    "curves": [
+      {
+        "param": null,
+        "values": [
+          [
+            0,
+            5,
+            10
+          ],
+          [
+            0,
+            0.05,
+            0.1
+          ],
+          [
+            0,
+            0.25,
+            1
+          ],
+          [
+            0,
+            5,
+            10
+          ]
+        ]
+      }
+    ]
+  }
+}

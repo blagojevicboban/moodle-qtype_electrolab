@@ -1,0 +1,125 @@
+{
+  "name": "char-zener",
+  "description": "Preset char_zener",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "preset": "char_zener"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "x": 40,
+        "y": 140,
+        "props": {
+          "voltage": 12
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "x": 180,
+        "y": 40,
+        "props": {
+          "resistance": 220
+        }
+      },
+      {
+        "id": "z1",
+        "type": "ZENER",
+        "label": "DZ",
+        "x": 320,
+        "y": 120,
+        "props": {
+          "model": "BZX55 5V1",
+          "is": 2.52e-9,
+          "n": 1.752,
+          "temp": 27,
+          "vz": 5.1,
+          "izt": 0.005,
+          "maxPower": 0.5
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND",
+        "x": 80,
+        "y": 220
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "z1:k"
+      },
+      {
+        "id": "w3",
+        "from": "z1:a",
+        "to": "v1:n"
+      },
+      {
+        "id": "w4",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "source": "v1",
+    "start": 0,
+    "stop": 15,
+    "step": 0.1,
+    "points": [
+      0,
+      40,
+      60,
+      100,
+      150
+    ],
+    "signals": [
+      "n:z1:k",
+      "i:r1"
+    ]
+  },
+  "expected": {
+    "status": "ok",
+    "count": 151,
+    "x": [
+      0,
+      4,
+      6,
+      10,
+      15
+    ],
+    "curves": [
+      {
+        "param": null,
+        "values": [
+          [
+            -1.6775719229737251e-43,
+            3.9999994440796574,
+            5.090180639839439,
+            5.17646687918548,
+            5.213067892015007
+          ],
+          [
+            0,
+            0,
+            0.004136,
+            0.021925,
+            0.044486
+          ]
+        ]
+      }
+    ]
+  }
+}

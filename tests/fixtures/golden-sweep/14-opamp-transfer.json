@@ -1,0 +1,206 @@
+{
+  "name": "opamp-transfer",
+  "description": "Preset opamp_transfer",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "preset": "opamp_transfer"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V+",
+        "x": 40,
+        "y": 40,
+        "props": {
+          "voltage": 3
+        }
+      },
+      {
+        "id": "v2",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V-",
+        "x": 40,
+        "y": 280,
+        "props": {
+          "voltage": 3
+        }
+      },
+      {
+        "id": "rv",
+        "type": "POTENTIOMETER",
+        "label": "RV",
+        "x": 140,
+        "y": 160,
+        "props": {
+          "resistance": 1000,
+          "position": 0.5
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "x": 280,
+        "y": 100,
+        "props": {
+          "resistance": 10000
+        }
+      },
+      {
+        "id": "r2",
+        "type": "RESISTOR",
+        "label": "R2",
+        "x": 420,
+        "y": 20,
+        "props": {
+          "resistance": 100000
+        }
+      },
+      {
+        "id": "u1",
+        "type": "OPAMP",
+        "label": "U1",
+        "x": 420,
+        "y": 100,
+        "props": {}
+      },
+      {
+        "id": "vm1",
+        "type": "VOLTMETER",
+        "label": "Vout",
+        "x": 560,
+        "y": 180
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND",
+        "x": 80,
+        "y": 180
+      },
+      {
+        "id": "gnd2",
+        "type": "GROUND",
+        "x": 400,
+        "y": 220
+      },
+      {
+        "id": "gnd3",
+        "type": "GROUND",
+        "x": 600,
+        "y": 260
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "rv:a"
+      },
+      {
+        "id": "w2",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w3",
+        "from": "v2:p",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "v2:n",
+        "to": "rv:b"
+      },
+      {
+        "id": "w5",
+        "from": "rv:w",
+        "to": "r1:a"
+      },
+      {
+        "id": "w6",
+        "from": "r1:b",
+        "to": "u1:inn"
+      },
+      {
+        "id": "w7",
+        "from": "r2:a",
+        "to": "u1:inn"
+      },
+      {
+        "id": "w8",
+        "from": "r2:b",
+        "to": "u1:out"
+      },
+      {
+        "id": "w9",
+        "from": "u1:inp",
+        "to": "gnd2:gnd"
+      },
+      {
+        "id": "w10",
+        "from": "u1:out",
+        "to": "vm1:p"
+      },
+      {
+        "id": "w11",
+        "from": "vm1:n",
+        "to": "gnd3:gnd"
+      }
+    ]
+  },
+  "run": {
+    "source": "rv",
+    "start": 0,
+    "stop": 1,
+    "step": 0.01,
+    "points": [
+      0,
+      20,
+      40,
+      50,
+      60,
+      100
+    ],
+    "signals": [
+      "n:rv:w",
+      "n:u1:out"
+    ]
+  },
+  "expected": {
+    "status": "ok",
+    "count": 101,
+    "x": [
+      0,
+      0.2,
+      0.4,
+      0.5,
+      0.6,
+      1
+    ],
+    "curves": [
+      {
+        "param": null,
+        "values": [
+          [
+            2.9999938636425516,
+            1.7799564266542935,
+            0.5859388730058583,
+            0,
+            -0.5859388730058583,
+            -2.9999938636425516
+          ],
+          [
+            -12,
+            -12,
+            -5.858744268183225,
+            0,
+            5.858744268183225,
+            12
+          ]
+        ]
+      }
+    ]
+  }
+}

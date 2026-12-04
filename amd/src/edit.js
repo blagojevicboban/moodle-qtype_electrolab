@@ -32,6 +32,9 @@ import {runTransient, signal, measure} from 'filter_electrolab/engine/tran';
 import {isDynamic, settingsOf, isMonotone} from 'filter_electrolab/ui/scope';
 import {analyzeAc, sweepAc} from 'filter_electrolab/engine/ac';
 import {isAc, settingsOf as acSettingsOf} from 'filter_electrolab/ui/acpanel';
+import {runSweep, sweepSignal, sweepMeasure} from 'filter_electrolab/engine/dcsweep';
+import {sweepSettings} from 'filter_electrolab/ui/sweeppanel';
+import {sweepables} from 'filter_electrolab/ui/signals';
 
 // Operating-point values the builder records for each semiconductor (currents are small, so a percent tolerance is forced).
 const SEMI_KEYS = {NPN: ['ic', 'vce'], PNP: ['ic', 'vce'], NMOS: ['id', 'vds'], PMOS: ['id', 'vds']};
@@ -41,7 +44,8 @@ const STRUCTURAL = [
     {value: 'allowed_parts', number: false},
     {value: 'forbidden_parts', number: false},
 ];
-const KEYS = ['check_dc_measure', 'check_tran_measure', 'check_ac_measure', 'check_predict', 'check_diagnose', 'check_max_parts',
+const KEYS = ['check_dc_measure', 'check_dc_sweep_measure', 'check_table', 'builder_error_sweep', 'builder_error_table',
+    'check_tran_measure', 'check_ac_measure', 'check_predict', 'check_diagnose', 'check_max_parts',
     'check_allowed_parts', 'check_forbidden_parts', 'builder_error_ac', 'builder_error_measure', 'builder_error_number',
     'builder_error_tran', 'builder_error_predict', 'builder_error_fault', 'builder_no_meter'];
 
@@ -188,6 +192,43 @@ function acChecks(circuit, pct, common) {
 }
 
 /**
+ * Expectations that describe the characteristic panel of the circuit on the board: every Y signal on every curve, read at
+ * the middle and near the end of the sweep.
+ *
+ * @param {object} circuit circuit
+ * @param {number} pct tolerance in percent, or 0 for the default
+ * @returns {{run: object, expectations: object[]}|null} null when the sweep cannot be run
+ */
+function sweepExpectations(circuit, pct) {
+    if (!sweepables(circuit).length) {
+        return null;
+    }
+    const settings = sweepSettings(circuit);
+    const {source, start, stop, step, param} = settings;
+    const run = {source, start, stop, step, ...(param ? {param} : {})};
+    const result = runSweep(circuit, run);
+    if (result.status !== 'ok') {
+        return null;
+    }
+    const expectations = [];
+    result.curves.forEach((curve, index) => {
+        const x = sweepSignal(result, index, settings.x);
+        settings.y.forEach((spec) => {
+            const y = sweepSignal(result, index, spec);
+            [0.5, 0.9].forEach((share) => {
+                const at = x && y ? sig6(x[Math.floor((x.length - 1) * share)]) : 0;
+                const value = sweepMeasure(x, y, {measure: 'at', at});
+                if (value !== null) {
+                    expectations.push({signal: spec, ...(settings.x === 'x' ? {} : {x: settings.x}), measure: 'at', at,
+                        ...(index ? {curve: index} : {}), expected: sig6(value), tolerancePct: pct > 0 ? pct : 5});
+                }
+            });
+        });
+    });
+    return expectations.length ? {run, expectations: expectations.slice(0, 64)} : null;
+}
+
+/**
  * Mount the builder on the editing form.
  */
 export async function init() {
@@ -277,6 +318,29 @@ export async function init() {
     });
     // Actions that change the checks together with the meta data of the starting circuit; each returns false after an error.
     const own = {
+        'add-sweep': (circuit) => {
+            const found = sweepExpectations(circuit, Number(q('[data-field="tolerancepct"]').value));
+            if (!found) {
+                showError(texts.builder_error_sweep);
+                return false;
+            }
+            const label = [...new Set(found.expectations.map((x) => x.signal))].join(', ');
+            checks.push({...common(), type: 'dc_sweep_measure', label, ...found});
+            return true;
+        },
+        'add-table': (circuit) => {
+            const table = circuit.meta && circuit.meta.table;
+            if (!table || !Array.isArray(table.rows) || !table.rows.length) {
+                showError(texts.builder_error_table);
+                return false;
+            }
+            const pct = Number(q('[data-field="tolerancepct"]').value);
+            checks.push({...common(), type: 'table', label: table.columns.join(', '), columns: table.columns,
+                points: table.rows.map((row) => ({set: row.set})), ...(pct > 0 ? {tolerancePct: pct} : {})});
+            // The readings of the author must not reach the student: only the columns stay in the starting circuit.
+            workspace.setMeta('table', {columns: table.columns, rows: []});
+            return true;
+        },
         'remove-check': (circuit, button) => {
             const [removed] = checks.splice(Number(button.dataset.index), 1);
             if (removed && removed.type === 'predict') {

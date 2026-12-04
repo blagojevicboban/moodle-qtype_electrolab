@@ -1,0 +1,89 @@
+{
+  "name": "battery",
+  "description": "A real battery loaded by a resistor",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "b1",
+        "type": "BATTERY",
+        "label": "B1",
+        "props": {
+          "emf": 9,
+          "rint": 2
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 16
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "b1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "b1:n"
+      },
+      {
+        "id": "w3",
+        "from": "b1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "source": "b1",
+    "start": 0,
+    "stop": 9,
+    "step": 4.5,
+    "points": [
+      0,
+      1,
+      2
+    ],
+    "signals": [
+      "v:r1",
+      "i:r1"
+    ]
+  },
+  "expected": {
+    "status": "ok",
+    "count": 3,
+    "x": [
+      0,
+      4.5,
+      9
+    ],
+    "curves": [
+      {
+        "param": null,
+        "values": [
+          [
+            0,
+            4,
+            8
+          ],
+          [
+            0,
+            0.25,
+            0.5
+          ]
+        ]
+      }
+    ]
+  }
+}

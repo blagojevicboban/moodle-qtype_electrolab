@@ -35,6 +35,7 @@ require_once(__DIR__ . '/../classes/local/faults.php');
 require_once(__DIR__ . '/../classes/local/dc_simulator.php');
 require_once(__DIR__ . '/../classes/local/tran_simulator.php');
 require_once(__DIR__ . '/../classes/local/ac_simulator.php');
+require_once(__DIR__ . '/../classes/local/dcsweep_simulator.php');
 
 $dir = $argv[1] ?? __DIR__ . '/../../moodle-filter_electrolab/tests/fixtures/golden-dc';
 $files = glob($dir . '/*.json');
@@ -158,5 +159,17 @@ foreach ($faultfiles as $file) {
     }
 }
 $files = array_merge($files, $faultfiles);
+$sweepfiles = glob(dirname($dir) . '/golden-sweep/*.json');
+sort($sweepfiles);
+foreach ($sweepfiles as $file) {
+    $case = json_decode(file_get_contents($file), true);
+    $actual = \qtype_electrolab\local\dcsweep_simulator::run_case($case);
+    if (!electrolab_dc_near($actual, $case['expected'])) {
+        $failed++;
+        echo 'FAIL ' . basename($file) . "\n  expected " . electrolab_dc_canon($case['expected']) .
+            "\n  actual   " . electrolab_dc_canon($actual) . "\n";
+    }
+}
+$files = array_merge($files, $sweepfiles);
 echo (count($files) - $failed) . '/' . count($files) . " DC cases passed\n";
 exit($failed ? 1 : 0);

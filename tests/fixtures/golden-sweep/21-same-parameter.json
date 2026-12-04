@@ -1,0 +1,69 @@
+{
+  "name": "same-parameter",
+  "description": "The second parameter is another part",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 5
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 100
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "v1:n"
+      },
+      {
+        "id": "w3",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "source": "v1",
+    "start": 0,
+    "stop": 1,
+    "step": 1,
+    "param": {
+      "id": "v1",
+      "values": [
+        1
+      ]
+    },
+    "points": [
+      0
+    ],
+    "signals": [
+      "i:r1"
+    ]
+  },
+  "expected": {
+    "status": "invalid",
+    "error": "bad_sweep"
+  }
+}
