@@ -26,6 +26,7 @@ defined('MOODLE_INTERNAL') || die();
 
 require_once($CFG->libdir . '/questionlib.php');
 require_once($CFG->dirroot . '/question/engine/lib.php');
+require_once($CFG->dirroot . '/question/format/xml/format.php');
 
 /**
  * The ElectroLab circuit question type.
@@ -77,7 +78,79 @@ class qtype_electrolab extends question_type {
         $options->showanalyzer = !empty($question->showanalyzer) ? 1 : 0;
         $options = $this->save_combined_feedback_helper($options, $question, $context, true);
         $DB->update_record('qtype_electrolab_options', $options);
+        $this->save_hints($question, true);
         return $options;
+    }
+
+    /**
+     * Write the circuit, the checks and the combined feedback of a question to Moodle XML.
+     *
+     * Core's default expects a question type with answers, so the export is written here.
+     *
+     * @param object $question question data
+     * @param qformat_xml $format XML format
+     * @param mixed $extra unused
+     * @return string
+     */
+    public function export_to_xml($question, qformat_xml $format, $extra = null) {
+        $output = '';
+        foreach (['startcircuit', 'checks'] as $field) {
+            $output .= "    <{$field}>
+      " . $format->writetext($question->options->$field) . "    </{$field}>
+";
+        }
+        $output .= '    <showanalyzer>' . (int) $question->options->showanalyzer . "</showanalyzer>
+";
+        return $output . $format->write_combined_feedback($question->options, $question->id, $question->contextid);
+    }
+
+    /**
+     * Read an ElectroLab question from Moodle XML.
+     *
+     * @param array $data parsed XML of one question
+     * @param object|null $question unused
+     * @param qformat_xml $format XML format
+     * @param mixed $extra unused
+     * @return object|false question form data, or false when the XML is of another type
+     */
+    public function import_from_xml($data, $question, qformat_xml $format, $extra = null) {
+        if (($data['@']['type'] ?? '') !== $this->name()) {
+            return false;
+        }
+        $question = $format->import_headers($data);
+        $question->qtype = $this->name();
+        foreach (['startcircuit' => '', 'checks' => '[]'] as $field => $default) {
+            $question->$field = $format->getpath($data, ['#', $field, 0, '#', 'text', 0, '#'], $default, true);
+        }
+        $question->showanalyzer = (int) $format->getpath($data, ['#', 'showanalyzer', 0, '#'], 0);
+        $format->import_combined_feedback($question, $data, true);
+        $format->import_hints($question, $data, true, false, $format->get_format($question->questiontextformat));
+        return $question;
+    }
+
+    /**
+     * Move the files of the question to another context.
+     *
+     * @param int $questionid question id
+     * @param int $oldcontextid old context id
+     * @param int $newcontextid new context id
+     */
+    public function move_files($questionid, $oldcontextid, $newcontextid) {
+        parent::move_files($questionid, $oldcontextid, $newcontextid);
+        $this->move_files_in_combined_feedback($questionid, $oldcontextid, $newcontextid);
+        $this->move_files_in_hints($questionid, $oldcontextid, $newcontextid);
+    }
+
+    /**
+     * Delete the files of the question.
+     *
+     * @param int $questionid question id
+     * @param int $contextid context id
+     */
+    protected function delete_files($questionid, $contextid) {
+        parent::delete_files($questionid, $contextid);
+        $this->delete_files_in_combined_feedback($questionid, $contextid);
+        $this->delete_files_in_hints($questionid, $contextid);
     }
 
     /**

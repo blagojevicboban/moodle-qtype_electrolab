@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<quiz>
+  <question type="category">
+    <category>
+      <text>$course$/top/ElectroLab/Osnove elektrotehnike/2 Kondenzatori, kalemovi i merenja</text>
+    </category>
+  </question>
+  <question type="electrolab">
+    <name>
+      <text><![CDATA[Redna veza kondenzatora: raspodela napona]]></text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Dva redno vezana kondenzatora pune se na 12 V (C1 = 2 µF). Izaberite C2 tako da napon na C1 posle punjenja bude 8 V.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text><![CDATA[<p>Naponi se dele obrnuto srazmerno kapacitivnostima: U1 = U·C2 / (C1 + C2), pa je C2 = 4 µF.</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <startcircuit>
+      <text><![CDATA[{"schema":"electrolab-v1","meta":{"tran":{"tstop":0.05,"dt":0.0001,"method":"be","ic":"zero"},"readings":"tran"},"nodes":[{"id":"v1","type":"VOLTAGE_SOURCE","label":"V1","x":40,"y":160,"props":{"voltage":12},"locked":true},{"id":"r1","type":"RESISTOR","label":"R1","x":140,"y":40,"props":{"resistance":1000},"locked":true},{"id":"c1","type":"CAPACITOR","label":"C1","x":300,"y":40,"props":{"capacitance":2.0e-6},"locked":true},{"id":"c2","type":"CAPACITOR","label":"C2","x":460,"y":40,"props":{"capacitance":3.0e-6},"locked":false},{"id":"vm1","type":"VOLTMETER","label":"U1","x":300,"y":140,"locked":true},{"id":"vm2","type":"VOLTMETER","label":"U2","x":460,"y":140,"locked":true},{"id":"gnd","type":"GROUND","x":100,"y":280,"locked":true}],"wires":[{"id":"w1","from":"v1:p","to":"r1:a","locked":true},{"id":"w2","from":"r1:b","to":"c1:a","locked":true},{"id":"w3","from":"c1:b","to":"c2:a","locked":true},{"id":"w4","from":"c2:b","to":"v1:n","locked":true},{"id":"w5","from":"v1:n","to":"gnd:gnd","locked":true},{"id":"w6","from":"c1:a","to":"vm1:p","locked":true},{"id":"w7","from":"c1:b","to":"vm1:n","locked":true},{"id":"w8","from":"c2:a","to":"vm2:p","locked":true},{"id":"w9","from":"c2:b","to":"vm2:n","locked":true}]}]]></text>
+    </startcircuit>
+    <checks>
+      <text><![CDATA[[{"type":"tran_measure","weight":1,"label":"Napon na C1 posle punjenja","run":{"tstop":0.05,"dt":0.0001,"method":"be","ic":"zero"},"expectations":[{"signal":"v:c1","measure":"final","expected":8,"tolerancePct":2}]}]]]></text>
+    </checks>
+    <showanalyzer>1</showanalyzer>
+    <correctfeedback format="html">
+      <text><![CDATA[<p>Tačno.</p>]]></text>
+    </correctfeedback>
+    <partiallycorrectfeedback format="html">
+      <text><![CDATA[<p>Delimično tačno.</p>]]></text>
+    </partiallycorrectfeedback>
+    <incorrectfeedback format="html">
+      <text><![CDATA[<p>Netačno.</p>]]></text>
+    </incorrectfeedback>
+  </question>
+  <question type="electrolab">
+    <name>
+      <text><![CDATA[Mešovita veza kondenzatora]]></text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Kondenzator C1 = 1 µF vezan je redno sa paralelnom vezom C2 = 2,2 µF i C3. Izaberite C3 tako da ekvivalentna kapacitivnost, merena LCR metrom, bude 0,75 µF.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text><![CDATA[<p>1/C = 1/C1 + 1/(C2 + C3), pa je C2 + C3 = 3 µF i C3 = 0,8 µF.</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <startcircuit>
+      <text><![CDATA[{"schema":"electrolab-v1","meta":{},"nodes":[{"id":"lcr1","type":"LCR_METER","label":"LCR","x":60,"y":160,"props":{"f":1000},"locked":true},{"id":"c1","type":"CAPACITOR","label":"C1","x":180,"y":40,"props":{"capacitance":1.0e-6},"locked":true},{"id":"c2","type":"CAPACITOR","label":"C2","x":360,"y":40,"props":{"capacitance":2.2e-6},"locked":true},{"id":"c3","type":"CAPACITOR","label":"C3","x":360,"y":140,"props":{"capacitance":4.7e-6},"locked":false},{"id":"gnd","type":"GROUND","x":100,"y":280,"locked":true}],"wires":[{"id":"w1","from":"lcr1:p","to":"c1:a","locked":true},{"id":"w2","from":"c1:b","to":"c2:a","locked":true},{"id":"w3","from":"c2:a","to":"c3:a","locked":true},{"id":"w4","from":"c2:b","to":"c3:b","locked":true},{"id":"w5","from":"c3:b","to":"lcr1:n","locked":true},{"id":"w6","from":"lcr1:n","to":"gnd:gnd","locked":true}]}]]></text>
+    </startcircuit>
+    <checks>
+      <text><![CDATA[[{"type":"dc_measure","weight":1,"label":"Ekvivalentna kapacitivnost je 0,75 µF","expectations":[{"node":"lcr1","metric":"capacitance","expected":7.5e-7,"tolerancePct":2}]}]]]></text>
+    </checks>
+    <showanalyzer>1</showanalyzer>
+    <correctfeedback format="html">
+      <text><![CDATA[<p>Tačno.</p>]]></text>
+    </correctfeedback>
+    <partiallycorrectfeedback format="html">
+      <text><![CDATA[<p>Delimično tačno.</p>]]></text>
+    </partiallycorrectfeedback>
+    <incorrectfeedback format="html">
+      <text><![CDATA[<p>Netačno.</p>]]></text>
+    </incorrectfeedback>
+  </question>
+  <question type="electrolab">
+    <name>
+      <text><![CDATA[Vremenska konstanta RC kola]]></text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Prekidač se zatvara u trenutku 1 ms. Izaberite R1 tako da vremenska konstanta punjenja kondenzatora od 1 µF bude 2 ms.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text><![CDATA[<p>τ = R·C, pa je R1 = 2 kΩ. U trenutku τ posle uključenja napon je 63 % napona izvora.</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <startcircuit>
+      <text><![CDATA[{"schema":"electrolab-v1","meta":{"tran":{"tstop":0.008,"dt":1.0e-5,"method":"trap","ic":"zero","probes":["v:c1","i:c1"]}},"nodes":[{"id":"v1","type":"VOLTAGE_SOURCE","label":"V1","x":40,"y":120,"props":{"voltage":5},"locked":true},{"id":"s1","type":"SWITCH_TIMED","label":"S1","x":140,"y":40,"props":{"closed":0,"t1":0.001,"t2":-1},"locked":true},{"id":"r1","type":"RESISTOR","label":"R1","x":280,"y":40,"props":{"resistance":1000},"locked":false},{"id":"c1","type":"CAPACITOR","label":"C1","x":420,"y":40,"props":{"capacitance":1.0e-6},"locked":true},{"id":"gnd","type":"GROUND","x":180,"y":200,"locked":true}],"wires":[{"id":"w1","from":"v1:p","to":"s1:a","locked":true},{"id":"w2","from":"s1:b","to":"r1:a","locked":true},{"id":"w3","from":"r1:b","to":"c1:a","locked":true},{"id":"w4","from":"c1:b","to":"v1:n","locked":true},{"id":"w5","from":"v1:n","to":"gnd:gnd","locked":true}]}]]></text>
+    </startcircuit>
+    <checks>
+      <text><![CDATA[[{"type":"tran_measure","weight":1,"label":"Napon posle jedne vremenske konstante","run":{"tstop":0.008,"dt":1.0e-5,"method":"trap","ic":"zero"},"expectations":[{"signal":"v:c1","measure":"at","expected":3.156,"tolerancePct":2,"time":0.003}]}]]]></text>
+    </checks>
+    <showanalyzer>1</showanalyzer>
+    <correctfeedback format="html">
+      <text><![CDATA[<p>Tačno.</p>]]></text>
+    </correctfeedback>
+    <partiallycorrectfeedback format="html">
+      <text><![CDATA[<p>Delimično tačno.</p>]]></text>
+    </partiallycorrectfeedback>
+    <incorrectfeedback format="html">
+      <text><![CDATA[<p>Netačno.</p>]]></text>
+    </incorrectfeedback>
+  </question>
+  <question type="electrolab">
+    <name>
+      <text><![CDATA[Vremenska konstanta RL kola]]></text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Prekidač se zatvara u trenutku 1 ms. Izaberite induktivnost L1 tako da vremenska konstanta kola (R = 100 Ω) bude 0,5 ms.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text><![CDATA[<p>τ = L / R, pa je L = 50 mH.</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <startcircuit>
+      <text><![CDATA[{"schema":"electrolab-v1","meta":{"tran":{"tstop":0.008,"dt":1.0e-5,"method":"trap","ic":"zero","probes":["i:l1","v:l1"]}},"nodes":[{"id":"v1","type":"VOLTAGE_SOURCE","label":"V1","x":40,"y":120,"props":{"voltage":5},"locked":true},{"id":"s1","type":"SWITCH_TIMED","label":"S1","x":140,"y":40,"props":{"closed":0,"t1":0.001,"t2":-1},"locked":true},{"id":"r1","type":"RESISTOR","label":"R1","x":280,"y":40,"props":{"resistance":100},"locked":true},{"id":"l1","type":"INDUCTOR","label":"L1","x":420,"y":40,"props":{"inductance":0.1},"locked":false},{"id":"gnd","type":"GROUND","x":180,"y":200,"locked":true}],"wires":[{"id":"w1","from":"v1:p","to":"s1:a","locked":true},{"id":"w2","from":"s1:b","to":"r1:a","locked":true},{"id":"w3","from":"r1:b","to":"l1:a","locked":true},{"id":"w4","from":"l1:b","to":"v1:n","locked":true},{"id":"w5","from":"v1:n","to":"gnd:gnd","locked":true}]}]]></text>
+    </startcircuit>
+    <checks>
+      <text><![CDATA[[{"type":"tran_measure","weight":1,"label":"Struja posle jedne vremenske konstante","run":{"tstop":0.008,"dt":1.0e-5,"method":"trap","ic":"zero"},"expectations":[{"signal":"i:l1","measure":"at","expected":0.031421,"tolerancePct":2,"time":0.0015}]}]]]></text>
+    </checks>
+    <showanalyzer>1</showanalyzer>
+    <correctfeedback format="html">
+      <text><![CDATA[<p>Tačno.</p>]]></text>
+    </correctfeedback>
+    <partiallycorrectfeedback format="html">
+      <text><![CDATA[<p>Delimično tačno.</p>]]></text>
+    </partiallycorrectfeedback>
+    <incorrectfeedback format="html">
+      <text><![CDATA[<p>Netačno.</p>]]></text>
+    </incorrectfeedback>
+  </question>
+  <question type="electrolab">
+    <name>
+      <text><![CDATA[Induktivnost kalema i broj navojaka]]></text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Promenite broj navojaka kalema (sa 500) tako da se njegova induktivnost učetvorostruči.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text><![CDATA[<p>L = μ·N²·S / l: induktivnost raste sa kvadratom broja navojaka, pa je potrebno 1000 navojaka.</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <startcircuit>
+      <text><![CDATA[{"schema":"electrolab-v1","meta":{"tran":{"tstop":0.05,"dt":5.0e-5,"method":"trap","ic":"zero","probes":["v:w1","v:l1"]},"ac":{"frequency":100,"out":"v:l1","phasors":["v:w1","v:r1","v:l1"],"fstart":1,"fstop":10000,"perDecade":40}},"nodes":[{"id":"w1","type":"WAVE_SOURCE","label":"G1","x":40,"y":140,"props":{"shape":0,"amplitude":10,"frequency":100},"locked":true},{"id":"r1","type":"RESISTOR","label":"R1","x":200,"y":40,"props":{"resistance":330},"locked":true},{"id":"l1","type":"INDUCTOR","label":"L1","x":380,"y":40,"props":{"inductance":0.001,"turns":500,"area":0.0004,"length":0.1,"mur":500},"locked":false},{"id":"vm1","type":"VOLTMETER","label":"VL","x":380,"y":160,"locked":true},{"id":"gnd","type":"GROUND","x":80,"y":260,"locked":true}],"wires":[{"id":"w1","from":"w1:p","to":"r1:a","locked":true},{"id":"w2","from":"r1:b","to":"l1:a","locked":true},{"id":"w3","from":"l1:b","to":"w1:n","locked":true},{"id":"w4","from":"vm1:p","to":"l1:a","locked":true},{"id":"w5","from":"vm1:n","to":"l1:b","locked":true},{"id":"w6","from":"w1:n","to":"gnd:gnd","locked":true}]}]]></text>
+    </startcircuit>
+    <checks>
+      <text><![CDATA[[{"type":"ac_measure","weight":1,"label":"Napon na kalemu pri 100 Hz","run":{"frequency":100},"expectations":[{"signal":"v:l1","measure":"mag","expected":9.7885,"tolerancePct":2}]}]]]></text>
+    </checks>
+    <showanalyzer>1</showanalyzer>
+    <correctfeedback format="html">
+      <text><![CDATA[<p>Tačno.</p>]]></text>
+    </correctfeedback>
+    <partiallycorrectfeedback format="html">
+      <text><![CDATA[<p>Delimično tačno.</p>]]></text>
+    </partiallycorrectfeedback>
+    <incorrectfeedback format="html">
+      <text><![CDATA[<p>Netačno.</p>]]></text>
+    </incorrectfeedback>
+  </question>
+  <question type="electrolab">
+    <name>
+      <text><![CDATA[Uticaj unutrašnje otpornosti voltmetra]]></text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Voltmetar unutrašnje otpornosti 200 kΩ meri napon na otporniku od 100 kΩ i pokazuje znatno manje od 5 V. Izaberite unutrašnju otpornost voltmetra tako da greška zbog opterećenja bude manja od 1 %.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text><![CDATA[<p>Unutrašnja otpornost voltmetra mora biti mnogo veća od otpornosti na kojoj se meri, na primer 10 MΩ.</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <startcircuit>
+      <text><![CDATA[{"schema":"electrolab-v1","meta":{},"nodes":[{"id":"v1","type":"VOLTAGE_SOURCE","label":"V1","x":40,"y":140,"props":{"voltage":10},"locked":true},{"id":"r1","type":"RESISTOR","label":"R1","x":160,"y":40,"props":{"resistance":100000},"locked":true},{"id":"r2","type":"RESISTOR","label":"R2","x":300,"y":140,"props":{"resistance":100000},"locked":true},{"id":"vm1","type":"VOLTMETER","label":"V","x":440,"y":140,"props":{"display":1,"range":10,"class":1.5,"rv":200000},"locked":false},{"id":"gnd","type":"GROUND","x":180,"y":280,"locked":true}],"wires":[{"id":"w1","from":"v1:p","to":"r1:a","locked":true},{"id":"w2","from":"r1:b","to":"r2:a","locked":true},{"id":"w3","from":"r2:b","to":"v1:n","locked":true},{"id":"w4","from":"v1:n","to":"gnd:gnd","locked":true},{"id":"w5","from":"r1:b","to":"vm1:p","locked":true},{"id":"w6","from":"vm1:n","to":"v1:n","locked":true}]}]]></text>
+    </startcircuit>
+    <checks>
+      <text><![CDATA[[{"type":"dc_measure","weight":1,"label":"Izmereni napon odstupa manje od 1 %","expectations":[{"node":"vm1","metric":"voltage","expected":5,"tolerancePct":1}]}]]]></text>
+    </checks>
+    <showanalyzer>1</showanalyzer>
+    <correctfeedback format="html">
+      <text><![CDATA[<p>Tačno.</p>]]></text>
+    </correctfeedback>
+    <partiallycorrectfeedback format="html">
+      <text><![CDATA[<p>Delimično tačno.</p>]]></text>
+    </partiallycorrectfeedback>
+    <incorrectfeedback format="html">
+      <text><![CDATA[<p>Netačno.</p>]]></text>
+    </incorrectfeedback>
+  </question>
+</quiz>

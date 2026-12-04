@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<quiz>
+  <question type="category">
+    <category>
+      <text>$course$/top/ElectroLab/Osnove elektrotehnike/3 Naizmenične struje</text>
+    </category>
+  </question>
+  <question type="electrolab">
+    <name>
+      <text><![CDATA[NF filter: granična frekvencija]]></text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Izaberite kapacitivnost C1 tako da granična frekvencija (−3 dB) NF filtra sa R = 1 kΩ bude 1 kHz.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text><![CDATA[<p>f<sub>g</sub> = 1 / (2πRC), pa je C ≈ 159 nF.</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <startcircuit>
+      <text><![CDATA[{"schema":"electrolab-v1","meta":{"tran":{"tstop":0.003,"dt":2.0e-6,"method":"trap","ic":"zero","probes":["v:w1","v:c1"]},"ac":{"frequency":1591.55,"out":"v:c1","phasors":["v:w1","v:r1","v:c1"],"fstart":10,"fstop":100000,"perDecade":40}},"nodes":[{"id":"w1","type":"WAVE_SOURCE","label":"G1","x":40,"y":120,"props":{"shape":0,"amplitude":5,"frequency":1591.55},"locked":true},{"id":"r1","type":"RESISTOR","label":"R1","x":180,"y":40,"props":{"resistance":1000},"locked":true},{"id":"c1","type":"CAPACITOR","label":"C1","x":340,"y":40,"props":{"capacitance":1.0e-6},"locked":false},{"id":"gnd","type":"GROUND","x":160,"y":200,"locked":true}],"wires":[{"id":"w1","from":"w1:p","to":"r1:a","locked":true},{"id":"w2","from":"r1:b","to":"c1:a","locked":true},{"id":"w3","from":"c1:b","to":"w1:n","locked":true},{"id":"w4","from":"w1:n","to":"gnd:gnd","locked":true}]}]]></text>
+    </startcircuit>
+    <checks>
+      <text><![CDATA[[{"type":"ac_measure","weight":1,"label":"Granična frekvencija je 1 kHz","run":{"type":"sweep","fstart":100,"fstop":100000,"perDecade":100,"out":"v:c1","ref":"v:w1"},"expectations":[{"measure":"f3db","expected":1009.9,"tolerancePct":3}]}]]]></text>
+    </checks>
+    <showanalyzer>1</showanalyzer>
+    <correctfeedback format="html">
+      <text><![CDATA[<p>Tačno.</p>]]></text>
+    </correctfeedback>
+    <partiallycorrectfeedback format="html">
+      <text><![CDATA[<p>Delimično tačno.</p>]]></text>
+    </partiallycorrectfeedback>
+    <incorrectfeedback format="html">
+      <text><![CDATA[<p>Netačno.</p>]]></text>
+    </incorrectfeedback>
+  </question>
+  <question type="electrolab">
+    <name>
+      <text><![CDATA[Fazni pomeraj u RC kolu]]></text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Na frekvenciji 1591,55 Hz napon na kondenzatoru (100 nF) treba da kasni 60° za naponom generatora. Izaberite R1.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text><![CDATA[<p>tg φ = ωRC, pa je R = tg 60° / (ωC) ≈ 1,73 kΩ.</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <startcircuit>
+      <text><![CDATA[{"schema":"electrolab-v1","meta":{"tran":{"tstop":0.003,"dt":2.0e-6,"method":"trap","ic":"zero","probes":["v:w1","v:c1"]},"ac":{"frequency":1591.55,"out":"v:c1","phasors":["v:w1","v:r1","v:c1"],"fstart":10,"fstop":100000,"perDecade":40}},"nodes":[{"id":"w1","type":"WAVE_SOURCE","label":"G1","x":40,"y":120,"props":{"shape":0,"amplitude":5,"frequency":1591.55},"locked":true},{"id":"r1","type":"RESISTOR","label":"R1","x":180,"y":40,"props":{"resistance":1000},"locked":false},{"id":"c1","type":"CAPACITOR","label":"C1","x":340,"y":40,"props":{"capacitance":1.0e-7},"locked":true},{"id":"gnd","type":"GROUND","x":160,"y":200,"locked":true}],"wires":[{"id":"w1","from":"w1:p","to":"r1:a","locked":true},{"id":"w2","from":"r1:b","to":"c1:a","locked":true},{"id":"w3","from":"c1:b","to":"w1:n","locked":true},{"id":"w4","from":"w1:n","to":"gnd:gnd","locked":true}]}]]></text>
+    </startcircuit>
+    <checks>
+      <text><![CDATA[[{"type":"ac_measure","weight":1,"label":"Fazni pomeraj je −60°","run":{"frequency":1591.55},"expectations":[{"signal":"v:c1","measure":"deg","expected":-59.999,"tolerance":1}]}]]]></text>
+    </checks>
+    <showanalyzer>1</showanalyzer>
+    <correctfeedback format="html">
+      <text><![CDATA[<p>Tačno.</p>]]></text>
+    </correctfeedback>
+    <partiallycorrectfeedback format="html">
+      <text><![CDATA[<p>Delimično tačno.</p>]]></text>
+    </partiallycorrectfeedback>
+    <incorrectfeedback format="html">
+      <text><![CDATA[<p>Netačno.</p>]]></text>
+    </incorrectfeedback>
+  </question>
+  <question type="electrolab">
+    <name>
+      <text><![CDATA[Redna rezonansa]]></text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Izaberite C1 tako da rezonantna frekvencija rednog RLC kola (L = 10 mH) bude 5 kHz.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text><![CDATA[<p>f<sub>0</sub> = 1 / (2π√(LC)), pa je C ≈ 101 nF.</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <startcircuit>
+      <text><![CDATA[{"schema":"electrolab-v1","meta":{"tran":{"tstop":0.004,"dt":4.0e-6,"method":"trap","ic":"zero","probes":["v:w1","v:c1"]},"ac":{"frequency":1591.55,"out":"v:c1","phasors":["v:w1","v:l1","v:c1"],"fstart":100,"fstop":100000,"perDecade":100}},"nodes":[{"id":"w1","type":"WAVE_SOURCE","label":"G1","x":40,"y":120,"props":{"shape":0,"amplitude":10,"frequency":1591.55},"locked":true},{"id":"r1","type":"RESISTOR","label":"R1","x":160,"y":40,"props":{"resistance":10},"locked":true},{"id":"l1","type":"INDUCTOR","label":"L1","x":300,"y":40,"props":{"inductance":0.01},"locked":true},{"id":"c1","type":"CAPACITOR","label":"C1","x":440,"y":40,"props":{"capacitance":1.0e-6},"locked":false},{"id":"gnd","type":"GROUND","x":180,"y":200,"locked":true}],"wires":[{"id":"w1","from":"w1:p","to":"r1:a","locked":true},{"id":"w2","from":"r1:b","to":"l1:a","locked":true},{"id":"w3","from":"l1:b","to":"c1:a","locked":true},{"id":"w4","from":"c1:b","to":"w1:n","locked":true},{"id":"w5","from":"w1:n","to":"gnd:gnd","locked":true}]}]]></text>
+    </startcircuit>
+    <checks>
+      <text><![CDATA[[{"type":"ac_measure","weight":1,"label":"Rezonantna frekvencija je 5 kHz","run":{"type":"sweep","fstart":100,"fstop":100000,"perDecade":100,"out":"v:c1","ref":"v:w1"},"expectations":[{"measure":"fpeak","expected":5011.9,"tolerancePct":3}]}]]]></text>
+    </checks>
+    <showanalyzer>1</showanalyzer>
+    <correctfeedback format="html">
+      <text><![CDATA[<p>Tačno.</p>]]></text>
+    </correctfeedback>
+    <partiallycorrectfeedback format="html">
+      <text><![CDATA[<p>Delimično tačno.</p>]]></text>
+    </partiallycorrectfeedback>
+    <incorrectfeedback format="html">
+      <text><![CDATA[<p>Netačno.</p>]]></text>
+    </incorrectfeedback>
+  </question>
+  <question type="electrolab">
+    <name>
+      <text><![CDATA[Propusni opseg rezonantnog kola]]></text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Izaberite otpornost R1 tako da propusni opseg rednog RLC kola (L = 10 mH, C = 1 µF), posmatran na otporniku, bude 500 Hz.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text><![CDATA[<p>B = R / (2πL), pa je R ≈ 31,4 Ω.</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <startcircuit>
+      <text><![CDATA[{"schema":"electrolab-v1","meta":{"tran":{"tstop":0.004,"dt":4.0e-6,"method":"trap","ic":"zero","probes":["v:w1","v:c1"]},"ac":{"frequency":1591.55,"out":"v:c1","phasors":["v:w1","v:l1","v:c1"],"fstart":100,"fstop":100000,"perDecade":100}},"nodes":[{"id":"w1","type":"WAVE_SOURCE","label":"G1","x":40,"y":120,"props":{"shape":0,"amplitude":10,"frequency":1591.55},"locked":true},{"id":"r1","type":"RESISTOR","label":"R1","x":160,"y":40,"props":{"resistance":10},"locked":false},{"id":"l1","type":"INDUCTOR","label":"L1","x":300,"y":40,"props":{"inductance":0.01},"locked":true},{"id":"c1","type":"CAPACITOR","label":"C1","x":440,"y":40,"props":{"capacitance":1.0e-6},"locked":true},{"id":"gnd","type":"GROUND","x":180,"y":200,"locked":true}],"wires":[{"id":"w1","from":"w1:p","to":"r1:a","locked":true},{"id":"w2","from":"r1:b","to":"l1:a","locked":true},{"id":"w3","from":"l1:b","to":"c1:a","locked":true},{"id":"w4","from":"c1:b","to":"w1:n","locked":true},{"id":"w5","from":"w1:n","to":"gnd:gnd","locked":true}]}]]></text>
+    </startcircuit>
+    <checks>
+      <text><![CDATA[[{"type":"ac_measure","weight":1,"label":"Propusni opseg je 500 Hz","run":{"out":"v:r1","type":"sweep","fstart":100,"fstop":100000,"perDecade":100,"ref":"v:w1"},"expectations":[{"measure":"bandwidth","expected":500.39,"tolerancePct":5}]}]]]></text>
+    </checks>
+    <showanalyzer>1</showanalyzer>
+    <correctfeedback format="html">
+      <text><![CDATA[<p>Tačno.</p>]]></text>
+    </correctfeedback>
+    <partiallycorrectfeedback format="html">
+      <text><![CDATA[<p>Delimično tačno.</p>]]></text>
+    </partiallycorrectfeedback>
+    <incorrectfeedback format="html">
+      <text><![CDATA[<p>Netačno.</p>]]></text>
+    </incorrectfeedback>
+  </question>
+  <question type="electrolab">
+    <name>
+      <text><![CDATA[Popravka faktora snage]]></text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Paralelno kalemu (R = 30 Ω, L = 0,1 H) na 50 Hz vezan je kondenzator. Izaberite njegovu kapacitivnost tako da faktor snage izvora bude približno 1.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text><![CDATA[<p>C = L / (R² + (ωL)²) ≈ 53 µF.</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <startcircuit>
+      <text><![CDATA[{"schema":"electrolab-v1","meta":{"tran":{"tstop":0.06,"dt":5.0e-5,"method":"trap","ic":"zero","probes":["v:w1","i:w1"]},"ac":{"frequency":50,"out":"v:l1","phasors":["v:w1","i:w1","i:l1","i:c1"],"fstart":1,"fstop":1000,"perDecade":40}},"nodes":[{"id":"w1","type":"WAVE_SOURCE","label":"G1","x":40,"y":120,"props":{"shape":0,"amplitude":325,"frequency":50},"locked":true},{"id":"r1","type":"RESISTOR","label":"R1","x":200,"y":40,"props":{"resistance":30},"locked":true},{"id":"l1","type":"INDUCTOR","label":"L1","x":360,"y":40,"props":{"inductance":0.1},"locked":true},{"id":"c1","type":"CAPACITOR","label":"C1","x":200,"y":160,"props":{"capacitance":1.0e-5},"locked":false},{"id":"gnd","type":"GROUND","x":160,"y":240,"locked":true}],"wires":[{"id":"w1","from":"w1:p","to":"r1:a","locked":true},{"id":"w2","from":"r1:b","to":"l1:a","locked":true},{"id":"w3","from":"l1:b","to":"w1:n","locked":true},{"id":"w4","from":"w1:p","to":"c1:a","locked":true},{"id":"w5","from":"c1:b","to":"w1:n","locked":true},{"id":"w6","from":"w1:n","to":"gnd:gnd","locked":true}]}]]></text>
+    </startcircuit>
+    <checks>
+      <text><![CDATA[[{"type":"ac_measure","weight":1,"label":"Faktor snage je najmanje 0,98","run":{"frequency":50},"expectations":[{"signal":"p:w1","measure":"pf","expected":1,"tolerance":0.02}]}]]]></text>
+    </checks>
+    <showanalyzer>1</showanalyzer>
+    <correctfeedback format="html">
+      <text><![CDATA[<p>Tačno.</p>]]></text>
+    </correctfeedback>
+    <partiallycorrectfeedback format="html">
+      <text><![CDATA[<p>Delimično tačno.</p>]]></text>
+    </partiallycorrectfeedback>
+    <incorrectfeedback format="html">
+      <text><![CDATA[<p>Netačno.</p>]]></text>
+    </incorrectfeedback>
+  </question>
+  <question type="electrolab">
+    <name>
+      <text><![CDATA[Prenosni odnos transformatora]]></text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Promenite prenosni odnos transformatora tako da napon na potrošaču bude približno dva puta manji nego sada.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text><![CDATA[<p>Sekundarni napon je približno obrnuto srazmeran prenosnom odnosu U1/U2, pa je potreban odnos 4.</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <startcircuit>
+      <text><![CDATA[{"schema":"electrolab-v1","meta":{"tran":{"tstop":0.004,"dt":4.0e-6,"method":"trap","ic":"zero","probes":["v:w1","v:rl"]},"ac":{"frequency":1000,"out":"v:t1:s","phasors":["v:w1","v:t1","v:t1:s","i:t1"],"fstart":10,"fstop":100000,"perDecade":40}},"nodes":[{"id":"w1","type":"WAVE_SOURCE","label":"G1","x":40,"y":140,"props":{"shape":0,"amplitude":10,"frequency":1000},"locked":true},{"id":"r1","type":"RESISTOR","label":"R1","x":160,"y":40,"props":{"resistance":10},"locked":true},{"id":"t1","type":"TRANSFORMER","label":"T1","x":320,"y":40,"props":{"l1":1,"ratio":2,"k":0.99,"ideal":0},"locked":false},{"id":"rl","type":"RESISTOR","label":"RL","x":480,"y":120,"props":{"resistance":100},"locked":true},{"id":"gnd","type":"GROUND","x":180,"y":240,"locked":true},{"id":"gnd2","type":"GROUND","x":520,"y":240,"locked":true}],"wires":[{"id":"w1","from":"w1:p","to":"r1:a","locked":true},{"id":"w2","from":"r1:b","to":"t1:p1","locked":true},{"id":"w3","from":"t1:p2","to":"w1:n","locked":true},{"id":"w4","from":"t1:s1","to":"rl:a","locked":true},{"id":"w5","from":"rl:b","to":"t1:s2","locked":true},{"id":"w6","from":"rl:b","to":"gnd2:gnd","locked":true},{"id":"w7","from":"w1:n","to":"gnd:gnd","locked":true}]}]]></text>
+    </startcircuit>
+    <checks>
+      <text><![CDATA[[{"type":"ac_measure","weight":1,"label":"Napon sekundara","run":{"frequency":1000},"expectations":[{"signal":"v:t1:s","measure":"mag","expected":2.4525,"tolerancePct":3}]}]]]></text>
+    </checks>
+    <showanalyzer>1</showanalyzer>
+    <correctfeedback format="html">
+      <text><![CDATA[<p>Tačno.</p>]]></text>
+    </correctfeedback>
+    <partiallycorrectfeedback format="html">
+      <text><![CDATA[<p>Delimično tačno.</p>]]></text>
+    </partiallycorrectfeedback>
+    <incorrectfeedback format="html">
+      <text><![CDATA[<p>Netačno.</p>]]></text>
+    </incorrectfeedback>
+  </question>
+  <question type="electrolab">
+    <name>
+      <text><![CDATA[Autotransformator: prenosni odnos]]></text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Postavite izvod autotransformatora (prenosni odnos) tako da napon na potrošaču bude četvrtina napona izvora.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text><![CDATA[<p>Prenosni odnos je 4.</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <startcircuit>
+      <text><![CDATA[{"schema":"electrolab-v1","meta":{"tran":{"tstop":0.1,"dt":0.0001,"method":"trap","ic":"zero","probes":["v:w1","v:rl"]},"ac":{"frequency":50,"out":"v:rl","phasors":["v:w1","v:rl","i:am1"],"fstart":1,"fstop":10000,"perDecade":40}},"nodes":[{"id":"w1","type":"WAVE_SOURCE","label":"G1","x":40,"y":140,"props":{"shape":0,"amplitude":100,"frequency":50},"locked":true},{"id":"am1","type":"AMMETER","label":"I1","x":160,"y":40,"props":{},"locked":true},{"id":"t1","type":"AUTOTRANSFORMER","label":"AT","x":300,"y":100,"props":{"l":10,"ratio":2,"k":0.999,"ideal":0},"locked":false},{"id":"rl","type":"RESISTOR","label":"RL","x":460,"y":140,"props":{"resistance":100},"locked":true},{"id":"vm1","type":"VOLTMETER","label":"U2","x":560,"y":140,"locked":true},{"id":"gnd","type":"GROUND","x":80,"y":260,"locked":true}],"wires":[{"id":"w1","from":"w1:p","to":"am1:p","locked":true},{"id":"w2","from":"am1:n","to":"t1:a","locked":true},{"id":"w3","from":"t1:b","to":"w1:n","locked":true},{"id":"w4","from":"t1:tap","to":"rl:a","locked":true},{"id":"w5","from":"rl:b","to":"w1:n","locked":true},{"id":"w6","from":"vm1:p","to":"rl:a","locked":true},{"id":"w7","from":"vm1:n","to":"rl:b","locked":true},{"id":"w8","from":"w1:n","to":"gnd:gnd","locked":true}]}]]></text>
+    </startcircuit>
+    <checks>
+      <text><![CDATA[[{"type":"ac_measure","weight":1,"label":"Napon potrošača","run":{"frequency":50},"expectations":[{"signal":"v:rl","measure":"mag","expected":24.991,"tolerancePct":3}]}]]]></text>
+    </checks>
+    <showanalyzer>1</showanalyzer>
+    <correctfeedback format="html">
+      <text><![CDATA[<p>Tačno.</p>]]></text>
+    </correctfeedback>
+    <partiallycorrectfeedback format="html">
+      <text><![CDATA[<p>Delimično tačno.</p>]]></text>
+    </partiallycorrectfeedback>
+    <incorrectfeedback format="html">
+      <text><![CDATA[<p>Netačno.</p>]]></text>
+    </incorrectfeedback>
+  </question>
+</quiz>

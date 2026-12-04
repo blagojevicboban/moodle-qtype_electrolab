@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<quiz>
+  <question type="category">
+    <category>
+      <text>$course$/top/ElectroLab/Elektronika II/2 Pojačavačka kola i izvori za napajanje</text>
+    </category>
+  </question>
+  <question type="electrolab">
+    <name>
+      <text><![CDATA[Invertujući pojačavač sa pojačanjem −5]]></text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Podesite otpornik povratne sprege R2 tako da naponsko pojačanje invertujućeg pojačavača bude −5 (ulaz 1 V).</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text><![CDATA[<p>A = −R2 / R1, pa je R2 = 5 kΩ.</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <startcircuit>
+      <text><![CDATA[{"schema":"electrolab-v1","meta":{},"nodes":[{"id":"v1","type":"VOLTAGE_SOURCE","label":"V1","x":40,"y":160,"props":{"voltage":1},"locked":true},{"id":"r1","type":"RESISTOR","label":"R1","x":180,"y":80,"props":{"resistance":1000},"locked":true},{"id":"r2","type":"RESISTOR","label":"R2","x":360,"y":0,"props":{"resistance":10000},"locked":false},{"id":"u1","type":"OPAMP","label":"U1","x":360,"y":80,"props":{},"locked":true},{"id":"vm1","type":"VOLTMETER","label":"Vout","x":520,"y":160,"locked":true},{"id":"gnd","type":"GROUND","x":80,"y":220,"locked":true},{"id":"gnd2","type":"GROUND","x":340,"y":200,"locked":true},{"id":"gnd3","type":"GROUND","x":560,"y":220,"locked":true}],"wires":[{"id":"w1","from":"v1:p","to":"r1:a","locked":true},{"id":"w2","from":"r1:b","to":"u1:inn","locked":true},{"id":"w3","from":"r2:a","to":"u1:inn","locked":true},{"id":"w4","from":"r2:b","to":"u1:out","locked":true},{"id":"w5","from":"u1:inp","to":"gnd2:gnd","locked":true},{"id":"w6","from":"v1:n","to":"gnd:gnd","locked":true},{"id":"w7","from":"u1:out","to":"vm1:p","locked":true},{"id":"w8","from":"vm1:n","to":"gnd3:gnd","locked":true}]}]]></text>
+    </startcircuit>
+    <checks>
+      <text><![CDATA[[{"type":"dc_measure","weight":1,"label":"Izlazni napon je −5 V","expectations":[{"node":"vm1","metric":"voltage","expected":-5,"tolerancePct":1}]}]]]></text>
+    </checks>
+    <showanalyzer>1</showanalyzer>
+    <correctfeedback format="html">
+      <text><![CDATA[<p>Tačno.</p>]]></text>
+    </correctfeedback>
+    <partiallycorrectfeedback format="html">
+      <text><![CDATA[<p>Delimično tačno.</p>]]></text>
+    </partiallycorrectfeedback>
+    <incorrectfeedback format="html">
+      <text><![CDATA[<p>Netačno.</p>]]></text>
+    </incorrectfeedback>
+  </question>
+  <question type="electrolab">
+    <name>
+      <text><![CDATA[Neinvertujući pojačavač sa pojačanjem 4]]></text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Podesite R2 tako da naponsko pojačanje neinvertujućeg pojačavača bude 4 (ulaz 0,5 V).</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text><![CDATA[<p>A = 1 + R2 / R1, pa je R2 = 3 kΩ.</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <startcircuit>
+      <text><![CDATA[{"schema":"electrolab-v1","meta":{},"nodes":[{"id":"v1","type":"VOLTAGE_SOURCE","label":"V1","x":40,"y":200,"props":{"voltage":0.5},"locked":true},{"id":"r1","type":"RESISTOR","label":"R1","x":220,"y":80,"props":{"resistance":1000},"locked":true},{"id":"r2","type":"RESISTOR","label":"R2","x":380,"y":0,"props":{"resistance":10000},"locked":false},{"id":"u1","type":"OPAMP","label":"U1","x":380,"y":80,"props":{},"locked":true},{"id":"vm1","type":"VOLTMETER","label":"Vout","x":540,"y":160,"locked":true},{"id":"gnd","type":"GROUND","x":80,"y":260,"locked":true},{"id":"gnd2","type":"GROUND","x":200,"y":140,"locked":true},{"id":"gnd3","type":"GROUND","x":580,"y":220,"locked":true}],"wires":[{"id":"w1","from":"v1:p","to":"u1:inp","locked":true},{"id":"w2","from":"r1:b","to":"u1:inn","locked":true},{"id":"w3","from":"r1:a","to":"gnd2:gnd","locked":true},{"id":"w4","from":"r2:a","to":"u1:inn","locked":true},{"id":"w5","from":"r2:b","to":"u1:out","locked":true},{"id":"w6","from":"v1:n","to":"gnd:gnd","locked":true},{"id":"w7","from":"u1:out","to":"vm1:p","locked":true},{"id":"w8","from":"vm1:n","to":"gnd3:gnd","locked":true}]}]]></text>
+    </startcircuit>
+    <checks>
+      <text><![CDATA[[{"type":"dc_measure","weight":1,"label":"Izlazni napon je 2 V","expectations":[{"node":"vm1","metric":"voltage","expected":2,"tolerancePct":1}]}]]]></text>
+    </checks>
+    <showanalyzer>1</showanalyzer>
+    <correctfeedback format="html">
+      <text><![CDATA[<p>Tačno.</p>]]></text>
+    </correctfeedback>
+    <partiallycorrectfeedback format="html">
+      <text><![CDATA[<p>Delimično tačno.</p>]]></text>
+    </partiallycorrectfeedback>
+    <incorrectfeedback format="html">
+      <text><![CDATA[<p>Netačno.</p>]]></text>
+    </incorrectfeedback>
+  </question>
+  <question type="electrolab">
+    <name>
+      <text><![CDATA[Kolo za sabiranje napona]]></text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Projektujte sabirač tako da važi U<sub>izl</sub> = −(2·U1 + 4·U2). Otpornik povratne sprege je 10 kΩ, U1 = 1 V, U2 = 0,5 V. Izaberite R1 i R2.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text><![CDATA[<p>R1 = R<sub>F</sub> / 2 = 5 kΩ, R2 = R<sub>F</sub> / 4 = 2,5 kΩ, pa je U<sub>izl</sub> = −4 V.</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <startcircuit>
+      <text><![CDATA[{"schema":"electrolab-v1","meta":{},"nodes":[{"id":"v1","type":"VOLTAGE_SOURCE","label":"V1","x":40,"y":40,"props":{"voltage":1},"locked":true},{"id":"v2","type":"VOLTAGE_SOURCE","label":"V2","x":40,"y":180,"props":{"voltage":0.5},"locked":true},{"id":"r1","type":"RESISTOR","label":"R1","x":180,"y":60,"props":{"resistance":10000},"locked":false},{"id":"r2","type":"RESISTOR","label":"R2","x":180,"y":180,"props":{"resistance":5000},"locked":false},{"id":"rf","type":"RESISTOR","label":"Rf","x":380,"y":0,"props":{"resistance":10000},"locked":true},{"id":"u1","type":"OPAMP","label":"U1","x":380,"y":100,"props":{},"locked":true},{"id":"vm1","type":"VOLTMETER","label":"Vout","x":540,"y":180,"locked":true},{"id":"gnd","type":"GROUND","x":80,"y":110,"locked":true},{"id":"gnd2","type":"GROUND","x":360,"y":200,"locked":true},{"id":"gnd3","type":"GROUND","x":580,"y":240,"locked":true}],"wires":[{"id":"w1","from":"v1:p","to":"r1:a","locked":true},{"id":"w2","from":"r1:b","to":"u1:inn","locked":true},{"id":"w3","from":"v2:p","to":"r2:a","locked":true},{"id":"w4","from":"r2:b","to":"u1:inn","locked":true},{"id":"w5","from":"rf:a","to":"u1:inn","locked":true},{"id":"w6","from":"rf:b","to":"u1:out","locked":true},{"id":"w7","from":"u1:inp","to":"gnd2:gnd","locked":true},{"id":"w8","from":"v1:n","to":"gnd:gnd","locked":true},{"id":"w9","from":"v2:n","to":"gnd:gnd","locked":true},{"id":"w10","from":"u1:out","to":"vm1:p","locked":true},{"id":"w11","from":"vm1:n","to":"gnd3:gnd","locked":true}]}]]></text>
+    </startcircuit>
+    <checks>
+      <text><![CDATA[[{"type":"dc_measure","weight":1,"label":"Izlazni napon je −4 V","expectations":[{"node":"vm1","metric":"voltage","expected":-4,"tolerancePct":1}]},{"type":"dc_measure","weight":1,"label":"Težine oba ulaza su tačne","expectations":[{"node":"r1","metric":"current","expected":0.0002,"tolerancePct":2},{"node":"r2","metric":"current","expected":0.0002,"tolerancePct":2}]}]]]></text>
+    </checks>
+    <showanalyzer>1</showanalyzer>
+    <correctfeedback format="html">
+      <text><![CDATA[<p>Tačno.</p>]]></text>
+    </correctfeedback>
+    <partiallycorrectfeedback format="html">
+      <text><![CDATA[<p>Delimično tačno.</p>]]></text>
+    </partiallycorrectfeedback>
+    <incorrectfeedback format="html">
+      <text><![CDATA[<p>Netačno.</p>]]></text>
+    </incorrectfeedback>
+  </question>
+  <question type="electrolab">
+    <name>
+      <text><![CDATA[Jednosmerni režim pojačavača sa zajedničkim emitorom]]></text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Za pojačavač sa razdelnikom u bazi (β = 100) izračunajte struju kolektora, napon na emitorskom otporniku i napon kolektor–emiter. Upišite procene, pa ih uporedite sa merenjem.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text><![CDATA[<p>U<sub>B</sub> određuje razdelnik, U<sub>E</sub> = U<sub>B</sub> − 0,65 V, I<sub>C</sub> ≈ U<sub>E</sub> / R<sub>E</sub>, U<sub>CE</sub> = U − I<sub>C</sub>·(R<sub>C</sub> + R<sub>E</sub>).</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <startcircuit>
+      <text><![CDATA[{"schema":"electrolab-v1","meta":{"predict":[{"id":"q1","label":"Napon kolektor–emiter","metric":"voltage","node":"vm1","unit":"V"},{"id":"q2","label":"Struja kolektora","metric":"current","node":"rc","unit":"A"},{"id":"q3","label":"Napon na R_E","metric":"voltage","node":"re","unit":"V"}]},"nodes":[{"id":"v1","type":"VOLTAGE_SOURCE","label":"Vcc","x":20,"y":140,"props":{"voltage":12},"locked":true},{"id":"r1","type":"RESISTOR","label":"R1","x":120,"y":40,"props":{"resistance":47000},"locked":true},{"id":"r2","type":"RESISTOR","label":"R2","x":120,"y":240,"props":{"resistance":10000},"locked":true},{"id":"rc","type":"RESISTOR","label":"RC","x":340,"y":40,"props":{"resistance":2200},"locked":true},{"id":"q1","type":"NPN","label":"Q1","x":340,"y":130,"props":{"is":7.0e-15,"bf":100,"br":5,"va":0,"temp":27},"locked":true},{"id":"re","type":"RESISTOR","label":"RE","x":340,"y":270,"props":{"resistance":1000},"locked":true},{"id":"vm1","type":"VOLTMETER","label":"Vce","x":500,"y":170,"locked":true},{"id":"gnd","type":"GROUND","x":240,"y":360,"locked":true}],"wires":[{"id":"w1","from":"v1:p","to":"r1:a","locked":true},{"id":"w2","from":"v1:p","to":"rc:a","locked":true},{"id":"w3","from":"r1:b","to":"q1:b","locked":true},{"id":"w4","from":"r2:a","to":"q1:b","locked":true},{"id":"w5","from":"rc:b","to":"q1:c","locked":true},{"id":"w6","from":"q1:e","to":"re:a","locked":true},{"id":"w7","from":"re:b","to":"gnd:gnd","locked":true},{"id":"w8","from":"r2:b","to":"gnd:gnd","locked":true},{"id":"w9","from":"v1:n","to":"gnd:gnd","locked":true},{"id":"w10","from":"q1:c","to":"vm1:p","locked":true},{"id":"w11","from":"q1:e","to":"vm1:n","locked":true}]}]]></text>
+    </startcircuit>
+    <checks>
+      <text><![CDATA[[{"type":"predict","weight":1,"label":"Procene su tačne","items":[{"id":"q1","tolerancePct":10},{"id":"q2","tolerancePct":10},{"id":"q3","tolerancePct":10}],"partial":true}]]]></text>
+    </checks>
+    <showanalyzer>1</showanalyzer>
+    <correctfeedback format="html">
+      <text><![CDATA[<p>Tačno.</p>]]></text>
+    </correctfeedback>
+    <partiallycorrectfeedback format="html">
+      <text><![CDATA[<p>Delimično tačno.</p>]]></text>
+    </partiallycorrectfeedback>
+    <incorrectfeedback format="html">
+      <text><![CDATA[<p>Netačno.</p>]]></text>
+    </incorrectfeedback>
+  </question>
+  <question type="electrolab">
+    <name>
+      <text><![CDATA[Jednostrani usmerač: filtarski kondenzator]]></text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Kondenzator od 100 µF daje preveliku talasnost. Izaberite standardnu vrednost C1 tako da napon na potrošaču neposredno pre trećeg dopunjavanja (t = 43 ms) bude oko 8,9 V: probajte 220 µF, 470 µF i 1000 µF i pratite osciloskop.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text><![CDATA[<p>Talasnost je približno I / (f·C). Traženom naponu odgovara 470 µF.</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <startcircuit>
+      <text><![CDATA[{"schema":"electrolab-v1","meta":{"tran":{"tstop":0.06,"dt":5.0e-5,"method":"be","ic":"zero","probes":["v:w1","v:r1"]}},"nodes":[{"id":"w1","type":"WAVE_SOURCE","label":"G1","x":40,"y":120,"props":{"shape":0,"amplitude":10,"frequency":50},"locked":true},{"id":"d1","type":"DIODE","label":"D1","x":160,"y":40,"props":{"model":"1N4148","is":2.52e-9,"n":1.752,"temp":27,"maxCurrent":0.2},"locked":true},{"id":"c1","type":"CAPACITOR","label":"C1","x":320,"y":120,"props":{"capacitance":0.0001},"locked":false},{"id":"r1","type":"RESISTOR","label":"R1","x":320,"y":200,"props":{"resistance":1000},"locked":true},{"id":"gnd","type":"GROUND","x":200,"y":280,"locked":true}],"wires":[{"id":"w1","from":"w1:p","to":"d1:a","locked":true},{"id":"w2","from":"d1:k","to":"c1:a","locked":true},{"id":"w3","from":"d1:k","to":"r1:a","locked":true},{"id":"w4","from":"c1:b","to":"w1:n","locked":true},{"id":"w5","from":"r1:b","to":"w1:n","locked":true},{"id":"w6","from":"w1:n","to":"gnd:gnd","locked":true}]}]]></text>
+    </startcircuit>
+    <checks>
+      <text><![CDATA[[{"type":"tran_measure","weight":1,"label":"Napon pre dopunjavanja","run":{"tstop":0.06,"dt":5.0e-5,"method":"be","ic":"zero"},"expectations":[{"signal":"v:r1","measure":"at","expected":8.8972,"tolerancePct":2,"time":0.043}]}]]]></text>
+    </checks>
+    <showanalyzer>1</showanalyzer>
+    <correctfeedback format="html">
+      <text><![CDATA[<p>Tačno.</p>]]></text>
+    </correctfeedback>
+    <partiallycorrectfeedback format="html">
+      <text><![CDATA[<p>Delimično tačno.</p>]]></text>
+    </partiallycorrectfeedback>
+    <incorrectfeedback format="html">
+      <text><![CDATA[<p>Netačno.</p>]]></text>
+    </incorrectfeedback>
+  </question>
+  <question type="electrolab">
+    <name>
+      <text><![CDATA[Grecov spoj: neispravna dioda]]></text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Ispravljač u Grecovom spoju ima veću talasnost nego što treba. Posmatrajte napone na osciloskopu, pronađite neispravnu diodu i navedite vrstu kvara.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text><![CDATA[<p>Dioda D2 je u prekidu, pa se ispravlja samo jedna poluperioda.</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <startcircuit>
+      <text><![CDATA[{"schema":"electrolab-v1","meta":{"tran":{"tstop":0.04,"dt":5.0e-5,"method":"be","ic":"zero","probes":["v:w1","v:r1"]},"diagnose":{"parts":["d1","d2","d3","d4"]}},"nodes":[{"id":"w1","type":"WAVE_SOURCE","label":"G1","x":160,"y":180,"props":{"shape":0,"amplitude":12,"frequency":50},"locked":true},{"id":"d1","type":"DIODE","label":"D1","x":300,"y":60,"props":{"model":"1N4148","is":2.52e-9,"n":1.752,"temp":27,"maxCurrent":0.2},"locked":true},{"id":"d2","type":"DIODE","label":"D2","x":300,"y":300,"props":{"model":"1N4148","is":2.52e-9,"n":1.752,"temp":27,"maxCurrent":0.2},"locked":true,"fault":{"kind":"open"}},{"id":"d3","type":"DIODE","label":"D3","x":20,"y":100,"props":{"model":"1N4148","is":2.52e-9,"n":1.752,"temp":27,"maxCurrent":0.2},"locked":true},{"id":"d4","type":"DIODE","label":"D4","x":20,"y":260,"props":{"model":"1N4148","is":2.52e-9,"n":1.752,"temp":27,"maxCurrent":0.2},"locked":true},{"id":"c1","type":"CAPACITOR","label":"C1","x":460,"y":140,"props":{"capacitance":0.0002},"locked":true},{"id":"r1","type":"RESISTOR","label":"R1","x":460,"y":240,"props":{"resistance":470},"locked":true},{"id":"gnd","type":"GROUND","x":300,"y":400,"locked":true}],"wires":[{"id":"w1","from":"w1:p","to":"d1:a","locked":true},{"id":"w2","from":"w1:n","to":"d2:a","locked":true},{"id":"w3","from":"d1:k","to":"c1:a","locked":true},{"id":"w4","from":"d2:k","to":"c1:a","locked":true},{"id":"w5","from":"c1:a","to":"r1:a","locked":true},{"id":"w6","from":"gnd:gnd","to":"d3:a","locked":true},{"id":"w7","from":"gnd:gnd","to":"d4:a","locked":true},{"id":"w8","from":"d3:k","to":"w1:p","locked":true},{"id":"w9","from":"d4:k","to":"w1:n","locked":true},{"id":"w10","from":"c1:b","to":"gnd:gnd","locked":true},{"id":"w11","from":"r1:b","to":"gnd:gnd","locked":true}]}]]></text>
+    </startcircuit>
+    <checks>
+      <text><![CDATA[[{"type":"diagnose","weight":1,"label":"Neispravan deo i vrsta kvara","partial":true}]]]></text>
+    </checks>
+    <showanalyzer>1</showanalyzer>
+    <correctfeedback format="html">
+      <text><![CDATA[<p>Tačno.</p>]]></text>
+    </correctfeedback>
+    <partiallycorrectfeedback format="html">
+      <text><![CDATA[<p>Delimično tačno.</p>]]></text>
+    </partiallycorrectfeedback>
+    <incorrectfeedback format="html">
+      <text><![CDATA[<p>Netačno.</p>]]></text>
+    </incorrectfeedback>
+  </question>
+  <question type="electrolab">
+    <name>
+      <text><![CDATA[Integrisani stabilizator 7805: oblast regulacije]]></text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Snimite zavisnost izlaznog od ulaznog napona stabilizatora 7805: za ulazne napone 5 V, 6 V, 7 V, 9 V i 12 V zabeležite tačke u tabelu. Od kog ulaznog napona stabilizator reguliše?</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text><![CDATA[<p>Izlaz je 5 V tek kada je ulaz za pad napona (oko 2 V) veći od izlaza, dakle od oko 7 V.</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <startcircuit>
+      <text><![CDATA[{"schema":"electrolab-v1","meta":{"table":{"columns":["v:v1","v:vm1"],"rows":[]}},"nodes":[{"id":"v1","type":"VOLTAGE_SOURCE","label":"Vin","x":40,"y":140,"props":{"voltage":12},"locked":false},{"id":"u1","type":"REGULATOR","label":"7805","x":200,"y":40,"props":{"model":"7805","vout":5,"vdrop":2,"iq":0.005,"ilim":1.5},"locked":true},{"id":"rl","type":"RESISTOR","label":"RL","x":360,"y":140,"props":{"resistance":100},"locked":true},{"id":"vm1","type":"VOLTMETER","label":"Vout","x":480,"y":140,"locked":true},{"id":"am1","type":"AMMETER","label":"Iin","x":100,"y":40,"props":{},"locked":true},{"id":"gnd","type":"GROUND","x":220,"y":240,"locked":true}],"wires":[{"id":"w1","from":"v1:p","to":"am1:p","locked":true},{"id":"w2","from":"am1:n","to":"u1:in","locked":true},{"id":"w3","from":"u1:out","to":"rl:a","locked":true},{"id":"w4","from":"rl:b","to":"gnd:gnd","locked":true},{"id":"w5","from":"u1:gnd","to":"gnd:gnd","locked":true},{"id":"w6","from":"v1:n","to":"gnd:gnd","locked":true},{"id":"w7","from":"vm1:p","to":"rl:a","locked":true},{"id":"w8","from":"vm1:n","to":"rl:b","locked":true}]}]]></text>
+    </startcircuit>
+    <checks>
+      <text><![CDATA[[{"type":"table","weight":1,"label":"Tabela merenja","columns":["v:v1","v:vm1"],"points":[{"set":{"v1":5}},{"set":{"v1":6}},{"set":{"v1":7}},{"set":{"v1":9}},{"set":{"v1":12}}],"tolerancePct":3,"partial":true}]]]></text>
+    </checks>
+    <showanalyzer>1</showanalyzer>
+    <correctfeedback format="html">
+      <text><![CDATA[<p>Tačno.</p>]]></text>
+    </correctfeedback>
+    <partiallycorrectfeedback format="html">
+      <text><![CDATA[<p>Delimično tačno.</p>]]></text>
+    </partiallycorrectfeedback>
+    <incorrectfeedback format="html">
+      <text><![CDATA[<p>Netačno.</p>]]></text>
+    </incorrectfeedback>
+  </question>
+  <question type="electrolab">
+    <name>
+      <text><![CDATA[Pojačavač sa zajedničkim emitorom: malo pojačanje]]></text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Jednosmerni režim pojačavača je ispravan, ali je naizmenično pojačanje veoma malo. Pronađite neispravan deo i vrstu kvara.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text><![CDATA[<p>Kondenzator C<sub>E</sub> je u prekidu: otpornik u emitoru više nije premošćen za naizmenični signal.</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <startcircuit>
+      <text><![CDATA[{"schema":"electrolab-v1","meta":{"tran":{"tstop":0.004,"dt":5.0e-6,"method":"be","ic":"dc","probes":["v:vs","v:rl"]},"ac":{"frequency":1000,"out":"v:rl","phasors":["v:vs","v:rl"],"fstart":10,"fstop":1000000,"perDecade":20},"diagnose":{"parts":["r1","rc","re","ce"]}},"nodes":[{"id":"vcc","type":"VOLTAGE_SOURCE","label":"Vcc","x":40,"y":140,"props":{"voltage":12},"locked":true},{"id":"r1","type":"RESISTOR","label":"R1","x":160,"y":20,"props":{"resistance":47000},"locked":true},{"id":"rc","type":"RESISTOR","label":"Rc","x":380,"y":20,"props":{"resistance":2200},"locked":true},{"id":"r2","type":"RESISTOR","label":"R2","x":160,"y":220,"props":{"resistance":10000},"locked":true},{"id":"q1","type":"NPN","label":"Q1","x":320,"y":140,"props":{"model":"BC547","is":7.0e-15,"bf":300,"br":5,"va":80,"temp":27},"locked":true},{"id":"re","type":"RESISTOR","label":"Re","x":360,"y":280,"props":{"resistance":470},"locked":true},{"id":"ce","type":"CAPACITOR","label":"Ce","x":300,"y":360,"props":{"capacitance":0.0001},"locked":true,"fault":{"kind":"open"}},{"id":"ci","type":"CAPACITOR","label":"Ci","x":120,"y":120,"props":{"capacitance":1.0e-5},"locked":true},{"id":"co","type":"CAPACITOR","label":"Co","x":480,"y":120,"props":{"capacitance":1.0e-5},"locked":true},{"id":"rl","type":"RESISTOR","label":"RL","x":600,"y":160,"props":{"resistance":10000},"locked":true},{"id":"vs","type":"WAVE_SOURCE","label":"Vs","x":40,"y":300,"props":{"shape":0,"amplitude":0.01,"frequency":1000},"locked":true},{"id":"gnd","type":"GROUND","x":80,"y":200,"locked":true},{"id":"gnd2","type":"GROUND","x":240,"y":280,"locked":true},{"id":"gnd3","type":"GROUND","x":420,"y":420,"locked":true},{"id":"gnd4","type":"GROUND","x":640,"y":240,"locked":true},{"id":"gnd5","type":"GROUND","x":80,"y":360,"locked":true}],"wires":[{"id":"w1","from":"vcc:p","to":"r1:a","locked":true},{"id":"w2","from":"vcc:p","to":"rc:a","locked":true},{"id":"w3","from":"r1:b","to":"q1:b","locked":true},{"id":"w4","from":"r1:b","to":"r2:a","locked":true},{"id":"w5","from":"r2:b","to":"gnd2:gnd","locked":true},{"id":"w6","from":"rc:b","to":"q1:c","locked":true},{"id":"w7","from":"q1:e","to":"re:a","locked":true},{"id":"w8","from":"re:b","to":"gnd3:gnd","locked":true},{"id":"w9","from":"q1:e","to":"ce:a","locked":true},{"id":"w10","from":"ce:b","to":"gnd3:gnd","locked":true},{"id":"w11","from":"vcc:n","to":"gnd:gnd","locked":true},{"id":"w12","from":"vs:p","to":"ci:a","locked":true},{"id":"w13","from":"ci:b","to":"q1:b","locked":true},{"id":"w14","from":"vs:n","to":"gnd5:gnd","locked":true},{"id":"w15","from":"q1:c","to":"co:a","locked":true},{"id":"w16","from":"co:b","to":"rl:a","locked":true},{"id":"w17","from":"rl:b","to":"gnd4:gnd","locked":true}]}]]></text>
+    </startcircuit>
+    <checks>
+      <text><![CDATA[[{"type":"diagnose","weight":1,"label":"Neispravan deo i vrsta kvara","partial":true}]]]></text>
+    </checks>
+    <showanalyzer>1</showanalyzer>
+    <correctfeedback format="html">
+      <text><![CDATA[<p>Tačno.</p>]]></text>
+    </correctfeedback>
+    <partiallycorrectfeedback format="html">
+      <text><![CDATA[<p>Delimično tačno.</p>]]></text>
+    </partiallycorrectfeedback>
+    <incorrectfeedback format="html">
+      <text><![CDATA[<p>Netačno.</p>]]></text>
+    </incorrectfeedback>
+  </question>
+</quiz>

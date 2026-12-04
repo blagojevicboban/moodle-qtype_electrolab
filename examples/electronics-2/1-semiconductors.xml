@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<quiz>
+  <question type="category">
+    <category>
+      <text>$course$/top/ElectroLab/Elektronika II/1 Poluprovodničke komponente</text>
+    </category>
+  </question>
+  <question type="electrolab">
+    <name>
+      <text><![CDATA[Dioda: napon i struja u propusnom smeru]]></text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Silicijumska dioda 1N4148 vezana je redno sa otpornikom od 330 Ω na izvor od 5 V. Pre merenja procenite napon na diodi i struju kroz nju, pa upišite procene.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text><![CDATA[<p>Napon propusno polarisane silicijumske diode je oko 0,7 V, a struja je (U − U<sub>D</sub>) / R.</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <startcircuit>
+      <text><![CDATA[{"schema":"electrolab-v1","meta":{"predict":[{"id":"q1","label":"Napon na diodi","metric":"voltage","node":"vm1","unit":"V"},{"id":"q2","label":"Struja diode","metric":"current","node":"d1","unit":"A"}]},"nodes":[{"id":"v1","type":"VOLTAGE_SOURCE","label":"V1","x":40,"y":120,"props":{"voltage":5},"locked":true},{"id":"r1","type":"RESISTOR","label":"R1","x":160,"y":40,"props":{"resistance":330},"locked":true},{"id":"d1","type":"DIODE","label":"D1","x":300,"y":40,"props":{"model":"1N4148","is":2.52e-9,"n":1.752,"temp":27,"maxCurrent":0.2},"locked":true},{"id":"vm1","type":"VOLTMETER","label":"Vf","x":310,"y":140,"locked":true},{"id":"gnd","type":"GROUND","x":180,"y":200,"locked":true}],"wires":[{"id":"w1","from":"v1:p","to":"r1:a","locked":true},{"id":"w2","from":"r1:b","to":"d1:a","locked":true},{"id":"w3","from":"d1:k","to":"v1:n","locked":true},{"id":"w4","from":"v1:n","to":"gnd:gnd","locked":true},{"id":"w5","from":"d1:a","to":"vm1:p","locked":true},{"id":"w6","from":"d1:k","to":"vm1:n","locked":true}]}]]></text>
+    </startcircuit>
+    <checks>
+      <text><![CDATA[[{"type":"predict","weight":1,"label":"Procene su tačne","items":[{"id":"q1","tolerancePct":10},{"id":"q2","tolerancePct":10}],"partial":true}]]]></text>
+    </checks>
+    <showanalyzer>1</showanalyzer>
+    <correctfeedback format="html">
+      <text><![CDATA[<p>Tačno.</p>]]></text>
+    </correctfeedback>
+    <partiallycorrectfeedback format="html">
+      <text><![CDATA[<p>Delimično tačno.</p>]]></text>
+    </partiallycorrectfeedback>
+    <incorrectfeedback format="html">
+      <text><![CDATA[<p>Netačno.</p>]]></text>
+    </incorrectfeedback>
+  </question>
+  <question type="electrolab">
+    <name>
+      <text><![CDATA[Zener stabilizator: izbor predotpornika]]></text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Napon na potrošaču od 1 kΩ treba da bude stabilisan na naponu Zener diode (5,1 V), a ulazni napon je 12 V. Sa postojećim predotpornikom R1 stabilizator ne radi. Izaberite R1 tako da napon na potrošaču bude 5,1 V i da Zener dioda ne bude preopterećena: struja kroz R1 treba da bude između 9 mA i 20 mA.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text><![CDATA[<p>Struja kroz R1 mora biti veća od struje potrošača (5,1 mA) da bi kroz Zener diodu tekla struja. Na primer R1 = 470 Ω.</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <startcircuit>
+      <text><![CDATA[{"schema":"electrolab-v1","meta":{},"nodes":[{"id":"v1","type":"VOLTAGE_SOURCE","label":"V1","x":40,"y":120,"props":{"voltage":12},"locked":true},{"id":"r1","type":"RESISTOR","label":"R1","x":160,"y":40,"props":{"resistance":2200},"locked":false},{"id":"z1","type":"ZENER","label":"DZ1","x":300,"y":120,"props":{"model":"BZX55 5V1","is":2.52e-9,"n":1.752,"temp":27,"vz":5.1,"izt":0.005,"maxPower":0.5},"locked":true},{"id":"rl","type":"RESISTOR","label":"RL","x":440,"y":120,"props":{"resistance":1000},"locked":true},{"id":"vm1","type":"VOLTMETER","label":"Vout","x":440,"y":40,"locked":true},{"id":"gnd","type":"GROUND","x":300,"y":220,"locked":true}],"wires":[{"id":"w1","from":"v1:p","to":"r1:a","locked":true},{"id":"w2","from":"r1:b","to":"z1:k","locked":true},{"id":"w3","from":"z1:a","to":"v1:n","locked":true},{"id":"w4","from":"v1:n","to":"gnd:gnd","locked":true},{"id":"w5","from":"r1:b","to":"rl:a","locked":true},{"id":"w6","from":"rl:b","to":"z1:a","locked":true},{"id":"w7","from":"rl:a","to":"vm1:p","locked":true},{"id":"w8","from":"rl:b","to":"vm1:n","locked":true}]}]]></text>
+    </startcircuit>
+    <checks>
+      <text><![CDATA[[{"type":"dc_measure","weight":1,"label":"Napon na potrošaču je 5,1 V","expectations":[{"node":"vm1","metric":"voltage","expected":5.1,"tolerancePct":2}]},{"type":"dc_measure","weight":1,"label":"Struja kroz R1 je u dozvoljenim granicama","expectations":[{"node":"r1","metric":"current","expected":0.0147,"tolerancePct":40}]}]]]></text>
+    </checks>
+    <showanalyzer>1</showanalyzer>
+    <correctfeedback format="html">
+      <text><![CDATA[<p>Tačno.</p>]]></text>
+    </correctfeedback>
+    <partiallycorrectfeedback format="html">
+      <text><![CDATA[<p>Delimično tačno.</p>]]></text>
+    </partiallycorrectfeedback>
+    <incorrectfeedback format="html">
+      <text><![CDATA[<p>Netačno.</p>]]></text>
+    </incorrectfeedback>
+  </question>
+  <question type="electrolab">
+    <name>
+      <text><![CDATA[LED: otpornik za zadatu struju]]></text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Crvena LED (napon praga 2 V, dinamička otpornost 20 Ω) napaja se iz izvora od 5 V. Izaberite otpornik R1 tako da kroz LED teče 15 mA.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text><![CDATA[<p>R1 = (5 V − 2 V) / 15 mA − 20 Ω = 180 Ω.</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <startcircuit>
+      <text><![CDATA[{"schema":"electrolab-v1","meta":{},"nodes":[{"id":"v1","type":"VOLTAGE_SOURCE","label":"V1","x":40,"y":120,"props":{"voltage":5},"locked":true},{"id":"s1","type":"SWITCH","label":"S1","x":140,"y":40,"props":{"closed":1},"locked":false},{"id":"r1","type":"RESISTOR","label":"R1","x":260,"y":40,"props":{"resistance":1000},"locked":false},{"id":"d1","type":"LED","label":"LED1","x":380,"y":40,"props":{"vf":2,"rOn":20,"maxCurrent":0.03},"locked":true},{"id":"am1","type":"AMMETER","label":"I","x":380,"y":140,"locked":true},{"id":"gnd","type":"GROUND","x":200,"y":200,"locked":true}],"wires":[{"id":"w1","from":"v1:p","to":"s1:a","locked":true},{"id":"w2","from":"s1:b","to":"r1:a","locked":true},{"id":"w3","from":"r1:b","to":"d1:a","locked":true},{"id":"w4","from":"d1:k","to":"am1:p","locked":true},{"id":"w5","from":"am1:n","to":"v1:n","locked":true},{"id":"w6","from":"v1:n","to":"gnd:gnd","locked":true}]}]]></text>
+    </startcircuit>
+    <checks>
+      <text><![CDATA[[{"type":"dc_measure","weight":1,"label":"Struja kroz LED je 15 mA","expectations":[{"node":"am1","metric":"current","expected":0.015,"tolerancePct":3}]}]]]></text>
+    </checks>
+    <showanalyzer>1</showanalyzer>
+    <correctfeedback format="html">
+      <text><![CDATA[<p>Tačno.</p>]]></text>
+    </correctfeedback>
+    <partiallycorrectfeedback format="html">
+      <text><![CDATA[<p>Delimično tačno.</p>]]></text>
+    </partiallycorrectfeedback>
+    <incorrectfeedback format="html">
+      <text><![CDATA[<p>Netačno.</p>]]></text>
+    </incorrectfeedback>
+  </question>
+  <question type="electrolab">
+    <name>
+      <text><![CDATA[Snimanje karakteristike diode]]></text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Snimite karakteristiku usmeračke diode 1N4007: postavljajte napon izvora na 0,5 V, 1 V, 2 V, 3 V i 5 V i svaki put zabeležite tačku u tabelu merenja (napon na diodi i struju diode).</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text><![CDATA[<p>Napon na diodi raste vrlo sporo (logaritamski) dok struja raste skoro linearno sa naponom izvora.</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <startcircuit>
+      <text><![CDATA[{"schema":"electrolab-v1","meta":{"dcsweep":{"source":"v1","start":0,"stop":5,"step":0.05,"x":"v:d1","y":["i:d1"],"logy":true},"table":{"columns":["v:d1","i:d1"],"rows":[]}},"nodes":[{"id":"v1","type":"VOLTAGE_SOURCE","label":"V1","x":40,"y":140,"props":{"voltage":0},"locked":false},{"id":"r1","type":"RESISTOR","label":"R1","x":180,"y":40,"props":{"resistance":100},"locked":true},{"id":"d1","type":"DIODE","label":"D1","x":320,"y":40,"props":{"model":"1N4007","is":7.02e-9,"n":1.8,"temp":27,"maxCurrent":1},"locked":true},{"id":"gnd","type":"GROUND","x":80,"y":220,"locked":true}],"wires":[{"id":"w1","from":"v1:p","to":"r1:a","locked":true},{"id":"w2","from":"r1:b","to":"d1:a","locked":true},{"id":"w3","from":"d1:k","to":"v1:n","locked":true},{"id":"w4","from":"v1:n","to":"gnd:gnd","locked":true}]}]]></text>
+    </startcircuit>
+    <checks>
+      <text><![CDATA[[{"type":"table","weight":1,"label":"Tabela merenja","columns":["v:d1","i:d1"],"points":[{"set":{"v1":0.5}},{"set":{"v1":1}},{"set":{"v1":2}},{"set":{"v1":3}},{"set":{"v1":5}}],"tolerancePct":3,"partial":true}]]]></text>
+    </checks>
+    <showanalyzer>1</showanalyzer>
+    <correctfeedback format="html">
+      <text><![CDATA[<p>Tačno.</p>]]></text>
+    </correctfeedback>
+    <partiallycorrectfeedback format="html">
+      <text><![CDATA[<p>Delimično tačno.</p>]]></text>
+    </partiallycorrectfeedback>
+    <incorrectfeedback format="html">
+      <text><![CDATA[<p>Netačno.</p>]]></text>
+    </incorrectfeedback>
+  </question>
+  <question type="electrolab">
+    <name>
+      <text><![CDATA[Zener dioda: radna tačka na inverznoj karakteristici]]></text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Pri naponu izvora od 15 V struja kroz Zener diodu BZX55 5V1 treba da bude 20 mA. Izaberite otpornik R1.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text><![CDATA[<p>R1 ≈ (15 V − 5,1 V) / 20 mA ≈ 490 Ω.</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <startcircuit>
+      <text><![CDATA[{"schema":"electrolab-v1","meta":{"dcsweep":{"source":"v1","start":0,"stop":15,"step":0.1,"x":"n:z1:k","y":["i:r1"]}},"nodes":[{"id":"v1","type":"VOLTAGE_SOURCE","label":"V1","x":40,"y":140,"props":{"voltage":12},"locked":true},{"id":"r1","type":"RESISTOR","label":"R1","x":180,"y":40,"props":{"resistance":220},"locked":false},{"id":"z1","type":"ZENER","label":"DZ","x":320,"y":120,"props":{"model":"BZX55 5V1","is":2.52e-9,"n":1.752,"temp":27,"vz":5.1,"izt":0.005,"maxPower":0.5},"locked":true},{"id":"gnd","type":"GROUND","x":80,"y":220,"locked":true}],"wires":[{"id":"w1","from":"v1:p","to":"r1:a","locked":true},{"id":"w2","from":"r1:b","to":"z1:k","locked":true},{"id":"w3","from":"z1:a","to":"v1:n","locked":true},{"id":"w4","from":"v1:n","to":"gnd:gnd","locked":true}]}]]></text>
+    </startcircuit>
+    <checks>
+      <text><![CDATA[[{"type":"dc_sweep_measure","weight":1,"label":"Struja pri 15 V je 20 mA","run":{"source":"v1","start":0,"stop":15,"step":0.1},"expectations":[{"signal":"i:r1","measure":"at","at":15,"expected":0.020057,"tolerancePct":3}],"partial":true}]]]></text>
+    </checks>
+    <showanalyzer>1</showanalyzer>
+    <correctfeedback format="html">
+      <text><![CDATA[<p>Tačno.</p>]]></text>
+    </correctfeedback>
+    <partiallycorrectfeedback format="html">
+      <text><![CDATA[<p>Delimično tačno.</p>]]></text>
+    </partiallycorrectfeedback>
+    <incorrectfeedback format="html">
+      <text><![CDATA[<p>Netačno.</p>]]></text>
+    </incorrectfeedback>
+  </question>
+  <question type="electrolab">
+    <name>
+      <text><![CDATA[Bipolarni tranzistor: radna tačka u aktivnoj oblasti]]></text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Tranzistor (β = 100) polarisan je stalnom strujom baze. Sa R<sub>B</sub> = 100 kΩ je u zasićenju. Izaberite R<sub>B</sub> tako da napon kolektor–emitor bude oko 5 V.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text><![CDATA[<p>I<sub>C</sub> = 5 V / 4,7 kΩ ≈ 1,06 mA, I<sub>B</sub> = I<sub>C</sub> / β, R<sub>B</sub> = (10 V − 0,65 V) / I<sub>B</sub> ≈ 880 kΩ.</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <startcircuit>
+      <text><![CDATA[{"schema":"electrolab-v1","meta":{},"nodes":[{"id":"v1","type":"VOLTAGE_SOURCE","label":"Vcc","x":40,"y":160,"props":{"voltage":10},"locked":true},{"id":"rb","type":"RESISTOR","label":"RB","x":140,"y":80,"props":{"resistance":100000},"locked":false},{"id":"rc","type":"RESISTOR","label":"RC","x":260,"y":40,"props":{"resistance":4700},"locked":true},{"id":"q1","type":"NPN","label":"Q1","x":300,"y":120,"props":{"is":7.0e-15,"bf":100,"br":5,"va":0,"temp":27},"locked":true},{"id":"vm1","type":"VOLTMETER","label":"Vce","x":440,"y":140,"locked":true},{"id":"gnd","type":"GROUND","x":200,"y":300,"locked":true}],"wires":[{"id":"w1","from":"v1:p","to":"rb:a","locked":true},{"id":"w2","from":"v1:p","to":"rc:a","locked":true},{"id":"w3","from":"rb:b","to":"q1:b","locked":true},{"id":"w4","from":"rc:b","to":"q1:c","locked":true},{"id":"w5","from":"q1:e","to":"gnd:gnd","locked":true},{"id":"w6","from":"v1:n","to":"gnd:gnd","locked":true},{"id":"w7","from":"q1:c","to":"vm1:p","locked":true},{"id":"w8","from":"q1:e","to":"vm1:n","locked":true}]}]]></text>
+    </startcircuit>
+    <checks>
+      <text><![CDATA[[{"type":"dc_measure","weight":1,"label":"U_CE je oko 5 V","expectations":[{"node":"vm1","metric":"voltage","expected":5,"tolerancePct":10}]},{"type":"dc_measure","weight":1,"label":"Tranzistor je u aktivnoj oblasti","expectations":[{"node":"q1","metric":"region","expected":"active"}]}]]]></text>
+    </checks>
+    <showanalyzer>1</showanalyzer>
+    <correctfeedback format="html">
+      <text><![CDATA[<p>Tačno.</p>]]></text>
+    </correctfeedback>
+    <partiallycorrectfeedback format="html">
+      <text><![CDATA[<p>Delimično tačno.</p>]]></text>
+    </partiallycorrectfeedback>
+    <incorrectfeedback format="html">
+      <text><![CDATA[<p>Netačno.</p>]]></text>
+    </incorrectfeedback>
+  </question>
+  <question type="electrolab">
+    <name>
+      <text><![CDATA[Provera tranzistora multimetrom]]></text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Multimetrom u režimu za test diode proverite tranzistor: merite spojeve baza–emiter, baza–kolektor i kolektor–emiter u oba smera (prevežite ispitivače). Zatim navedite kvar.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text><![CDATA[<p>Između kolektora i emitora očitava se približno 0 V u oba smera: spoj C–E je u kratkom spoju.</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <startcircuit>
+      <text><![CDATA[{"schema":"electrolab-v1","meta":{"diagnose":{"parts":["q1"]}},"nodes":[{"id":"om1","type":"OHMMETER","label":"DMM","x":80,"y":160,"props":{"mode":1},"locked":true},{"id":"q1","type":"NPN","label":"Q1","x":300,"y":140,"props":{"model":"BC547","is":7.0e-15,"bf":300,"br":5,"va":80,"temp":27},"fault":{"kind":"short","pin":"c","pin2":"e"},"locked":true},{"id":"gnd","type":"GROUND","x":340,"y":300,"locked":true}],"wires":[{"id":"w1","from":"om1:p","to":"q1:b","locked":true},{"id":"w2","from":"om1:n","to":"q1:e","locked":true},{"id":"w3","from":"q1:e","to":"gnd:gnd","locked":true}]}]]></text>
+    </startcircuit>
+    <checks>
+      <text><![CDATA[[{"type":"diagnose","weight":1,"label":"Neispravan deo i vrsta kvara","partial":false}]]]></text>
+    </checks>
+    <showanalyzer>1</showanalyzer>
+    <correctfeedback format="html">
+      <text><![CDATA[<p>Tačno.</p>]]></text>
+    </correctfeedback>
+    <partiallycorrectfeedback format="html">
+      <text><![CDATA[<p>Delimično tačno.</p>]]></text>
+    </partiallycorrectfeedback>
+    <incorrectfeedback format="html">
+      <text><![CDATA[<p>Netačno.</p>]]></text>
+    </incorrectfeedback>
+  </question>
+  <question type="electrolab">
+    <name>
+      <text><![CDATA[Tiristor: okidanje gejtom i samoodržanje]]></text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Kratak impuls na gejtu (od 1 ms do 2 ms) treba da uključi tiristor, koji zatim ostaje uključen sve dok se u trenutku 6 ms ne prekine anodno kolo. Sa postojećim otpornikom u gejtu tiristor se ne uključuje. Izaberite R<sub>G</sub>.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text><![CDATA[<p>Struja gejta mora biti veća od struje okidanja (0,2 mA), na primer R<sub>G</sub> = 2,2 kΩ. Posle impulsa tiristor provodi dok struja ne padne ispod struje držanja.</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <startcircuit>
+      <text><![CDATA[{"schema":"electrolab-v1","meta":{"tran":{"tstop":0.008,"dt":1.0e-5,"method":"be","ic":"zero","probes":["v:t1","i:l1"]}},"nodes":[{"id":"v1","type":"VOLTAGE_SOURCE","label":"V1","x":40,"y":160,"props":{"voltage":12},"locked":true},{"id":"s1","type":"SWITCH_TIMED","label":"S1","x":140,"y":40,"props":{"closed":1,"t1":0.006,"t2":-1},"locked":true},{"id":"l1","type":"LAMP","label":"L1","x":280,"y":40,"props":{"resistance":120,"ratedPower":1.2},"locked":true},{"id":"t1","type":"SCR","label":"T1","x":420,"y":120,"props":{"model":"C106D","igt":0.0002,"ih":0.003,"vbo":400,"vt":1.2,"ron":0.1,"vgt":0.7,"rg":50},"locked":true},{"id":"s2","type":"SWITCH_TIMED","label":"S2","x":140,"y":200,"props":{"closed":0,"t1":0.001,"t2":0.002},"locked":true},{"id":"rg","type":"RESISTOR","label":"RG","x":280,"y":200,"props":{"resistance":1000000},"locked":false},{"id":"gnd","type":"GROUND","x":60,"y":300,"locked":true},{"id":"gnd2","type":"GROUND","x":520,"y":300,"locked":true}],"wires":[{"id":"w1","from":"v1:p","to":"s1:a","locked":true},{"id":"w2","from":"s1:b","to":"l1:a","locked":true},{"id":"w3","from":"l1:b","to":"t1:a","locked":true},{"id":"w4","from":"t1:k","to":"gnd2:gnd","locked":true},{"id":"w5","from":"v1:p","to":"s2:a","locked":true},{"id":"w6","from":"s2:b","to":"rg:a","locked":true},{"id":"w7","from":"rg:b","to":"t1:g","locked":true},{"id":"w8","from":"v1:n","to":"gnd:gnd","locked":true}]}]]></text>
+    </startcircuit>
+    <checks>
+      <text><![CDATA[[{"type":"tran_measure","weight":1,"label":"Sijalica svetli posle impulsa i gasi se posle prekida","run":{"tstop":0.008,"dt":1.0e-5,"method":"be","ic":"zero"},"expectations":[{"signal":"i:l1","measure":"at","expected":0.089924,"tolerancePct":5,"time":0.004},{"signal":"i:l1","measure":"at","expected":0,"tolerance":0.001,"time":0.0075}]}]]]></text>
+    </checks>
+    <showanalyzer>1</showanalyzer>
+    <correctfeedback format="html">
+      <text><![CDATA[<p>Tačno.</p>]]></text>
+    </correctfeedback>
+    <partiallycorrectfeedback format="html">
+      <text><![CDATA[<p>Delimično tačno.</p>]]></text>
+    </partiallycorrectfeedback>
+    <incorrectfeedback format="html">
+      <text><![CDATA[<p>Netačno.</p>]]></text>
+    </incorrectfeedback>
+  </question>
+</quiz>

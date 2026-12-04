@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<quiz>
+  <question type="category">
+    <category>
+      <text>$course$/top/ElectroLab/Elektronika II/3 Uvod u digitalnu elektroniku</text>
+    </category>
+  </question>
+  <question type="electrolab">
+    <name>
+      <text><![CDATA[CMOS NI kolo: tablica istinitosti merenjem]]></text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Za CMOS NI kolo izmerite izlazni napon za sve četiri kombinacije položaja preklopnika SA i SB i svaku zabeležite u tabelu merenja.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text><![CDATA[<p>Izlaz je na niskom nivou samo kada su oba ulaza na visokom.</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <startcircuit>
+      <text><![CDATA[{"schema":"electrolab-v1","meta":{"table":{"columns":["v:vm1"],"rows":[]}},"nodes":[{"id":"v1","type":"VOLTAGE_SOURCE","label":"Vdd","x":20,"y":40,"props":{"voltage":5},"locked":true},{"id":"sa","type":"SWITCH_SPDT","label":"A","x":140,"y":180,"props":{"pos":1},"locked":true},{"id":"sb","type":"SWITCH_SPDT","label":"B","x":140,"y":320,"props":{"pos":0},"locked":true},{"id":"mp1","type":"PMOS","label":"P1","x":320,"y":40,"props":{"vth":1,"k":0.002,"lambda":0},"locked":true},{"id":"mp2","type":"PMOS","label":"P2","x":460,"y":40,"props":{"vth":1,"k":0.002,"lambda":0},"locked":true},{"id":"mn1","type":"NMOS","label":"N1","x":320,"y":240,"props":{"vth":1,"k":0.002,"lambda":0},"locked":true},{"id":"mn2","type":"NMOS","label":"N2","x":320,"y":360,"props":{"vth":1,"k":0.002,"lambda":0},"locked":true},{"id":"rl","type":"RESISTOR","label":"RL","x":580,"y":240,"props":{"resistance":1000000},"locked":true},{"id":"vm1","type":"VOLTMETER","label":"Y","x":580,"y":160,"locked":true},{"id":"gnd","type":"GROUND","x":40,"y":120,"locked":true},{"id":"gnd2","type":"GROUND","x":340,"y":480,"locked":true}],"wires":[{"id":"w1","from":"v1:n","to":"gnd:gnd","locked":true},{"id":"w2","from":"sa:b","to":"v1:p","locked":true},{"id":"w3","from":"sb:b","to":"v1:p","locked":true},{"id":"w4","from":"sa:a","to":"gnd2:gnd","locked":true},{"id":"w5","from":"sb:a","to":"gnd2:gnd","locked":true},{"id":"w6","from":"sa:c","to":"mp1:g","locked":true},{"id":"w7","from":"sa:c","to":"mn1:g","locked":true},{"id":"w8","from":"sb:c","to":"mp2:g","locked":true},{"id":"w9","from":"sb:c","to":"mn2:g","locked":true},{"id":"w10","from":"mp1:s","to":"v1:p","locked":true},{"id":"w11","from":"rl:b","to":"gnd2:gnd","locked":true},{"id":"w12","from":"vm1:n","to":"gnd2:gnd","locked":true},{"id":"w13","from":"rl:a","to":"vm1:p","locked":true},{"id":"w14","from":"mp2:s","to":"v1:p","locked":true},{"id":"w15","from":"mp1:d","to":"mn1:d","locked":true},{"id":"w16","from":"mp2:d","to":"mn1:d","locked":true},{"id":"w17","from":"mn1:s","to":"mn2:d","locked":true},{"id":"w18","from":"mn2:s","to":"gnd2:gnd","locked":true},{"id":"w19","from":"vm1:p","to":"mn1:d","locked":true}]}]]></text>
+    </startcircuit>
+    <checks>
+      <text><![CDATA[[{"type":"table","weight":1,"label":"Tabela merenja","columns":["v:vm1"],"points":[{"set":{"sa":0,"sb":0}},{"set":{"sa":0,"sb":1}},{"set":{"sa":1,"sb":0}},{"set":{"sa":1,"sb":1}}],"tolerancePct":3,"partial":true}]]]></text>
+    </checks>
+    <showanalyzer>1</showanalyzer>
+    <correctfeedback format="html">
+      <text><![CDATA[<p>Tačno.</p>]]></text>
+    </correctfeedback>
+    <partiallycorrectfeedback format="html">
+      <text><![CDATA[<p>Delimično tačno.</p>]]></text>
+    </partiallycorrectfeedback>
+    <incorrectfeedback format="html">
+      <text><![CDATA[<p>Netačno.</p>]]></text>
+    </incorrectfeedback>
+  </question>
+  <question type="electrolab">
+    <name>
+      <text><![CDATA[CMOS NILI kolo: tablica istinitosti merenjem]]></text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Za CMOS NILI kolo izmerite izlazni napon za sve četiri kombinacije položaja preklopnika SA i SB i svaku zabeležite u tabelu merenja.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text><![CDATA[<p>Izlaz je na visokom nivou samo kada su oba ulaza na niskom.</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <startcircuit>
+      <text><![CDATA[{"schema":"electrolab-v1","meta":{"table":{"columns":["v:vm1"],"rows":[]}},"nodes":[{"id":"v1","type":"VOLTAGE_SOURCE","label":"Vdd","x":20,"y":40,"props":{"voltage":5},"locked":true},{"id":"sa","type":"SWITCH_SPDT","label":"A","x":140,"y":180,"props":{"pos":1},"locked":true},{"id":"sb","type":"SWITCH_SPDT","label":"B","x":140,"y":320,"props":{"pos":0},"locked":true},{"id":"mp1","type":"PMOS","label":"P1","x":320,"y":40,"props":{"vth":1,"k":0.002,"lambda":0},"locked":true},{"id":"mp2","type":"PMOS","label":"P2","x":320,"y":160,"props":{"vth":1,"k":0.002,"lambda":0},"locked":true},{"id":"mn1","type":"NMOS","label":"N1","x":320,"y":320,"props":{"vth":1,"k":0.002,"lambda":0},"locked":true},{"id":"mn2","type":"NMOS","label":"N2","x":460,"y":320,"props":{"vth":1,"k":0.002,"lambda":0},"locked":true},{"id":"rl","type":"RESISTOR","label":"RL","x":580,"y":240,"props":{"resistance":1000000},"locked":true},{"id":"vm1","type":"VOLTMETER","label":"Y","x":580,"y":160,"locked":true},{"id":"gnd","type":"GROUND","x":40,"y":120,"locked":true},{"id":"gnd2","type":"GROUND","x":340,"y":480,"locked":true}],"wires":[{"id":"w1","from":"v1:n","to":"gnd:gnd","locked":true},{"id":"w2","from":"sa:b","to":"v1:p","locked":true},{"id":"w3","from":"sb:b","to":"v1:p","locked":true},{"id":"w4","from":"sa:a","to":"gnd2:gnd","locked":true},{"id":"w5","from":"sb:a","to":"gnd2:gnd","locked":true},{"id":"w6","from":"sa:c","to":"mp1:g","locked":true},{"id":"w7","from":"sa:c","to":"mn1:g","locked":true},{"id":"w8","from":"sb:c","to":"mp2:g","locked":true},{"id":"w9","from":"sb:c","to":"mn2:g","locked":true},{"id":"w10","from":"mp1:s","to":"v1:p","locked":true},{"id":"w11","from":"rl:b","to":"gnd2:gnd","locked":true},{"id":"w12","from":"vm1:n","to":"gnd2:gnd","locked":true},{"id":"w13","from":"rl:a","to":"vm1:p","locked":true},{"id":"w14","from":"mp1:d","to":"mp2:s","locked":true},{"id":"w15","from":"mp2:d","to":"mn1:d","locked":true},{"id":"w16","from":"mp2:d","to":"mn2:d","locked":true},{"id":"w17","from":"mn1:s","to":"gnd2:gnd","locked":true},{"id":"w18","from":"mn2:s","to":"gnd2:gnd","locked":true},{"id":"w19","from":"vm1:p","to":"mp2:d","locked":true}]}]]></text>
+    </startcircuit>
+    <checks>
+      <text><![CDATA[[{"type":"table","weight":1,"label":"Tabela merenja","columns":["v:vm1"],"points":[{"set":{"sa":0,"sb":0}},{"set":{"sa":0,"sb":1}},{"set":{"sa":1,"sb":0}},{"set":{"sa":1,"sb":1}}],"tolerancePct":3,"partial":true}]]]></text>
+    </checks>
+    <showanalyzer>1</showanalyzer>
+    <correctfeedback format="html">
+      <text><![CDATA[<p>Tačno.</p>]]></text>
+    </correctfeedback>
+    <partiallycorrectfeedback format="html">
+      <text><![CDATA[<p>Delimično tačno.</p>]]></text>
+    </partiallycorrectfeedback>
+    <incorrectfeedback format="html">
+      <text><![CDATA[<p>Netačno.</p>]]></text>
+    </incorrectfeedback>
+  </question>
+  <question type="electrolab">
+    <name>
+      <text><![CDATA[CMOS invertor: prenosna karakteristika]]></text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Za ulazne napone 0 V, 1 V, 2,5 V, 4 V i 5 V zabeležite izlazni napon CMOS invertora.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text><![CDATA[<p>Izlaz je skoro jednak naponu napajanja ili nuli, a prelaz je oko polovine napona napajanja.</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <startcircuit>
+      <text><![CDATA[{"schema":"electrolab-v1","meta":{"table":{"columns":["v:v2","v:vm1"],"rows":[]}},"nodes":[{"id":"v1","type":"VOLTAGE_SOURCE","label":"Vdd","x":40,"y":40,"props":{"voltage":5},"locked":true},{"id":"v2","type":"VOLTAGE_SOURCE","label":"Vin","x":40,"y":300,"props":{"voltage":2.5},"locked":false},{"id":"mp","type":"PMOS","label":"M1","x":260,"y":60,"props":{"vth":1,"k":0.002,"lambda":0},"locked":true},{"id":"mn","type":"NMOS","label":"M2","x":260,"y":250,"props":{"vth":1,"k":0.002,"lambda":0},"locked":true},{"id":"rl","type":"RESISTOR","label":"RL","x":440,"y":160,"props":{"resistance":100000},"locked":true},{"id":"vm1","type":"VOLTMETER","label":"Vout","x":560,"y":240,"locked":true},{"id":"gnd","type":"GROUND","x":200,"y":430,"locked":true}],"wires":[{"id":"w1","from":"v1:p","to":"mp:s","locked":true},{"id":"w2","from":"v2:p","to":"mp:g","locked":true},{"id":"w3","from":"v2:p","to":"mn:g","locked":true},{"id":"w4","from":"mp:d","to":"mn:d","locked":true},{"id":"w5","from":"mn:s","to":"gnd:gnd","locked":true},{"id":"w6","from":"mp:d","to":"rl:a","locked":true},{"id":"w7","from":"rl:b","to":"gnd:gnd","locked":true},{"id":"w8","from":"v1:n","to":"gnd:gnd","locked":true},{"id":"w9","from":"v2:n","to":"gnd:gnd","locked":true},{"id":"w10","from":"mp:d","to":"vm1:p","locked":true},{"id":"w11","from":"mn:s","to":"vm1:n","locked":true}]}]]></text>
+    </startcircuit>
+    <checks>
+      <text><![CDATA[[{"type":"table","weight":1,"label":"Tabela merenja","columns":["v:v2","v:vm1"],"points":[{"set":{"v2":0}},{"set":{"v2":1}},{"set":{"v2":2.5}},{"set":{"v2":4}},{"set":{"v2":5}}],"tolerancePct":3,"partial":true}]]]></text>
+    </checks>
+    <showanalyzer>1</showanalyzer>
+    <correctfeedback format="html">
+      <text><![CDATA[<p>Tačno.</p>]]></text>
+    </correctfeedback>
+    <partiallycorrectfeedback format="html">
+      <text><![CDATA[<p>Delimično tačno.</p>]]></text>
+    </partiallycorrectfeedback>
+    <incorrectfeedback format="html">
+      <text><![CDATA[<p>Netačno.</p>]]></text>
+    </incorrectfeedback>
+  </question>
+  <question type="electrolab">
+    <name>
+      <text><![CDATA[Naponski nivoi logičkih familija]]></text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Potenciometrom menjajte ulazni napon invertora iz familija 74HC, 74LS i 4000. Za položaje 0,1, 0,35 i 0,9 zabeležite ulazni napon i sva tri izlazna napona.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text><![CDATA[<p>Pragovi i izlazni nivoi TTL (74LS) i CMOS familija se razlikuju.</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <startcircuit>
+      <text><![CDATA[{"schema":"electrolab-v1","meta":{"dcsweep":{"source":"rv","start":0,"stop":1,"step":0.01,"x":"n:rv:w","y":["n:u1:y","n:u2:y"]},"table":{"columns":["n:rv:w","v:vm1","v:vm2","v:vm3"],"rows":[]}},"nodes":[{"id":"v1","type":"VOLTAGE_SOURCE","label":"V1","x":40,"y":180,"props":{"voltage":5},"locked":true},{"id":"rv","type":"POTENTIOMETER","label":"RV","x":100,"y":40,"props":{"resistance":1000,"position":0.5},"locked":false},{"id":"vm0","type":"VOLTMETER","label":"Vin","x":100,"y":280,"locked":true},{"id":"u1","type":"LOGIC_GATE","label":"HC","x":320,"y":40,"props":{"kind":0,"family":0,"vcc":5},"locked":true},{"id":"u2","type":"LOGIC_GATE","label":"LS","x":320,"y":160,"props":{"kind":0,"family":1,"vcc":5},"locked":true},{"id":"u3","type":"LOGIC_GATE","label":"CD","x":320,"y":280,"props":{"kind":0,"family":2,"vcc":5},"locked":true},{"id":"vm1","type":"VOLTMETER","label":"V HC","x":480,"y":60,"locked":true},{"id":"vm2","type":"VOLTMETER","label":"V LS","x":480,"y":180,"locked":true},{"id":"vm3","type":"VOLTMETER","label":"V 4000","x":480,"y":300,"locked":true},{"id":"gnd","type":"GROUND","x":60,"y":380,"locked":true},{"id":"gnd2","type":"GROUND","x":540,"y":380,"locked":true}],"wires":[{"id":"w1","from":"v1:p","to":"rv:a","locked":true},{"id":"w2","from":"rv:b","to":"gnd:gnd","locked":true},{"id":"w3","from":"v1:n","to":"gnd:gnd","locked":true},{"id":"w4","from":"rv:w","to":"vm0:p","locked":true},{"id":"w5","from":"vm0:n","to":"gnd:gnd","locked":true},{"id":"w6","from":"rv:w","to":"u1:a","locked":true},{"id":"w7","from":"rv:w","to":"u2:a","locked":true},{"id":"w8","from":"rv:w","to":"u3:a","locked":true},{"id":"w9","from":"u1:y","to":"vm1:p","locked":true},{"id":"w10","from":"u2:y","to":"vm2:p","locked":true},{"id":"w11","from":"u3:y","to":"vm3:p","locked":true},{"id":"w12","from":"vm1:n","to":"gnd2:gnd","locked":true},{"id":"w13","from":"vm2:n","to":"gnd2:gnd","locked":true},{"id":"w14","from":"vm3:n","to":"gnd2:gnd","locked":true}]}]]></text>
+    </startcircuit>
+    <checks>
+      <text><![CDATA[[{"type":"table","weight":1,"label":"Tabela merenja","columns":["n:rv:w","v:vm1","v:vm2","v:vm3"],"points":[{"set":{"rv":0.1}},{"set":{"rv":0.35}},{"set":{"rv":0.9}}],"tolerancePct":3,"partial":true}]]]></text>
+    </checks>
+    <showanalyzer>1</showanalyzer>
+    <correctfeedback format="html">
+      <text><![CDATA[<p>Tačno.</p>]]></text>
+    </correctfeedback>
+    <partiallycorrectfeedback format="html">
+      <text><![CDATA[<p>Delimično tačno.</p>]]></text>
+    </partiallycorrectfeedback>
+    <incorrectfeedback format="html">
+      <text><![CDATA[<p>Netačno.</p>]]></text>
+    </incorrectfeedback>
+  </question>
+  <question type="electrolab">
+    <name>
+      <text><![CDATA[CMOS NI kolo: kvar tranzistora]]></text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>CMOS NI kolo daje visok izlaz i kada su oba ulaza na visokom nivou. Merenjima pronađite neispravan tranzistor i vrstu kvara. (Redna grana: MN1 pa MN2.)</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text><![CDATA[<p>MN2 je u prekidu, pa redna grana NMOS tranzistora ne može da spusti izlaz.</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <startcircuit>
+      <text><![CDATA[{"schema":"electrolab-v1","meta":{"diagnose":{"parts":["mp1","mp2","mn1","mn2"]}},"nodes":[{"id":"v1","type":"VOLTAGE_SOURCE","label":"Vdd","x":20,"y":40,"props":{"voltage":5},"locked":true},{"id":"sa","type":"SWITCH_SPDT","label":"A","x":140,"y":180,"props":{"pos":1},"locked":true},{"id":"sb","type":"SWITCH_SPDT","label":"B","x":140,"y":320,"props":{"pos":1},"locked":true},{"id":"mp1","type":"PMOS","label":"P1","x":320,"y":40,"props":{"vth":1,"k":0.002,"lambda":0},"locked":true},{"id":"mp2","type":"PMOS","label":"P2","x":460,"y":40,"props":{"vth":1,"k":0.002,"lambda":0},"locked":true},{"id":"mn1","type":"NMOS","label":"N1","x":320,"y":240,"props":{"vth":1,"k":0.002,"lambda":0},"locked":true},{"id":"mn2","type":"NMOS","label":"N2","x":320,"y":360,"props":{"vth":1,"k":0.002,"lambda":0},"locked":true,"fault":{"kind":"open","pin":"d"}},{"id":"rl","type":"RESISTOR","label":"RL","x":580,"y":240,"props":{"resistance":1000000},"locked":true},{"id":"vm1","type":"VOLTMETER","label":"Y","x":580,"y":160,"locked":true},{"id":"gnd","type":"GROUND","x":40,"y":120,"locked":true},{"id":"gnd2","type":"GROUND","x":340,"y":480,"locked":true}],"wires":[{"id":"w1","from":"v1:n","to":"gnd:gnd","locked":true},{"id":"w2","from":"sa:b","to":"v1:p","locked":true},{"id":"w3","from":"sb:b","to":"v1:p","locked":true},{"id":"w4","from":"sa:a","to":"gnd2:gnd","locked":true},{"id":"w5","from":"sb:a","to":"gnd2:gnd","locked":true},{"id":"w6","from":"sa:c","to":"mp1:g","locked":true},{"id":"w7","from":"sa:c","to":"mn1:g","locked":true},{"id":"w8","from":"sb:c","to":"mp2:g","locked":true},{"id":"w9","from":"sb:c","to":"mn2:g","locked":true},{"id":"w10","from":"mp1:s","to":"v1:p","locked":true},{"id":"w11","from":"rl:b","to":"gnd2:gnd","locked":true},{"id":"w12","from":"vm1:n","to":"gnd2:gnd","locked":true},{"id":"w13","from":"rl:a","to":"vm1:p","locked":true},{"id":"w14","from":"mp2:s","to":"v1:p","locked":true},{"id":"w15","from":"mp1:d","to":"mn1:d","locked":true},{"id":"w16","from":"mp2:d","to":"mn1:d","locked":true},{"id":"w17","from":"mn1:s","to":"mn2:d","locked":true},{"id":"w18","from":"mn2:s","to":"gnd2:gnd","locked":true},{"id":"w19","from":"vm1:p","to":"mn1:d","locked":true}]}]]></text>
+    </startcircuit>
+    <checks>
+      <text><![CDATA[[{"type":"diagnose","weight":1,"label":"Neispravan deo i vrsta kvara","partial":true}]]]></text>
+    </checks>
+    <showanalyzer>1</showanalyzer>
+    <correctfeedback format="html">
+      <text><![CDATA[<p>Tačno.</p>]]></text>
+    </correctfeedback>
+    <partiallycorrectfeedback format="html">
+      <text><![CDATA[<p>Delimično tačno.</p>]]></text>
+    </partiallycorrectfeedback>
+    <incorrectfeedback format="html">
+      <text><![CDATA[<p>Netačno.</p>]]></text>
+    </incorrectfeedback>
+  </question>
+  <question type="electrolab">
+    <name>
+      <text><![CDATA[CMOS invertor: povezivanje šeme]]></text>
+    </name>
+    <questiontext format="html">
+      <text><![CDATA[<p>Povežite PMOS i NMOS tranzistor u CMOS invertor: ulaz V2 na oba gejta, a drejnovi spojeni u izlaz.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+      <text><![CDATA[<p>Gejtovi su zajednički ulaz, drejnovi zajednički izlaz, sors PMOS-a je na napajanju, a sors NMOS-a na masi.</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <penalty>0.3333333</penalty>
+    <hidden>0</hidden>
+    <startcircuit>
+      <text><![CDATA[{"schema":"electrolab-v1","meta":{},"nodes":[{"id":"v1","type":"VOLTAGE_SOURCE","label":"Vdd","x":40,"y":40,"props":{"voltage":5},"locked":true},{"id":"v2","type":"VOLTAGE_SOURCE","label":"Vin","x":40,"y":300,"props":{"voltage":2.5},"locked":false},{"id":"mp","type":"PMOS","label":"M1","x":260,"y":60,"props":{"vth":1,"k":0.002,"lambda":0},"locked":true},{"id":"mn","type":"NMOS","label":"M2","x":260,"y":250,"props":{"vth":1,"k":0.002,"lambda":0},"locked":true},{"id":"rl","type":"RESISTOR","label":"RL","x":440,"y":160,"props":{"resistance":100000},"locked":true},{"id":"vm1","type":"VOLTMETER","label":"Vout","x":560,"y":240,"locked":true},{"id":"gnd","type":"GROUND","x":200,"y":430,"locked":true}],"wires":[{"id":"w1","from":"v1:p","to":"mp:s","locked":true},{"id":"w5","from":"mn:s","to":"gnd:gnd","locked":true},{"id":"w6","from":"mp:d","to":"rl:a","locked":true},{"id":"w7","from":"rl:b","to":"gnd:gnd","locked":true},{"id":"w8","from":"v1:n","to":"gnd:gnd","locked":true},{"id":"w9","from":"v2:n","to":"gnd:gnd","locked":true},{"id":"w10","from":"mp:d","to":"vm1:p","locked":true},{"id":"w11","from":"mn:s","to":"vm1:n","locked":true}]}]]></text>
+    </startcircuit>
+    <checks>
+      <text><![CDATA[[{"type":"dc_sweep_measure","weight":1,"label":"Izlaz invertuje ulaz","run":{"source":"v2","start":0,"stop":5,"step":0.5},"expectations":[{"signal":"v:vm1","measure":"at","at":0,"expected":4.9938,"tolerancePct":3},{"signal":"v:vm1","measure":"at","at":5,"expected":0,"tolerance":0.1}],"partial":false}]]]></text>
+    </checks>
+    <showanalyzer>1</showanalyzer>
+    <correctfeedback format="html">
+      <text><![CDATA[<p>Tačno.</p>]]></text>
+    </correctfeedback>
+    <partiallycorrectfeedback format="html">
+      <text><![CDATA[<p>Delimično tačno.</p>]]></text>
+    </partiallycorrectfeedback>
+    <incorrectfeedback format="html">
+      <text><![CDATA[<p>Netačno.</p>]]></text>
+    </incorrectfeedback>
+  </question>
+</quiz>

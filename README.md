@@ -14,4 +14,20 @@ Version 1.0.0 (stable) requires `filter_electrolab` 1.0.0 (`2026120310`) and mir
 
 Live demo: https://demo.codelabedu.com
 
+## Sample question banks
+
+The `examples/` folder holds 49 ready-made questions in Moodle XML, written in Serbian (Latin script) after the Serbian vocational curriculum:
+
+| File | Topic | Questions |
+|---|---|---|
+| `examples/electronics-2/1-semiconductors.xml` | Electronics: semiconductor components | 8 |
+| `examples/electronics-2/2-amplifiers-and-supplies.xml` | Electronics: amplifiers and power supplies | 8 |
+| `examples/electronics-2/3-digital.xml` | Electronics: introduction to digital circuits | 6 |
+| `examples/fee/1-dc-circuits.xml` | Fundamentals of electrical engineering: DC circuits | 8 |
+| `examples/fee/2-capacitors-coils-instruments.xml` | Fundamentals of electrical engineering: capacitors, coils and instruments | 6 |
+| `examples/fee/3-ac-circuits.xml` | Fundamentals of electrical engineering: AC circuits | 7 |
+| `examples/fee/4-three-phase.xml` | Fundamentals of electrical engineering: three-phase systems | 6 |
+
+To use them, open the question bank of a course, choose **Import**, select the **Moodle XML format** and upload one file. The folder is not part of the release ZIP; download it from the repository. `tests/examples_test.php` imports every file and grades a reference solution of every question.
+
 Development: `bash devtools/sync-electrolab.sh` from `C:\tsp` (lint, build and install into the WSL Moodle).
