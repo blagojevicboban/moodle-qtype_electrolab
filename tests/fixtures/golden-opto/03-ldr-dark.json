@@ -1,0 +1,84 @@
+{
+  "name": "ldr-dark",
+  "description": "No light gives the dark resistance",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 9
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 10000
+        }
+      },
+      {
+        "id": "ld",
+        "type": "LDR",
+        "label": "LD",
+        "props": {
+          "lux": 0
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "ld:a"
+      },
+      {
+        "id": "w3",
+        "from": "ld:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 9,
+      "r1": 0.089109,
+      "ld": 8.910891
+    },
+    "currents": {
+      "v1": 0.000009,
+      "r1": 0.000009,
+      "ld": 0.000009
+    },
+    "powers": {
+      "v1": 0.000081,
+      "r1": 0.000001,
+      "ld": 0.00008
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {}
+  }
+}

@@ -1,0 +1,181 @@
+{
+  "name": "preset-led-colors",
+  "description": "Preset led_colors",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "preset": "led_colors"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "x": 40,
+        "y": 160,
+        "props": {
+          "voltage": 12
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "x": 120,
+        "y": 40,
+        "props": {
+          "resistance": 220
+        }
+      },
+      {
+        "id": "d1",
+        "type": "LED",
+        "label": "D1",
+        "x": 240,
+        "y": 40,
+        "props": {
+          "model": "red",
+          "vf": 1.8,
+          "rOn": 20,
+          "maxCurrent": 0.03
+        }
+      },
+      {
+        "id": "d2",
+        "type": "LED",
+        "label": "D2",
+        "x": 340,
+        "y": 40,
+        "props": {
+          "model": "green",
+          "vf": 2.1,
+          "rOn": 20,
+          "maxCurrent": 0.03
+        }
+      },
+      {
+        "id": "d3",
+        "type": "LED",
+        "label": "D3",
+        "x": 440,
+        "y": 40,
+        "props": {
+          "model": "blue",
+          "vf": 3,
+          "rOn": 20,
+          "maxCurrent": 0.03
+        }
+      },
+      {
+        "id": "d4",
+        "type": "LED",
+        "label": "D4",
+        "x": 440,
+        "y": 160,
+        "props": {
+          "model": "white",
+          "vf": 3.1,
+          "rOn": 20,
+          "maxCurrent": 0.03
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND",
+        "x": 60,
+        "y": 300
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "d1:a"
+      },
+      {
+        "id": "w3",
+        "from": "d1:k",
+        "to": "d2:a"
+      },
+      {
+        "id": "w4",
+        "from": "d2:k",
+        "to": "d3:a"
+      },
+      {
+        "id": "w5",
+        "from": "d3:k",
+        "to": "d4:a"
+      },
+      {
+        "id": "w6",
+        "from": "d4:k",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w7",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 12,
+      "r1": 1.466667,
+      "d1": 1.933333,
+      "d2": 2.233333,
+      "d3": 3.133333,
+      "d4": 3.233333
+    },
+    "currents": {
+      "v1": 0.006667,
+      "r1": 0.006667,
+      "d1": 0.006667,
+      "d2": 0.006667,
+      "d3": 0.006667,
+      "d4": 0.006667
+    },
+    "powers": {
+      "v1": 0.080004,
+      "r1": 0.009778,
+      "d1": 0.01289,
+      "d2": 0.01489,
+      "d3": 0.02089,
+      "d4": 0.021557
+    },
+    "leds": {
+      "d1": {
+        "on": true,
+        "lit": true,
+        "overcurrent": false
+      },
+      "d2": {
+        "on": true,
+        "lit": true,
+        "overcurrent": false
+      },
+      "d3": {
+        "on": true,
+        "lit": true,
+        "overcurrent": false
+      },
+      "d4": {
+        "on": true,
+        "lit": true,
+        "overcurrent": false
+      }
+    },
+    "lamps": {},
+    "fuses": {}
+  }
+}

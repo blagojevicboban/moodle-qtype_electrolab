@@ -1,0 +1,198 @@
+{
+  "name": "preset-night-light",
+  "description": "Preset ldr_night_light",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "preset": "ldr_night_light"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "x": 40,
+        "y": 160,
+        "props": {
+          "voltage": 9
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "x": 160,
+        "y": 60,
+        "props": {
+          "resistance": 22000
+        }
+      },
+      {
+        "id": "ld",
+        "type": "LDR",
+        "label": "LDR",
+        "x": 160,
+        "y": 220,
+        "props": {
+          "model": "GL5528",
+          "r10": 10000,
+          "gamma": 0.7,
+          "rdark": 1000000,
+          "lux": 1
+        }
+      },
+      {
+        "id": "rl",
+        "type": "RESISTOR",
+        "label": "RL",
+        "x": 320,
+        "y": 40,
+        "props": {
+          "resistance": 470
+        }
+      },
+      {
+        "id": "d1",
+        "type": "LED",
+        "label": "D1",
+        "x": 440,
+        "y": 40,
+        "props": {
+          "vf": 2,
+          "rOn": 20,
+          "maxCurrent": 0.03
+        }
+      },
+      {
+        "id": "q1",
+        "type": "NPN",
+        "label": "Q1",
+        "x": 400,
+        "y": 140,
+        "props": {
+          "model": "BC547",
+          "is": 7e-15,
+          "bf": 300,
+          "br": 5,
+          "va": 80,
+          "temp": 27
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND",
+        "x": 60,
+        "y": 320
+      },
+      {
+        "id": "gnd2",
+        "type": "GROUND",
+        "x": 280,
+        "y": 320
+      },
+      {
+        "id": "gnd3",
+        "type": "GROUND",
+        "x": 440,
+        "y": 300
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "ld:a"
+      },
+      {
+        "id": "w3",
+        "from": "ld:b",
+        "to": "gnd2:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "r1:b",
+        "to": "q1:b"
+      },
+      {
+        "id": "w5",
+        "from": "v1:p",
+        "to": "rl:a"
+      },
+      {
+        "id": "w6",
+        "from": "rl:b",
+        "to": "d1:a"
+      },
+      {
+        "id": "w7",
+        "from": "d1:k",
+        "to": "q1:c"
+      },
+      {
+        "id": "w8",
+        "from": "q1:e",
+        "to": "gnd3:gnd"
+      },
+      {
+        "id": "w9",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 9,
+      "r1": 8.263738,
+      "ld": 0.736262,
+      "rl": 6.655948,
+      "d1": 2.283232,
+      "q1": 0.06082
+    },
+    "currents": {
+      "v1": 0.014537,
+      "r1": 0.000376,
+      "ld": 0.000015,
+      "rl": 0.014162,
+      "d1": 0.014162,
+      "q1": 0.014161592
+    },
+    "powers": {
+      "v1": 0.130833,
+      "r1": 0.003107,
+      "ld": 0.000011,
+      "rl": 0.094262,
+      "d1": 0.032335,
+      "q1": 0.00112705
+    },
+    "leds": {
+      "d1": {
+        "on": true,
+        "lit": true,
+        "overcurrent": false
+      }
+    },
+    "lamps": {},
+    "fuses": {},
+    "semis": {
+      "q1": {
+        "ib": 0.000360934,
+        "ic": 0.014161592,
+        "ie": 0.014522526,
+        "vbe": 0.736262,
+        "vce": 0.06082,
+        "beta": 39.236,
+        "region": "saturation"
+      }
+    }
+  }
+}

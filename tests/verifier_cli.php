@@ -37,6 +37,7 @@ namespace {
     require_once(__DIR__ . '/../classes/local/three_phase.php');
     require_once(__DIR__ . '/../classes/local/faults.php');
     require_once(__DIR__ . '/../classes/local/thyristor_model.php');
+    require_once(__DIR__ . '/../classes/local/opto_model.php');
     require_once(__DIR__ . '/../classes/local/dc_simulator.php');
     require_once(__DIR__ . '/../classes/local/tran_simulator.php');
     require_once(__DIR__ . '/../classes/local/ac_simulator.php');

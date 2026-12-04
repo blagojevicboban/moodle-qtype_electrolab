@@ -823,4 +823,30 @@ final class verifier_test extends \basic_testcase {
         $this->assertEquals(1.0, verifier::grade($circuit(0), $checks, json_encode($circuit(1)))['fraction']);
         $this->assertEquals(0.0, verifier::grade($circuit(0), $checks, json_encode($circuit(0)))['fraction']);
     }
+
+    /**
+     * The light on a part is changed by the student, its other properties are not.
+     */
+    public function test_light_is_runtime_state(): void {
+        $circuit = static fn(int $lux, int $r10): array => [
+            'schema' => 'electrolab-v1', 'meta' => [],
+            'nodes' => [
+                ['id' => 'v1', 'type' => 'VOLTAGE_SOURCE', 'props' => ['voltage' => 9]],
+                ['id' => 'r1', 'type' => 'RESISTOR', 'props' => ['resistance' => 10000]],
+                ['id' => 'ld', 'type' => 'LDR', 'locked' => true, 'props' => ['lux' => $lux, 'r10' => $r10]],
+                ['id' => 'gnd', 'type' => 'GROUND'],
+            ],
+            'wires' => [
+                ['id' => 'w1', 'from' => 'v1:p', 'to' => 'r1:a'],
+                ['id' => 'w2', 'from' => 'r1:b', 'to' => 'ld:a'],
+                ['id' => 'w3', 'from' => 'ld:b', 'to' => 'gnd:gnd'],
+                ['id' => 'w4', 'from' => 'v1:n', 'to' => 'gnd:gnd'],
+            ],
+        ];
+        $expected = ['node' => 'ld', 'metric' => 'voltage', 'expected' => 4.5];
+        $checks = [['type' => 'dc_measure', 'expectations' => [$expected]]];
+        $template = $circuit(100, 10000);
+        $this->assertEquals(1.0, verifier::grade($template, $checks, json_encode($circuit(10, 10000)))['fraction']);
+        $this->assertEquals(0.0, verifier::grade($template, $checks, json_encode($circuit(10, 20000)))['fraction']);
+    }
 }

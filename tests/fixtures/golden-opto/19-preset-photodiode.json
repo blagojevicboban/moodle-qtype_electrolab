@@ -1,0 +1,207 @@
+{
+  "name": "preset-photodiode",
+  "description": "Preset photodiode_modes",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {
+      "preset": "photodiode_modes"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "x": 40,
+        "y": 160,
+        "props": {
+          "voltage": 9
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "x": 180,
+        "y": 40,
+        "props": {
+          "resistance": 100000
+        }
+      },
+      {
+        "id": "pd1",
+        "type": "PHOTODIODE",
+        "label": "PD1",
+        "x": 180,
+        "y": 180,
+        "props": {
+          "model": "BPW34",
+          "is": 2e-9,
+          "n": 1.5,
+          "temp": 27,
+          "maxCurrent": 0.1,
+          "s": 7e-8,
+          "lux": 1000
+        }
+      },
+      {
+        "id": "vm1",
+        "type": "VOLTMETER",
+        "label": "VM1",
+        "x": 300,
+        "y": 100
+      },
+      {
+        "id": "pd2",
+        "type": "PHOTODIODE",
+        "label": "PD2",
+        "x": 420,
+        "y": 60,
+        "props": {
+          "model": "BPW34",
+          "is": 2e-9,
+          "n": 1.5,
+          "temp": 27,
+          "maxCurrent": 0.1,
+          "s": 7e-8,
+          "lux": 1000
+        }
+      },
+      {
+        "id": "r2",
+        "type": "RESISTOR",
+        "label": "R2",
+        "x": 420,
+        "y": 180,
+        "props": {
+          "resistance": 1000000
+        }
+      },
+      {
+        "id": "vm2",
+        "type": "VOLTMETER",
+        "label": "VM2",
+        "x": 540,
+        "y": 120
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND",
+        "x": 60,
+        "y": 300
+      },
+      {
+        "id": "gnd2",
+        "type": "GROUND",
+        "x": 280,
+        "y": 300
+      },
+      {
+        "id": "gnd3",
+        "type": "GROUND",
+        "x": 520,
+        "y": 300
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "pd1:k"
+      },
+      {
+        "id": "w3",
+        "from": "pd1:a",
+        "to": "gnd2:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "vm1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w5",
+        "from": "vm1:n",
+        "to": "r1:b"
+      },
+      {
+        "id": "w6",
+        "from": "pd2:a",
+        "to": "r2:a"
+      },
+      {
+        "id": "w7",
+        "from": "pd2:k",
+        "to": "r2:b"
+      },
+      {
+        "id": "w8",
+        "from": "r2:b",
+        "to": "gnd3:gnd"
+      },
+      {
+        "id": "w9",
+        "from": "vm2:p",
+        "to": "r2:a"
+      },
+      {
+        "id": "w10",
+        "from": "vm2:n",
+        "to": "r2:b"
+      },
+      {
+        "id": "w11",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 9,
+      "r1": 7.0002,
+      "pd1": -1.9998,
+      "vm1": 7.0002,
+      "pd2": 0.405717,
+      "r2": 0.405717,
+      "vm2": 0.405717
+    },
+    "currents": {
+      "v1": 0.00007,
+      "r1": 0.00007,
+      "pd1": -0.000070002,
+      "vm1": 0,
+      "pd2": -4.06e-7,
+      "r2": 0,
+      "vm2": 0
+    },
+    "powers": {
+      "v1": 0.00063,
+      "r1": 0.00049,
+      "pd1": 0.00013999,
+      "pd2": -1.65e-7,
+      "r2": 0
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "semis": {
+      "pd1": {
+        "region": "reverse",
+        "overload": false
+      },
+      "pd2": {
+        "region": "reverse",
+        "overload": false
+      }
+    }
+  }
+}

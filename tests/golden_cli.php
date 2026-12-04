@@ -33,6 +33,7 @@ require_once(__DIR__ . '/../classes/local/dependent_sources.php');
 require_once(__DIR__ . '/../classes/local/three_phase.php');
 require_once(__DIR__ . '/../classes/local/faults.php');
 require_once(__DIR__ . '/../classes/local/thyristor_model.php');
+require_once(__DIR__ . '/../classes/local/opto_model.php');
 require_once(__DIR__ . '/../classes/local/dc_simulator.php');
 require_once(__DIR__ . '/../classes/local/tran_simulator.php');
 require_once(__DIR__ . '/../classes/local/ac_simulator.php');
@@ -199,5 +200,18 @@ foreach ($thyfiles as $file) {
     }
 }
 $files = array_merge($files, $thyfiles);
+$optofiles = glob(dirname($dir) . '/golden-opto/*.json');
+sort($optofiles);
+foreach ($optofiles as $file) {
+    $case = json_decode(file_get_contents($file), true);
+    $actual = ($case['run']['type'] ?? '') === 'point' ? \qtype_electrolab\local\ac_simulator::run_case($case)
+        : \qtype_electrolab\local\dc_simulator::run_case($case);
+    if (!electrolab_dc_near($actual, $case['expected'])) {
+        $failed++;
+        echo 'FAIL ' . basename($file) . "\n  expected " . electrolab_dc_canon($case['expected']) .
+            "\n  actual   " . electrolab_dc_canon($actual) . "\n";
+    }
+}
+$files = array_merge($files, $optofiles);
 echo (count($files) - $failed) . '/' . count($files) . " DC cases passed\n";
 exit($failed ? 1 : 0);

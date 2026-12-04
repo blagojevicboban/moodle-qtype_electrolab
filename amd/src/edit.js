@@ -38,7 +38,7 @@ import {sweepables} from 'filter_electrolab/ui/signals';
 
 // Operating-point values the builder records for each semiconductor (currents are small, so a percent tolerance is forced).
 const SEMI_KEYS = {NPN: ['ic', 'vce'], PNP: ['ic', 'vce'], NMOS: ['id', 'vds'], PMOS: ['id', 'vds'],
-    NJFET: ['id', 'vds'], PJFET: ['id', 'vds']};
+    NJFET: ['id', 'vds'], PJFET: ['id', 'vds'], PHOTOTRANSISTOR: ['ic', 'vce'], OPTOCOUPLER: ['ic', 'vce']};
 
 const STRUCTURAL = [
     {value: 'max_parts', number: true},

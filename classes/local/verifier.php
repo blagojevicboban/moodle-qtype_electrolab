@@ -574,14 +574,14 @@ class verifier {
     }
 
     /**
-     * The properties of a node that must not change; the switch position is runtime state.
+     * The properties of a node that must not change; switch and potentiometer positions and the light are runtime state.
      *
      * @param array $node circuit node
      * @return string canonical JSON
      */
     private static function stable_props(array $node): string {
         $props = $node['props'] ?? [];
-        unset($props['closed'], $props['pos'], $props['position']);
+        unset($props['closed'], $props['pos'], $props['position'], $props['lux']);
         ksort($props);
         return json_encode($props);
     }

@@ -1,0 +1,84 @@
+{
+  "name": "ldr-bright",
+  "description": "Bright light lowers the resistance",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "VOLTAGE_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 9
+        }
+      },
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 10000
+        }
+      },
+      {
+        "id": "ld",
+        "type": "LDR",
+        "label": "LD",
+        "props": {
+          "lux": 1000
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "ld:a"
+      },
+      {
+        "id": "w3",
+        "from": "ld:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w4",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 9,
+      "r1": 8.655421,
+      "ld": 0.344579
+    },
+    "currents": {
+      "v1": 0.000866,
+      "r1": 0.000866,
+      "ld": 0.000866
+    },
+    "powers": {
+      "v1": 0.007794,
+      "r1": 0.007496,
+      "ld": 0.000298
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {}
+  }
+}

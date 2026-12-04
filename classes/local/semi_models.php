@@ -61,6 +61,7 @@ class semi_models {
         'PMOS' => ['g', 'd', 's'],
         'NJFET' => ['g', 'd', 's'],
         'PJFET' => ['g', 'd', 's'],
+        'PHOTODIODE' => ['a', 'k'],
     ];
 
     /** @var array<string, array<string, float|int>> Default properties. */
@@ -74,6 +75,7 @@ class semi_models {
         'PMOS' => ['vth' => 2, 'k' => 0.02, 'lambda' => 0.01],
         'NJFET' => ['idss' => 0.003, 'vp' => -2, 'lambda' => 0.01, 'is' => 1e-14],
         'PJFET' => ['idss' => 0.003, 'vp' => 2, 'lambda' => 0.01, 'is' => 1e-14],
+        'PHOTODIODE' => ['is' => 2e-9, 'n' => 1.5, 'temp' => 27, 'maxCurrent' => 0.1, 's' => 7e-8, 'lux' => 100],
     ];
 
     /** @var array<string, array<string, float[]>> Allowed [min, max] of every property. */
@@ -90,6 +92,10 @@ class semi_models {
         'PMOS' => ['vth' => [0.1, 10], 'k' => [0.00001, 100], 'lambda' => [0, 0.5]],
         'NJFET' => ['idss' => [0.00001, 1], 'vp' => [-20, -0.1], 'lambda' => [0, 0.5], 'is' => [1e-18, 1e-6]],
         'PJFET' => ['idss' => [0.00001, 1], 'vp' => [0.1, 20], 'lambda' => [0, 0.5], 'is' => [1e-18, 1e-6]],
+        'PHOTODIODE' => [
+            'is' => [1e-18, 1e-3], 'n' => [0.5, 3], 'temp' => [-55, 150], 'maxCurrent' => [0.001, 100], 's' => [1e-12, 0.001],
+            'lux' => [0, 10000],
+        ],
     ];
 
     /**
@@ -177,9 +183,10 @@ class semi_models {
     }
 
     /**
-     * Current and conductance of a diode, Schottky or Zener.
+     * Current and conductance of a diode, Schottky, Zener or photodiode. The light of a photodiode adds a current of s times
+     * lux from the cathode to the anode.
      *
-     * @param string $type DIODE, SCHOTTKY or ZENER
+     * @param string $type DIODE, SCHOTTKY, ZENER or PHOTODIODE
      * @param array $p properties
      * @param float $vd anode minus cathode voltage
      * @return float[] [current, conductance]
@@ -195,6 +202,8 @@ class semi_models {
             [$be, $bd] = self::expc(-($vd + $p['vz']) / $bvt);
             $i -= $p['izt'] * $be;
             $g += $p['izt'] * $bd / $bvt;
+        } else if ($type === 'PHOTODIODE') {
+            $i -= $p['s'] * $p['lux'];
         }
         return [$i, $g];
     }
