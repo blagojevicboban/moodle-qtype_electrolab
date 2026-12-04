@@ -1,0 +1,97 @@
+{
+  "name": "vccs-ohmmeter",
+  "description": "A dependent source stays active for the ohmmeter",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "r1",
+        "type": "RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "e1",
+        "type": "VCCS",
+        "label": "E1",
+        "props": {
+          "gm": 0.009
+        }
+      },
+      {
+        "id": "om",
+        "type": "OHMMETER",
+        "label": "OM",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "om:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w3",
+        "from": "e1:cp",
+        "to": "r1:a"
+      },
+      {
+        "id": "w4",
+        "from": "e1:cn",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "e1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w6",
+        "from": "e1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w7",
+        "from": "om:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "r1": 0,
+      "e1": 0
+    },
+    "currents": {
+      "r1": 0,
+      "e1": 0
+    },
+    "powers": {
+      "r1": 0,
+      "e1": 0
+    },
+    "leds": {},
+    "lamps": {},
+    "fuses": {},
+    "resistances": {
+      "om": 100
+    }
+  }
+}

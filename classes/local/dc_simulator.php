@@ -92,6 +92,9 @@ class dc_simulator {
         'TRANSFORMER' => ['p1', 'p2', 's1', 's2'],
         'BATTERY' => ['p', 'n'],
         'AUTOTRANSFORMER' => ['a', 'tap', 'b'],
+        'VCVS' => ['cp', 'cn', 'p', 'n'],
+        'VCCS' => ['cp', 'cn', 'p', 'n'],
+        'CCCS' => ['cp', 'cn', 'p', 'n'],
         ...opamp_model::PINS,
         ...regulator_model::PINS,
         ...semi_models::PINS,
@@ -108,6 +111,8 @@ class dc_simulator {
         'OPAMP' => ['out', null],
         'REGULATOR' => ['in', 'out'],
         'BATTERY' => ['p', 'n'],
+        'VCVS' => ['p', 'n'],
+        'CCCS' => ['cp', 'cn'],
     ];
 
     /** @var string[] Names of the wave source shapes, indexed by the shape property. */
@@ -117,6 +122,7 @@ class dc_simulator {
     private const POWER_TYPES = [
         'VOLTAGE_SOURCE', 'CURRENT_SOURCE', 'RESISTOR', 'SWITCH', 'SWITCH_SPDT', 'LAMP', 'FUSE', 'LED', 'WATTMETER',
         'CAPACITOR', 'INDUCTOR', 'WAVE_SOURCE', 'SWITCH_TIMED', 'OPAMP', 'BATTERY',
+        'VCVS', 'VCCS', 'CCCS',
     ];
 
     /**
@@ -141,9 +147,10 @@ class dc_simulator {
             }
             return $out;
         }
-        if (isset(part_models::DEFAULTS[$type])) {
+        $added = part_models::DEFAULTS + dependent_sources::DEFAULTS;
+        if (isset($added[$type])) {
             $out = [];
-            foreach (part_models::DEFAULTS[$type] as $key => $default) {
+            foreach ($added[$type] as $key => $default) {
                 $out[$key] = array_key_exists($key, $p) ? $p[$key] : $default;
             }
             return $out;
@@ -268,6 +275,9 @@ class dc_simulator {
             $ok = self::in_range($p['resistance'], 0.1, 10000000.0)
                 && self::ranges_ok($p, part_models::EXTRA_RANGES[$type]) && part_models::derived_ok($type, $p);
             return $ok ? null : 'bad_prop';
+        }
+        if (isset(dependent_sources::RANGES[$type])) {
+            return self::ranges_ok($p, dependent_sources::RANGES[$type]) ? null : 'bad_prop';
         }
         if (isset(part_models::RANGES[$type])) {
             if (isset($p['ideal']) && $p['ideal'] !== 0 && $p['ideal'] !== 1) {
@@ -1097,6 +1107,9 @@ class dc_simulator {
         }
         foreach ($circuit['nodes'] as $node) {
             self::stamp_node($a, $b, $node, $pinnet, $leds, $fuses, $probe !== null, $nl, $tran);
+            if ($node['type'] === 'VCCS') {
+                dependent_sources::stamp($a, $pinnet, $node);
+            }
         }
         foreach ($branches as $idx => $node) {
             $row = $netcount + $idx;
@@ -1129,6 +1142,7 @@ class dc_simulator {
                 // The terminal voltage is the EMF minus the drop on the internal resistance.
                 $a[$row][$row] -= self::props($node)['rint'];
             }
+            dependent_sources::stamp($a, $pinnet, $node, $row);
         }
         if ($probe !== null) {
             self::stamp_current($b, $probe['p'], $probe['n'], 1.0);
@@ -1302,6 +1316,10 @@ class dc_simulator {
         $vof = static fn(string $pa, string $pb): float => $netv($pinnet[$id . ':' . $pa]) - $netv($pinnet[$id . ':' . $pb]);
         $p = self::props($node);
         $r6 = static fn(float $x) => self::round6($x);
+        if (isset(dependent_sources::PINS[$node['type']])) {
+            $branch = isset($branchidx[$id]) ? $sol[$branchidx[$id]] : 0.0;
+            return ['v' => $r6($vof('p', 'n')), 'i' => self::round9(dependent_sources::current($node, $vof('cp', 'cn'), $branch))];
+        }
         switch ($node['type']) {
             case 'VOLTAGE_SOURCE':
             case 'WAVE_SOURCE':

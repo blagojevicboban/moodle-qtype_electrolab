@@ -1,0 +1,214 @@
+{
+  "name": "vccs-ac",
+  "description": "VCCS in AC analysis",
+  "circuit": {
+    "schema": "electrolab-v1",
+    "meta": {},
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "WAVE_SOURCE",
+        "label": "V1",
+        "props": {
+          "amplitude": 1,
+          "frequency": 50
+        }
+      },
+      {
+        "id": "rs",
+        "type": "RESISTOR",
+        "label": "RS",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "rc",
+        "type": "RESISTOR",
+        "label": "RC",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "e1",
+        "type": "VCCS",
+        "label": "E1",
+        "props": {
+          "gm": 0.01
+        }
+      },
+      {
+        "id": "rl",
+        "type": "RESISTOR",
+        "label": "RL",
+        "props": {
+          "resistance": 100
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "rs:a"
+      },
+      {
+        "id": "w2",
+        "from": "rs:b",
+        "to": "e1:cp"
+      },
+      {
+        "id": "w3",
+        "from": "e1:cn",
+        "to": "rc:a"
+      },
+      {
+        "id": "w4",
+        "from": "rc:b",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w5",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w6",
+        "from": "e1:p",
+        "to": "rl:a"
+      },
+      {
+        "id": "w7",
+        "from": "e1:n",
+        "to": "gnd:gnd"
+      },
+      {
+        "id": "w8",
+        "from": "rl:b",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "point",
+    "frequency": 50
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": {
+        "re": 1,
+        "im": 0,
+        "mag": 1,
+        "deg": 0
+      },
+      "rs": {
+        "re": 9.99999861e-10,
+        "im": 0,
+        "mag": 9.99999861e-10,
+        "deg": 0
+      },
+      "rc": {
+        "re": 0,
+        "im": 0,
+        "mag": 0,
+        "deg": 0
+      },
+      "e1": {
+        "re": -0.999999999,
+        "im": 0,
+        "mag": 0.999999999,
+        "deg": -180
+      },
+      "rl": {
+        "re": -0.999999999,
+        "im": 0,
+        "mag": 0.999999999,
+        "deg": -180
+      }
+    },
+    "currents": {
+      "v1": {
+        "re": 1.99999978e-12,
+        "im": 0,
+        "mag": 1.99999978e-12,
+        "deg": 0
+      },
+      "rs": {
+        "re": 9.99999861e-13,
+        "im": 0,
+        "mag": 9.99999861e-13,
+        "deg": 0
+      },
+      "rc": {
+        "re": 0,
+        "im": 0,
+        "mag": 0,
+        "deg": 0
+      },
+      "e1": {
+        "re": 0.00999999999,
+        "im": 0,
+        "mag": 0.00999999999,
+        "deg": 0
+      },
+      "rl": {
+        "re": -0.00999999999,
+        "im": 0,
+        "mag": 0.00999999999,
+        "deg": -180
+      }
+    },
+    "impedances": {
+      "rs": {
+        "re": 1000,
+        "im": 0,
+        "mag": 1000,
+        "deg": 0
+      },
+      "rl": {
+        "re": 100,
+        "im": 0,
+        "mag": 100,
+        "deg": 0
+      }
+    },
+    "powers": {
+      "v1": {
+        "p": 9.99999888e-13,
+        "q": 0,
+        "s": 9.99999888e-13,
+        "pf": 1
+      },
+      "rs": {
+        "p": 4.99999861e-22,
+        "q": 0,
+        "s": 4.99999861e-22,
+        "pf": 1
+      },
+      "rc": {
+        "p": 0,
+        "q": 0,
+        "s": 0,
+        "pf": 1
+      },
+      "e1": {
+        "p": -0.00499999999,
+        "q": 0,
+        "s": 0.00499999999,
+        "pf": -1
+      },
+      "rl": {
+        "p": 0.00499999999,
+        "q": 0,
+        "s": 0.00499999999,
+        "pf": 1
+      }
+    }
+  }
+}
