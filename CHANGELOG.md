@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.1.1 - 2026-12-05 (stable)
+- New question type icon (a resistor), different from LogicLab.
+
 ## 1.1.0 (2026-12-05)
 
 - Requires `filter_electrolab` 1.1.0 (`2026120500`).
