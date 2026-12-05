@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0 (2026-12-05)
+
+- Requires `filter_electrolab` 1.1.0 (`2026120500`).
+- PHP mirror of the 1.1.0 simulator: voltage regulators, real generator, autotransformer, controlled sources, JFETs, thyristor, triac and diac, optoelectronics, logic gates with voltage levels, junctions, transformer coupling in transient analysis, resistor temperature and coil geometry.
+- Grading of DC sweep characteristics and measurement tables, and of the new measuring instruments; a table check requires the analyzer.
+- Moodle XML export and import, saved hints and sample question banks for Electronics 2 and the fundamentals of electrical engineering.
+
 ## 1.0.0 (2026-12-03)
 
 - First stable release (`MATURITY_STABLE`), requiring `filter_electrolab` 1.0.0 (`2026120310`).
