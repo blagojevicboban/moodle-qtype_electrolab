@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2 - 2026-12-10 (stable)
+
+- Added the help string of the question type, so that the question edit form no longer shows a debugging notice when developer debugging is on (the same defect as in qtype_logiclab).
+
 ## 1.1.1 - 2026-12-05 (stable)
 - New question type icon (a resistor), different from LogicLab.
 

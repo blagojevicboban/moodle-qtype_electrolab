@@ -103,6 +103,7 @@ $string['noresponse'] = 'Kolo nije predato.';
 $string['parts_used'] = 'Korišćeno komponenti: {$a}';
 $string['pleasebuildcircuit'] = 'Nacrtajte kolo.';
 $string['pluginname'] = 'ElectroLab kolo';
+$string['pluginname_help'] = 'Student crta, dopunjava ili popravlja električno kolo u pregledaču. Server rešava kolo i proverava napone, struje i pravila o strukturi.';
 $string['pluginnameadding'] = 'Dodavanje ElectroLab pitanja sa kolom';
 $string['pluginnameediting'] = 'Izmena ElectroLab pitanja sa kolom';
 $string['pluginnamesummary'] = 'Student crta, dopunjava ili popravlja električno kolo. Server ga rešava i proverava napone, struje i pravila o strukturi.';

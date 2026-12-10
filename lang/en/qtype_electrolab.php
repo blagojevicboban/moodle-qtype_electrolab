@@ -103,6 +103,7 @@ $string['noresponse'] = 'No circuit submitted.';
 $string['parts_used'] = 'Components used: {$a}';
 $string['pleasebuildcircuit'] = 'Please build the circuit.';
 $string['pluginname'] = 'ElectroLab circuit';
+$string['pluginname_help'] = 'The student builds, completes or repairs an electric circuit in the browser. The server solves the circuit and checks voltages, currents and structure rules.';
 $string['pluginnameadding'] = 'Adding a ElectroLab circuit question';
 $string['pluginnameediting'] = 'Editing a ElectroLab circuit question';
 $string['pluginnamesummary'] = 'The student builds, completes or repairs an electric circuit. The server solves it and checks voltages, currents and structure rules.';
