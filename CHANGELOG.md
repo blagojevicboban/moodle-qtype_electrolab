@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.1.3 - 2026-12-24 (stable)
+- Fixed: the edit form shows the saved feedback and hints again.
+
 ## 1.1.2 - 2026-12-10 (stable)
 
 - Added the help string of the question type, so that the question edit form no longer shows a debugging notice when developer debugging is on (the same defect as in qtype_logiclab).
