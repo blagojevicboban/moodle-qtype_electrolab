@@ -193,4 +193,25 @@ class qtype_electrolab_question extends question_graded_automatically {
     public function get_correct_response(): array {
         return [];
     }
+
+    /**
+     * Allow the files of the combined feedback and of the hints to be shown.
+     *
+     * @param question_attempt $qa
+     * @param question_display_options $options
+     * @param string $component
+     * @param string $filearea
+     * @param array $args
+     * @param bool $forcedownload
+     * @return bool
+     */
+    public function check_file_access($qa, $options, $component, $filearea, $args, $forcedownload) {
+        if ($component == 'question' && in_array($filearea, ['correctfeedback', 'partiallycorrectfeedback', 'incorrectfeedback'])) {
+            return $this->check_combined_feedback_file_access($qa, $options, $filearea, $args);
+        }
+        if ($component == 'question' && $filearea == 'hint') {
+            return $this->check_hint_file_access($qa, $options, $args);
+        }
+        return parent::check_file_access($qa, $options, $component, $filearea, $args, $forcedownload);
+    }
 }
