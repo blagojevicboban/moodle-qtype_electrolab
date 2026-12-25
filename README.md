@@ -1,5 +1,7 @@
 # moodle-qtype_electrolab
 
+**Website:** [ElectroLab on CodeLab Edu](https://codelabedu.com/electronics-simulator-moodle) · [playground](https://codelabedu.com/play-electrolab) · [free question packs](https://codelabedu.com/packs)
+
 `qtype_electrolab` is an auto-graded Moodle question type where students build, modify, measure or troubleshoot analog and electrical engineering circuits and Moodle re-simulates and grades their answers on the server in PHP. Part of the ElectroLab family (`filter_electrolab`, `tiny_electrolab`, `qtype_electrolab`).
 
 Version 1.1.0 (stable) requires `filter_electrolab` 1.1.0 (`2026120500`) and mirrors the full simulator engine in PHP:
