@@ -33,3 +33,12 @@ The `examples/` folder holds 49 ready-made questions in Moodle XML, written in S
 To use them, open the question bank of a course, choose **Import**, select the **Moodle XML format** and upload one file. The folder is not part of the release ZIP; download it from the repository. `tests/examples_test.php` imports every file and grades a reference solution of every question.
 
 Development: `bash devtools/sync-electrolab.sh` from `C:\tsp` (lint, build and install into the WSL Moodle).
+
+## Support the project
+
+This plugin is free and open source, and every feature in it stays free. If it is useful in your teaching, you can support its development:
+
+- [Sponsor on GitHub](https://github.com/sponsors/blagojevicboban)
+- [Donate via PayPal](https://paypal.me/blagojevicboban)
+
+A donation is voluntary. It does not unlock features or buy support. Bug reports and ideas are just as welcome in the issue tracker of this repository.
