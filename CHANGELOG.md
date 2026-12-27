@@ -2,10 +2,11 @@
 
 ## 1.2.0 - 2026-12-27 (stable)
 - Authoring UX: added "Test checks on current circuit" (`checker-lazy.js`) and a visual component type picker for `allowedTypes` in the question editing form, with English and Serbian strings.
+- The test follows the metrics and default tolerances of the server. Checks of what the student enters (prediction, diagnosis, measurement table) are listed as not tested.
 - Performance: lazy-loaded `edit-lazy.js`, `checker-lazy.js` and `filter_electrolab/*-lazy` modules via dynamic `import()`.
 - Aligned `dc_simulator::MAX_BYTES` to 256 KB (`262144`), matching `assignsubmission_electrolab`.
 - Added Node unit tests (`tests/checker.test.mjs`) to GitHub Actions CI and updated Marketplace `description.html` with all four ElectroLab plugins.
-- Requires `filter_electrolab` 1.4.0 (`2026122701`).
+- Requires `filter_electrolab` 1.4.0 (`2026122702`).
 
 ## 1.1.4 - 2026-12-24 (stable)
 - Fixed: images in hints and in the feedback are shown to the student.

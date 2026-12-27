@@ -188,7 +188,7 @@ final class verifier_test extends \basic_testcase {
         $bad['nodes'][] = ['id' => 'x', 'type' => 'AND'];
         $rep = verifier::grade($template, $this->checks(), json_encode($bad));
         $this->assertSame('unknown_type', $rep['error']['a']);
-        $rep = verifier::grade($template, $this->checks(), str_repeat(' ', 70000));
+        $rep = verifier::grade($template, $this->checks(), str_repeat(' ', 262145));
         $this->assertSame('error_answer_size', $rep['error']['key']);
     }
 

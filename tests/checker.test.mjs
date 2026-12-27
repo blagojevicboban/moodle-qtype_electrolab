@@ -83,3 +83,40 @@ test('evaluateChecks fails max_parts and forbidden_parts when violated', () => {
     assert.equal(report.passed, 0);
     assert.equal(report.percent, 0);
 });
+
+test('evaluateChecks reads flags, states, pins and stored values of the DC solution', () => {
+    const engines = {solveCircuit: () => ({
+        status: 'ok', pinVoltages: {'r1:a': 5}, charges: {c1: 0.001}, leds: {d1: {lit: true, overcurrent: false}},
+        lamps: {l1: {brightness: 0.5, overload: true}}, meters: {vm1: {absError: 0.05}}, resistances: {om1: null},
+        semis: {q1: {region: 'active', ic: 0.002}},
+    })};
+    const run = (exp) => evaluateChecks(sampleCircuit, [{type: 'dc_measure', expectations: [exp]}], engines).passed === 1;
+    assert.equal(run({node: 'r1:a', metric: 'pin_voltage', expected: 5}), true);
+    assert.equal(run({node: 'c1', metric: 'charge', expected: 0.001, tolerancePct: 1}), true);
+    assert.equal(run({node: 'd1', metric: 'led_safe', expected: true}), true);
+    assert.equal(run({node: 'l1', metric: 'lamp_safe', expected: true}), false);
+    assert.equal(run({node: 'vm1', metric: 'abs_error', expected: 0.05, tolerancePct: 1}), true);
+    assert.equal(run({node: 'om1', metric: 'diode_test', expected: 'ol'}), true);
+    assert.equal(run({node: 'q1', metric: 'region', expected: 'active'}), true);
+    assert.equal(run({node: 'q1:ic', metric: 'semi_value', expected: 0.002, tolerancePct: 5}), true);
+    // A part that is not on the board never fulfils an expectation, not even "is not lit".
+    assert.equal(run({node: 'gone', metric: 'led_lit', expected: false}), false);
+});
+
+test('evaluateChecks compares angles on the circle and uses the default percent tolerance', () => {
+    const engines = {analyzeAc: () => ({status: 'ok', voltages: {vm1: {mag: 10, deg: -179.5}}})};
+    const run = (exp) => evaluateChecks(sampleCircuit, [{type: 'ac_measure', run: {}, expectations: [exp]}], engines).passed === 1;
+    assert.equal(run({signal: 'v:vm1', measure: 'deg', expected: 179.5, tolerance: 2}), true);
+    assert.equal(run({signal: 'v:vm1', measure: 'mag', expected: 10.15}), true);
+    assert.equal(run({signal: 'v:vm1', measure: 'mag', expected: 10.5}), false);
+});
+
+test('evaluateChecks skips the checks of what the student enters', () => {
+    const report = evaluateChecks(sampleCircuit, [
+        {type: 'max_parts', max: 4}, {type: 'predict', items: []}, {type: 'diagnose'}, {type: 'table', points: [{set: {}}]},
+    ]);
+    assert.equal(report.total, 1);
+    assert.equal(report.passed, 1);
+    assert.equal(report.percent, 100);
+    assert.deepEqual(report.results.map((r) => r.skipped), [false, true, true, true]);
+});

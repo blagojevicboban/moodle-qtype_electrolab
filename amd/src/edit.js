@@ -27,6 +27,6 @@
  * @returns {Promise<void>}
  */
 export async function init() {
-    const mod = await import('./edit-lazy');
+    const mod = await import('qtype_electrolab/edit-lazy');
     return mod.init();
 }

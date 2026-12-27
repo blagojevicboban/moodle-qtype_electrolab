@@ -55,6 +55,7 @@ $string['builder_test_checks'] = 'Test checks on current circuit';
 $string['builder_test_empty'] = 'Add at least one check before testing.';
 $string['builder_test_fail'] = 'FAIL';
 $string['builder_test_pass'] = 'PASS';
+$string['builder_test_skip'] = 'not tested here, it grades what the student enters';
 $string['builder_tolerance'] = 'Tolerance (V or A)';
 $string['builder_tolerance_pct'] = 'Tolerance (percent of the expected value, optional)';
 $string['builder_types'] = 'Component types, comma separated';

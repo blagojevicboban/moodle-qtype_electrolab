@@ -28,9 +28,9 @@ import {get_strings as getStrings} from 'core/str';
 import {Workspace} from 'filter_electrolab/ui/workspace-lazy';
 import {load} from 'filter_electrolab/ui/langload-lazy';
 import {validateCircuit, solveCircuit, TYPES} from 'filter_electrolab/engine/dc-lazy';
-import {runTransient, signal, measure} from 'filter_electrolab/engine/tran-lazy';
+import {runTransient, signal, measure, valueAt} from 'filter_electrolab/engine/tran-lazy';
 import {isDynamic, settingsOf, isMonotone} from 'filter_electrolab/ui/scope-lazy';
-import {analyzeAc, sweepAc, lcrReading} from 'filter_electrolab/engine/ac-lazy';
+import {analyzeAc, sweepAc, lcrReading, sweepMeasure as acSweepMeasure} from 'filter_electrolab/engine/ac-lazy';
 import {isAc, settingsOf as acSettingsOf} from 'filter_electrolab/ui/acpanel-lazy';
 import {runSweep, sweepSignal, sweepMeasure} from 'filter_electrolab/engine/dcsweep-lazy';
 import {sweepSettings} from 'filter_electrolab/ui/sweeppanel-lazy';
@@ -51,7 +51,7 @@ const KEYS = ['check_dc_measure', 'check_dc_sweep_measure', 'check_table', 'buil
     'check_tran_measure', 'check_ac_measure', 'check_predict', 'check_diagnose', 'check_max_parts',
     'check_allowed_parts', 'check_forbidden_parts', 'builder_error_ac', 'builder_error_measure', 'builder_error_number',
     'builder_error_tran', 'builder_error_predict', 'builder_error_fault', 'builder_no_meter',
-    'builder_test_empty', 'builder_test_pass', 'builder_test_fail'];
+    'builder_test_empty', 'builder_test_pass', 'builder_test_fail', 'builder_test_skip'];
 
 // Meters a prediction can be based on: the metric of the check, the unit shown to the student.
 const PREDICT_METERS = {
@@ -447,7 +447,7 @@ export async function init() {
                 return false;
             }
             const report = evaluateChecks(circuit, checks, {
-                solveCircuit, lcrReading, runTransient, signal, measure, analyzeAc, sweepAc,
+                solveCircuit, lcrReading, runTransient, signal, measure, valueAt, analyzeAc, sweepAc, acSweepMeasure,
                 runSweep, sweepSignal, sweepMeasure,
             });
             box.className = `alert ${report.passed === report.total ? 'alert-success' : 'alert-warning'} py-2 px-3 mt-2`;
@@ -455,9 +455,10 @@ export async function init() {
             list.className = 'mb-0 pl-3';
             report.results.forEach((r) => {
                 const li = document.createElement('li');
+                const name = (texts['check_' + r.type] || r.type) + (r.label ? ` (${r.label})` : '');
                 const status = r.passed ? texts.builder_test_pass : texts.builder_test_fail;
-                const name = texts['check_' + r.type] || r.type;
-                li.textContent = `${status} — ${name}${r.label ? ` (${r.label})` : ''} [${Math.round(r.fraction * 100)}%]`;
+                li.textContent = r.skipped ? `${name}: ${texts.builder_test_skip}` :
+                    `${status}: ${name} [${Math.round(r.fraction * 100)}%]`;
                 list.append(li);
             });
             const head = document.createElement('div');

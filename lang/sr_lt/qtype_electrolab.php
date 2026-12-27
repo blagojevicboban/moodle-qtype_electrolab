@@ -55,6 +55,7 @@ $string['builder_test_checks'] = 'Testiraj provere na trenutnom kolu';
 $string['builder_test_empty'] = 'Dodajte bar jednu proveru pre testiranja.';
 $string['builder_test_fail'] = 'PALO';
 $string['builder_test_pass'] = 'PROŠLO';
+$string['builder_test_skip'] = 'ne proverava se ovde, ocenjuje ono što učenik unese';
 $string['builder_tolerance'] = 'Tolerancija (V ili A)';
 $string['builder_tolerance_pct'] = 'Tolerancija (procenat očekivane vrednosti, opciono)';
 $string['builder_types'] = 'Tipovi komponenti, odvojeni zarezom';
