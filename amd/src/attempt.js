@@ -22,17 +22,14 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {Workspace} from 'filter_electrolab/ui/workspace';
-import {load} from 'filter_electrolab/ui/langload';
-import {validateCircuit as validate} from 'filter_electrolab/engine/dc';
-
 /**
  * Parse a circuit JSON string; null when empty or invalid.
  *
  * @param {string} text JSON text
+ * @param {Function} validate circuit validator
  * @returns {object|null}
  */
-function parseCircuit(text) {
+function parseCircuit(text, validate) {
     if (!text) {
         return null;
     }
@@ -58,8 +55,13 @@ export async function init(config) {
     if (!container || !input) {
         return;
     }
+    const [{Workspace}, {load}, {validateCircuit: validate}] = await Promise.all([
+        import('filter_electrolab/ui/workspace-lazy'),
+        import('filter_electrolab/ui/langload-lazy'),
+        import('filter_electrolab/engine/dc-lazy'),
+    ]);
     await load();
-    const circuit = parseCircuit(input.value) || parseCircuit(container.dataset.startcircuit) ||
+    const circuit = parseCircuit(input.value, validate) || parseCircuit(container.dataset.startcircuit, validate) ||
         {schema: 'electrolab-v1', nodes: [], wires: []};
     // The starting circuit decides what is locked and which components are allowed; keep them in an answer that
     // was saved earlier, the server restores them anyway.

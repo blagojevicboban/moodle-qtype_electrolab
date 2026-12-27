@@ -40,8 +40,8 @@ class dc_simulator {
     public const MAX_NODES = 500;
     /** @var int Largest number of wires. */
     public const MAX_WIRES = 1000;
-    /** @var int Largest size of a submitted answer in bytes. */
-    public const MAX_BYTES = 65536;
+    /** @var int Largest size of a submitted answer in bytes (256 KB). */
+    public const MAX_BYTES = 262144;
     /** @var float Conductance floor to ground for numerical stability. */
     private const GMIN = 1e-12;
     /** @var float Resistance of a closed switch in ohms. */

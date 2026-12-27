@@ -46,6 +46,9 @@ jobs:
         with:
           path: plugin
 
+      - name: Node unit tests
+        run: node --test plugin/tests/*.test.mjs
+
       - name: Setup PHP ${{ matrix.php }}
         uses: shivammathur/setup-php@v2
         with:

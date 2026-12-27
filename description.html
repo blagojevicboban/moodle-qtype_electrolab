@@ -7,9 +7,10 @@
 </div>
 <p><strong>Live demo:</strong> <a href="https://demo.codelabedu.com/course/view.php?name=ELECTROLAB-DEMO" target="_blank" rel="noreferrer noopener">ElectroLab English demo</a> | <a href="https://demo.codelabedu.com/course/view.php?name=ELECTROLAB-DEMO-SR" target="_blank" rel="noreferrer noopener">ElectroLab Serbian demo</a> (try the auto-graded circuit quiz as student / Demo-2026).</p>
 <hr>
-<p><strong>What's new in 1.1.4</strong></p>
+<p><strong>What's new in 1.2.0</strong></p>
 <ul>
-<li><strong>Images:</strong> Images in hints and in the feedback for right and wrong answers are now shown to the student.</li>
+<li><strong>Test checks in the editor:</strong> Teachers can now test all grading checks directly against the circuit on the board and pick allowed component types visually without typing internal codes.</li>
+<li><strong>Lazy loading and 256 KB limit:</strong> Moved the question builder to lazy-loaded AMD modules and raised the circuit size limit to 256 KB.</li>
 </ul>
 <p><strong>Grading checks</strong></p>
 <ul>
@@ -26,11 +27,12 @@
 <li><strong>filter_electrolab (required):</strong> provides the interactive circuit workspace, symbols and analysis panels.</li>
 <li><strong>ElectroLab for TinyMCE (tiny_electrolab):</strong> TinyMCE editor button to embed ElectroLab circuits in course content.</li>
 <li><strong>qtype_electrolab (this plugin):</strong> auto-graded circuit question type with PHP server-side verification.</li>
+<li><strong>assignsubmission_electrolab:</strong> assignment submission plugin where students submit circuits and teachers simulate and inspect them in the grader.</li>
 </ul>
 <p><strong>Requirements</strong></p>
 <ul>
 <li>Moodle 4.5 to 5.3.</li>
-<li>Requires <code>filter_electrolab</code> 1.1.0 (2026120500) or later.</li>
+<li>Requires <code>filter_electrolab</code> 1.4.0 (2026122701) or later.</li>
 </ul>
 <p>Source code and issue tracker: <a href="https://github.com/blagojevicboban/moodle-qtype_electrolab">https://github.com/blagojevicboban/moodle-qtype_electrolab</a></p>
 
