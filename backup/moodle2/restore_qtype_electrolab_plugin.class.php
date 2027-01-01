@@ -75,4 +75,17 @@ class restore_qtype_electrolab_plugin extends restore_qtype_plugin {
         $fields = ['correctfeedback', 'partiallycorrectfeedback', 'incorrectfeedback'];
         return [new restore_decode_content('qtype_electrolab_options', $fields, 'qtype_electrolab_options')];
     }
+
+    /**
+     * The data of a question in a backup, to find the same question on the site. Backups from before the option for the
+     * hints of the Lab Tutor do not have it: there it is off.
+     *
+     * @param array $backupdata
+     * @return \stdClass
+     */
+    public static function convert_backup_to_questiondata(array $backupdata): \stdClass {
+        $questiondata = parent::convert_backup_to_questiondata($backupdata);
+        $questiondata->options->aihints = $questiondata->options->aihints ?? '0';
+        return $questiondata;
+    }
 }

@@ -54,6 +54,7 @@ class qtype_electrolab extends question_type {
             'incorrectfeedback',
             'incorrectfeedbackformat',
             'shownumcorrect',
+            'aihints',
         ];
     }
 
@@ -76,6 +77,7 @@ class qtype_electrolab extends question_type {
         $options->startcircuit = $question->startcircuit ?? '';
         $options->checks = $question->checks ?? '[]';
         $options->showanalyzer = !empty($question->showanalyzer) ? 1 : 0;
+        $options->aihints = !empty($question->aihints) ? 1 : 0;
         $options = $this->save_combined_feedback_helper($options, $question, $context, true);
         $DB->update_record('qtype_electrolab_options', $options);
         $this->save_hints($question, true);
@@ -101,6 +103,7 @@ class qtype_electrolab extends question_type {
         }
         $output .= '    <showanalyzer>' . (int) $question->options->showanalyzer . "</showanalyzer>
 ";
+        $output .= '    <aihints>' . (int) $question->options->aihints . "</aihints>\n";
         return $output . $format->write_combined_feedback($question->options, $question->id, $question->contextid);
     }
 
@@ -123,6 +126,7 @@ class qtype_electrolab extends question_type {
             $question->$field = $format->getpath($data, ['#', $field, 0, '#', 'text', 0, '#'], $default, true);
         }
         $question->showanalyzer = (int) $format->getpath($data, ['#', 'showanalyzer', 0, '#'], 0);
+        $question->aihints = (int) $format->getpath($data, ['#', 'aihints', 0, '#'], 0);
         $format->import_combined_feedback($question, $data, true);
         $format->import_hints($question, $data, true, false, $format->get_format($question->questiontextformat));
         return $question;

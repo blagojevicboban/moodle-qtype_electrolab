@@ -24,6 +24,9 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['aihints'] = 'Lab Tutor nagoveštaji';
+$string['aihints_desc'] = 'Dozvoli učenicima da traže postepene nagoveštaje od Lab Tutora na ovom pitanju';
+$string['aihints_help'] = 'Kada je uključeno i opcioni plugin Lab Tutor (local_labtutor) je aktivan na sajtu, učenici mogu tražiti postepene nagoveštaje bez gotovog rešenja.';
 $string['builder_add_ac'] = 'Dodaj AC provere iz AC panela na tabli (moduo i faza izabranih fazora, faktor snage, učestanost na -3 dB)';
 $string['builder_add_diagnose'] = 'Dodaj dijagnozu kvara';
 $string['builder_add_measure'] = 'Dodaj proveru merenja iz kola koje je sada na tabli (voltmetri, ampermetri, vatmetri, LED diode, sijalice, osigurači)';

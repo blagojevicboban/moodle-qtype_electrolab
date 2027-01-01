@@ -24,6 +24,9 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['aihints'] = 'Indices Lab Tutor';
+$string['aihints_desc'] = 'Autoriser les étudiants à demander des indices progressifs à Lab Tutor sur cette question';
+$string['aihints_help'] = 'Lorsque cette option est activée et que le plugin facultatif Lab Tutor (local_labtutor) est actif sur le site, les étudiants peuvent demander des indices progressifs sans voir la solution.';
 $string['builder_add_ac'] = 'Ajouter des vérifications CA depuis le panneau CA actuel sur la plaque (amplitude et phase des phaseurs sélectionnés, facteur de puissance, fréquence à -3 dB)';
 $string['builder_add_diagnose'] = 'Ajouter un diagnostic de panne';
 $string['builder_add_measure'] = 'Ajouter une vérification de mesure depuis le circuit actuel sur la plaque (voltmètres, ampèremètres, wattmètres, LED, lampes, fusibles)';

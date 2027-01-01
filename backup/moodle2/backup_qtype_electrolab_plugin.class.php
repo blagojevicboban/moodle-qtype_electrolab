@@ -47,6 +47,7 @@ class backup_qtype_electrolab_plugin extends backup_qtype_plugin {
             'partiallycorrectfeedback', 'partiallycorrectfeedbackformat',
             'incorrectfeedback', 'incorrectfeedbackformat',
             'shownumcorrect',
+            'aihints',
         ];
         $electrolab = new backup_nested_element('electrolab', ['id'], $fields);
         $pluginwrapper->add_child($electrolab);

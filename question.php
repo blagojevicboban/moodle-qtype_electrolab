@@ -60,6 +60,9 @@ class qtype_electrolab_question extends question_graded_automatically {
     /** @var int Whether to show the number of correct parts. */
     public $shownumcorrect;
 
+    /** @var int|bool May students ask the Lab Tutor for hints on this question. */
+    public $aihints = 0;
+
     /**
      * The starting circuit as an array.
      *

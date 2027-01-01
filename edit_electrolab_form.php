@@ -64,6 +64,15 @@ class qtype_electrolab_edit_form extends question_edit_form {
         $mform->addElement('advcheckbox', 'showanalyzer', get_string('showanalyzer', 'qtype_electrolab'));
         $mform->addHelpButton('showanalyzer', 'showanalyzer', 'qtype_electrolab');
 
+        $mform->addElement(
+            'advcheckbox',
+            'aihints',
+            get_string('aihints', 'qtype_electrolab'),
+            get_string('aihints_desc', 'qtype_electrolab')
+        );
+        $mform->addHelpButton('aihints', 'aihints', 'qtype_electrolab');
+        $mform->setDefault('aihints', 0);
+
         $this->add_combined_feedback_fields(true);
         $this->add_interactive_settings(true, true);
     }

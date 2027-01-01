@@ -24,6 +24,9 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['aihints'] = 'Lab Tutor hints';
+$string['aihints_desc'] = 'Allow students to ask Lab Tutor for progressive hints on this question';
+$string['aihints_help'] = 'When enabled and the optional Lab Tutor plugin (local_labtutor) is active on the site, students may ask for progressive hints without seeing the solution.';
 $string['builder_add_ac'] = 'Add AC checks from the AC panel now on the board (magnitude and phase of the selected phasors, power factor, -3 dB frequency)';
 $string['builder_add_diagnose'] = 'Add a fault diagnosis';
 $string['builder_add_measure'] = 'Add measurement check from the circuit now on the board (voltmeters, ammeters, wattmeters, LEDs, lamps, fuses)';

@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.3.0 - 2027-01-01 (stable)
+- New option *Lab Tutor hints* of a question: with the plugin `local_labtutor` 0.8.0 or later installed and switched on, students can ask for hints on that question, also in a quiz. Off by default. The option is kept in Moodle XML and in backups.
+
 ## 1.2.0 - 2026-12-27 (stable)
 - Authoring UX: added "Test checks on current circuit" (`checker-lazy.js`) and a visual component type picker for `allowedTypes` in the question editing form, with English and Serbian strings.
 - The test follows the metrics and default tolerances of the server. Checks of what the student enters (prediction, diagnosis, measurement table) are listed as not tested.

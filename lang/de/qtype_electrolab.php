@@ -24,6 +24,9 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['aihints'] = 'Lab-Tutor-Hinweise';
+$string['aihints_desc'] = 'Lernenden erlauben, bei dieser Frage schrittweise Hinweise vom Lab Tutor anzufordern';
+$string['aihints_help'] = 'Wenn aktiviert und das optionale Plugin Lab Tutor (local_labtutor) auf der Website aktiv ist, können Lernende schrittweise Hinweise anfordern, ohne die Lösung zu sehen.';
 $string['builder_add_ac'] = 'AC-Prüfungen aus dem aktuellen AC-Panel auf dem Schaltbrett hinzufügen (Betrag und Phase der ausgewählten Zeiger, Leistungsfaktor, -3-dB-Frequenz)';
 $string['builder_add_diagnose'] = 'Fehlerdiagnose hinzufügen';
 $string['builder_add_measure'] = 'Messprüfung aus der aktuellen Schaltung auf dem Schaltbrett hinzufügen (Voltmeter, Amperemeter, Wattmeter, LEDs, Lampen, Sicherungen)';

@@ -24,6 +24,9 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['aihints'] = 'Suggerimenti Lab Tutor';
+$string['aihints_desc'] = 'Consenti agli studenti di chiedere suggerimenti progressivi a Lab Tutor per questa domanda';
+$string['aihints_help'] = 'Quando è attivo e il plugin facoltativo Lab Tutor (local_labtutor) è abilitato sul sito, gli studenti possono chiedere suggerimenti progressivi senza vedere la soluzione.';
 $string['builder_add_ac'] = 'Aggiungi controlli CA dal pannello CA attuale sulla scheda (modulo e fase dei fasori selezionati, fattore di potenza, frequenza a -3 dB)';
 $string['builder_add_diagnose'] = 'Aggiungi una diagnosi dei guasti';
 $string['builder_add_measure'] = 'Aggiungi controllo di misura dal circuito attuale sulla scheda (voltmetri, amperometri, wattmetri, LED, lampade, fusibili)';
